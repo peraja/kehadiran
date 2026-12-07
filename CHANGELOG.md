@@ -4,6 +4,11 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1] - 2026-12-07
+
+### Diubah
+- **Perapian Copy Upload Dokumentasi Publik (`upload-dokumentasi.blade.php`, `dokumentasi.blade.php`)**: Memadatkan pesan status, petunjuk, dan tombol aksi agar ringkas, konsisten memakai istilah `Upload`, serta seragam dengan `PublicDocumentationUploadTest.php`.
+
 ## [1.6.0] - 2026-12-07
 
 ### Ditambahkan

@@ -63,12 +63,12 @@ class PublicDocumentationUploadTest extends TestCase
         $this->get(route('meetings.upload-dokumentasi', [
             'meeting' => $ongoing->id,
             'token' => $ongoing->documentation_token,
-        ]))->assertStatus(200)->assertSee('Unggah Dokumentasi');
+        ]))->assertStatus(200)->assertSee('Upload Foto');
 
         $this->get(route('meetings.upload-dokumentasi', [
             'meeting' => $completed->id,
             'token' => $completed->documentation_token,
-        ]))->assertStatus(200)->assertSee('Unggah Dokumentasi');
+        ]))->assertStatus(200)->assertSee('Upload Foto');
     }
 
     public function test_public_upload_is_locked_when_signed_or_cancelled(): void
@@ -87,12 +87,12 @@ class PublicDocumentationUploadTest extends TestCase
         $this->get(route('meetings.upload-dokumentasi', [
             'meeting' => $signed->id,
             'token' => $signed->documentation_token,
-        ]))->assertStatus(200)->assertSee('Dokumentasi telah ditandatangani secara elektronik');
+        ]))->assertStatus(200)->assertSee('Dokumentasi sudah TTE');
 
         $this->get(route('meetings.upload-dokumentasi', [
             'meeting' => $cancelled->id,
             'token' => $cancelled->documentation_token,
-        ]))->assertStatus(200)->assertSee('Upload dokumentasi tidak tersedia');
+        ]))->assertStatus(200)->assertSee('Upload tidak tersedia');
     }
 
     public function test_public_guest_can_upload_documentation_photos_directly(): void

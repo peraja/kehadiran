@@ -56,7 +56,7 @@ new #[Layout('layouts.guest')] class extends Component
 
         if (! empty($this->meeting->photos_signed_at)) {
             $this->status = 'not_available';
-            $this->message = 'Dokumentasi telah ditandatangani secara elektronik';
+            $this->message = 'Dokumentasi sudah TTE';
 
             return;
         }
@@ -64,15 +64,15 @@ new #[Layout('layouts.guest')] class extends Component
         if (! in_array($this->meeting->status, ['ongoing', 'completed'], true)) {
             $this->status = 'not_available';
             $this->message = $this->meeting->status === 'scheduled'
-                ? 'Upload dokumentasi belum dibuka'
-                : 'Upload dokumentasi tidak tersedia';
+                ? 'Upload belum dibuka'
+                : 'Upload tidak tersedia';
 
             return;
         }
 
         if ($this->meeting->photos()->count() >= self::MAX_PHOTOS_PER_MEETING) {
             $this->status = 'not_available';
-            $this->message = 'Batas maksimal '.self::MAX_PHOTOS_PER_MEETING.' foto untuk rapat ini telah tercapai';
+            $this->message = 'Kuota '.self::MAX_PHOTOS_PER_MEETING.' foto sudah penuh';
 
             return;
         }
@@ -94,9 +94,9 @@ new #[Layout('layouts.guest')] class extends Component
                 'photos' => ['array', 'max:'.self::MAX_FILES_PER_BATCH],
                 'photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             ], [
-                'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto dalam satu kali unggah.',
+                'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
                 'photos.*.image' => 'Berkas harus berupa gambar.',
-                'photos.*.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+                'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
                 'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
@@ -128,7 +128,7 @@ new #[Layout('layouts.guest')] class extends Component
         $rateKey = 'upload-doc:'.$this->meeting->id.':'.request()->ip();
         if (RateLimiter::tooManyAttempts($rateKey, 10)) {
             $seconds = RateLimiter::availableIn($rateKey);
-            $this->addError('photos', "Terlalu banyak percobaan unggah. Coba lagi dalam {$seconds} detik.");
+            $this->addError('photos', "Terlalu banyak percobaan. Coba lagi dalam {$seconds} detik.");
 
             return;
         }
@@ -139,9 +139,9 @@ new #[Layout('layouts.guest')] class extends Component
             'photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ], [
             'photos.required' => 'Pilih foto terlebih dahulu.',
-            'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto dalam satu kali unggah.',
+            'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
             'photos.*.image' => 'Berkas harus berupa gambar.',
-            'photos.*.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
             'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
         ]);
 
@@ -150,7 +150,7 @@ new #[Layout('layouts.guest')] class extends Component
         $remainingQuota = self::MAX_PHOTOS_PER_MEETING - $existingCount;
 
         if (count($photoList) > $remainingQuota) {
-            $this->addError('photos', "Sisa kuota foto untuk rapat ini tinggal {$remainingQuota} foto.");
+            $this->addError('photos', "Sisa kuota tinggal {$remainingQuota} foto.");
 
             return;
         }
@@ -194,7 +194,7 @@ new #[Layout('layouts.guest')] class extends Component
 <div>
     <div class="mb-6 pb-5 border-b border-slate-100 text-center">
         <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-primary-700 border border-primary-200/70">
-            Upload Dokumentasi Rapat
+            Upload Dokumentasi
         </span>
         <h1 class="mt-3 text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
             {{ $meeting->title }}
@@ -206,7 +206,7 @@ new #[Layout('layouts.guest')] class extends Component
             @endif
         </p>
         <p class="mt-2 text-xs font-semibold text-slate-600">
-            Tersimpan {{ $meeting->photos()->count() }} dari 20 foto
+            {{ $meeting->photos()->count() }} dari 20 foto
         </p>
     </div>
 
@@ -219,7 +219,7 @@ new #[Layout('layouts.guest')] class extends Component
             </div>
             <h2 class="text-base font-extrabold text-amber-950">{{ $message }}</h2>
             <p class="text-xs text-amber-800">
-                Hubungi penyelenggara rapat jika masih perlu menambahkan foto dokumentasi.
+                Hubungi penyelenggara rapat jika perlu perubahan.
             </p>
         </div>
     @elseif($status === 'success')
@@ -230,9 +230,9 @@ new #[Layout('layouts.guest')] class extends Component
                 </svg>
             </div>
             <div>
-                <h2 class="text-base font-extrabold text-emerald-950">Foto dokumentasi berhasil diunggah</h2>
+                <h2 class="text-base font-extrabold text-emerald-950">Foto dokumentasi berhasil diupload</h2>
                 <p class="mt-1 text-xs font-medium text-emerald-800">
-                    {{ $uploadedCount }} foto telah tersimpan langsung ke arsip dokumentasi rapat.
+                    {{ $uploadedCount }} foto tersimpan.
                 </p>
             </div>
 
@@ -242,7 +242,7 @@ new #[Layout('layouts.guest')] class extends Component
                     wire:click="uploadMore"
                     class="inline-flex h-11 w-full sm:w-auto items-center justify-center px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
                 >
-                    Unggah Foto Lainnya
+                    Upload Foto Lainnya
                 </button>
             @endif
         </div>
@@ -259,13 +259,13 @@ new #[Layout('layouts.guest')] class extends Component
                         if (rawFiles.length === 0) return;
 
                         if (rawFiles.length > 5) {
-                            this.clientError = 'Maksimal 5 foto dalam satu kali unggah.';
+                            this.clientError = 'Maksimal 5 foto sekali upload.';
                             this.resetInput();
                             return;
                         }
 
                         this.isProcessing = true;
-                        this.statusText = 'Memeriksa berkas foto...';
+                        this.statusText = 'Memeriksa foto...';
                         const processedFiles = [];
 
                         try {
@@ -302,7 +302,7 @@ new #[Layout('layouts.guest')] class extends Component
                                 }
                             }
 
-                            this.statusText = 'Mengunggah foto...';
+                            this.statusText = 'Mengupload foto...';
 
                             $wire.uploadMultiple('photos', processedFiles,
                                 () => {
@@ -312,12 +312,12 @@ new #[Layout('layouts.guest')] class extends Component
                                 () => {
                                     this.isProcessing = false;
                                     this.statusText = '';
-                                    this.clientError = 'Gagal mengunggah foto. Pastikan koneksi stabil.';
+                                    this.clientError = 'Upload foto gagal. Periksa koneksi lalu coba lagi.';
                                     this.resetInput();
                                 }
                             );
                         } catch (err) {
-                            this.clientError = 'Gagal memproses berkas foto HEIC.';
+                            this.clientError = 'Gagal memproses foto HEIC.';
                             this.resetInput();
                         }
                     },
@@ -331,7 +331,7 @@ new #[Layout('layouts.guest')] class extends Component
                 }"
                 x-effect="if ($wire.photos.length === 0 && !isProcessing) { const el = document.getElementById('public-photos-input'); if (el) el.value = ''; }"
             >
-                <label for="public-photos-input" class="block text-sm font-bold text-slate-700 mb-1.5">Pilih Foto Dokumentasi</label>
+                <label for="public-photos-input" class="block text-sm font-bold text-slate-700 mb-1.5">Pilih Foto</label>
                 <input
                     type="file"
                     :key="$uploadKey"
@@ -343,7 +343,7 @@ new #[Layout('layouts.guest')] class extends Component
                     class="block w-full text-sm text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 focus:outline-none cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5"
                 >
                 <p class="mt-2 text-xs text-slate-500">
-                    Format JPG, PNG, WEBP, atau HEIC. Maksimal 5 foto per unggah dan 5 MB per foto.
+                    JPG, PNG, WEBP, atau HEIC. Maksimal 5 foto dan 5 MB per foto.
                 </p>
 
                 <div x-show="isProcessing" x-cloak class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
@@ -384,8 +384,8 @@ new #[Layout('layouts.guest')] class extends Component
                 wire:target="savePhotos"
                 class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50 px-5 text-sm font-bold text-white shadow-sm transition cursor-pointer"
             >
-                <span wire:loading.remove wire:target="savePhotos">Unggah Dokumentasi</span>
-                <span wire:loading wire:target="savePhotos">Mengunggah...</span>
+                <span wire:loading.remove wire:target="savePhotos">Upload Foto</span>
+                <span wire:loading wire:target="savePhotos">Mengupload...</span>
             </button>
         </form>
     @endif

@@ -251,8 +251,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->meeting->regenerateDocumentationToken();
         $this->meeting->refresh();
         $this->alertKey = hrtime(true);
-        $this->successMessage = 'Tautan upload publik diperbarui.';
-        session()->flash('message', 'Tautan upload publik diperbarui.');
+        $this->successMessage = 'Tautan upload diperbarui.';
+        session()->flash('message', 'Tautan upload diperbarui.');
     }
 
     public function deletePhoto($id)
@@ -357,7 +357,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <p class="text-xs font-extrabold text-slate-900">Tautan Upload Publik</p>
-                        <p class="text-xs text-slate-500">Bagikan tautan ini agar peserta dapat mengunggah foto dokumentasi tanpa login.</p>
+                        <p class="text-xs text-slate-500">Tautan upload foto dokumentasi untuk peserta.</p>
                     </div>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -381,7 +381,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <button
                             type="button"
                             wire:click="resetPublicUploadLink"
-                            wire:confirm="Buat ulang tautan upload publik? Tautan lama tidak akan bisa dipakai lagi."
+                            wire:confirm="Reset tautan upload? Tautan lama tidak berlaku."
                             class="inline-flex h-10 items-center justify-center px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
                         >
                             Reset Tautan
