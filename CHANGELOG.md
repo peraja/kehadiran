@@ -4,6 +4,13 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.3] - 2026-12-07
+
+### Diperbaiki
+- **Hardening Validasi & Decode Upload Dokumentasi Publik (`upload-dokumentasi.blade.php`)**:
+  - Menambahkan batas dimensi maksimum `6000 x 6000` piksel (`dimensions`) untuk mencegah serangan *decompression bomb* saat pemrosesan gambar GD.
+  - Membungkus proses *decode* dan *re-encode* gambar dalam blok `try/catch` sebelum penyimpanan ke disk/basis data agar berkas gambar rusak ditolak dengan pesan galat yang jelas.
+
 ## [1.6.2] - 2026-12-07
 
 ### Diperbaiki

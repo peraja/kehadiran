@@ -18,6 +18,8 @@ new #[Layout('layouts.guest')] class extends Component
 
     private const MAX_FILES_PER_BATCH = 5;
 
+    private const MAX_IMAGE_DIMENSION = 6000;
+
     public Meeting $meeting;
 
     public string $token = '';
@@ -81,6 +83,47 @@ new #[Layout('layouts.guest')] class extends Component
         $this->message = '';
     }
 
+    /**
+     * Build validation rules for uploaded photos.
+     *
+     * @return array<string, array<int, string>>
+     */
+    protected function photoValidationRules(bool $required = false): array
+    {
+        $batchRules = ['array', 'max:'.self::MAX_FILES_PER_BATCH];
+
+        if ($required) {
+            array_unshift($batchRules, 'required', 'min:1');
+        }
+
+        return [
+            'photos' => $batchRules,
+            'photos.*' => [
+                'image',
+                'mimes:jpeg,jpg,png,webp',
+                'max:5120',
+                'dimensions:max_width='.self::MAX_IMAGE_DIMENSION.',max_height='.self::MAX_IMAGE_DIMENSION,
+            ],
+        ];
+    }
+
+    /**
+     * Build validation messages for uploaded photos.
+     *
+     * @return array<string, string>
+     */
+    protected function photoValidationMessages(): array
+    {
+        return [
+            'photos.required' => 'Pilih foto terlebih dahulu.',
+            'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
+            'photos.*.image' => 'Berkas harus berupa gambar.',
+            'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
+            'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
+            'photos.*.dimensions' => 'Resolusi foto maksimal '.self::MAX_IMAGE_DIMENSION.' x '.self::MAX_IMAGE_DIMENSION.' piksel.',
+        ];
+    }
+
     public function updatedPhotos(): void
     {
         $this->ensureValidToken();
@@ -90,15 +133,10 @@ new #[Layout('layouts.guest')] class extends Component
         }
 
         try {
-            $this->validate([
-                'photos' => ['array', 'max:'.self::MAX_FILES_PER_BATCH],
-                'photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
-            ], [
-                'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
-                'photos.*.image' => 'Berkas harus berupa gambar.',
-                'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
-                'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
-            ]);
+            $this->validate(
+                $this->photoValidationRules(),
+                $this->photoValidationMessages()
+            );
         } catch (\Illuminate\Validation\ValidationException $e) {
             $this->photos = [];
             $this->uploadKey++;
@@ -134,16 +172,10 @@ new #[Layout('layouts.guest')] class extends Component
         }
         RateLimiter::hit($rateKey, 60);
 
-        $this->validate([
-            'photos' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES_PER_BATCH],
-            'photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
-        ], [
-            'photos.required' => 'Pilih foto terlebih dahulu.',
-            'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
-            'photos.*.image' => 'Berkas harus berupa gambar.',
-            'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
-            'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
-        ]);
+        $this->validate(
+            $this->photoValidationRules(true),
+            $this->photoValidationMessages()
+        );
 
         $photoList = is_array($this->photos) ? $this->photos : [$this->photos];
         $existingCount = $this->meeting->photos()->count();
@@ -156,17 +188,30 @@ new #[Layout('layouts.guest')] class extends Component
         }
 
         $manager = new ImageManager(new Driver());
+        $encodedPhotos = [];
+
+        try {
+            foreach ($photoList as $photo) {
+                $image = $manager->decode($photo->getRealPath());
+                $image->scaleDown(width: 1200);
+                $encodedPhotos[] = (string) $image->encodeUsingFileExtension('jpg', quality: 75);
+            }
+        } catch (\Throwable $e) {
+            report($e);
+            $this->reset(['photos']);
+            $this->uploadKey++;
+            $this->addError('photos', 'Foto gagal diproses. Pastikan berkas gambar tidak rusak.');
+
+            return;
+        }
+
         $saved = 0;
 
-        foreach ($photoList as $photo) {
+        foreach ($encodedPhotos as $encodedContent) {
             $filename = Str::random(40).'.jpg';
             $path = 'meeting-photos/'.$filename;
 
-            $image = $manager->decode($photo->getRealPath());
-            $image->scaleDown(width: 1200);
-            $encoded = $image->encodeUsingFileExtension('jpg', quality: 75);
-
-            Storage::disk('public')->put($path, (string) $encoded);
+            Storage::disk('public')->put($path, $encodedContent);
 
             $this->meeting->photos()->create([
                 'file' => $path,
