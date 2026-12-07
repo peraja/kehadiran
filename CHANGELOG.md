@@ -4,6 +4,13 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2] - 2026-12-07
+
+### Diperbaiki
+- **Optimasi Prioritas Model & Prompt Gemini AI (`GeminiAiService`, `GeminiAiNotulenTest`)**:
+  - Memprioritaskan `gemini-3.5-flash-lite` sebagai model utama diikuti fallback `gemini-flash-lite-latest`, `gemini-3.8-flash`, `gemini-flash-latest`, dan `gemini-2.5-flash-lite`.
+  - Menghapus duplikasi penempelan `$context` pada `callGeminiApi()` serta menurunkan timeout per model (`25` detik untuk generasi notulen, `10` detik untuk uji koneksi) dengan penghentian awal saat API key tidak valid.
+
 ## [1.6.1] - 2026-12-07
 
 ### Diubah

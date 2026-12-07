@@ -73,18 +73,18 @@ class GeminiAiNotulenTest extends TestCase
         ]);
 
         Http::fake([
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:*' => Http::response([
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:*' => Http::response([
                 'error' => [
                     'code' => 404,
-                    'message' => 'models/gemini-3.6-flash is not found'
+                    'message' => 'models/gemini-3.5-flash-lite is not found'
                 ]
             ], 404),
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:*' => Http::response([
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:*' => Http::response([
                 'candidates' => [
                     [
                         'content' => [
                             'parts' => [
-                                ['text' => "Hasil notulen dari model fallback gemini-3.5-flash."]
+                                ['text' => "Hasil notulen dari model fallback gemini-flash-lite-latest."]
                             ]
                         ]
                     ]
@@ -108,7 +108,7 @@ class GeminiAiNotulenTest extends TestCase
         $result = $service->generateMinutesFromText($meeting, 'Catatan rapat untuk pengujian fallback.');
 
         $this->assertTrue($result['success']);
-        $this->assertEquals('gemini-3.5-flash', $result['model']);
+        $this->assertEquals('gemini-flash-lite-latest', $result['model']);
         $this->assertStringContainsString('Hasil notulen dari model fallback', $result['content']);
     }
 

@@ -15,11 +15,11 @@ class GeminiAiService
      * Prioritized active models with automatic fallback.
      */
     protected array $models = [
-        'gemini-3.6-flash',       // Primary: Cepat, stabil & akurat
-        'gemini-3.5-flash',       // Fallback 1: Sangat stabil
-        'gemini-3.5-flash-lite',  // Fallback 2: Ringan, hemat kuota & responsif
-        'gemini-3.1-flash-lite',  // Fallback 3: Ringan & hemat kuota
-        'gemini-3-flash-preview', // Fallback 4: Preview flash engine
+        'gemini-3.5-flash-lite',    // Primary: Responsif, hemat kuota & stabil
+        'gemini-flash-lite-latest', // Fallback 1: Alias flash-lite terbaru
+        'gemini-3.8-flash',         // Fallback 2: Flash generasi terbaru
+        'gemini-flash-latest',      // Fallback 3: Alias flash standar terbaru
+        'gemini-2.5-flash-lite',    // Fallback 4: Cadangan stabil
     ];
 
     /**
@@ -43,7 +43,7 @@ class GeminiAiService
      */
     public function getModel(): string
     {
-        return $this->models[0] ?? 'gemini-3.6-flash';
+        return $this->models[0] ?? 'gemini-3.5-flash-lite';
     }
 
     /**
@@ -73,7 +73,7 @@ class GeminiAiService
         foreach ($this->models as $modelName) {
             try {
                 $url = "{$this->baseUrl}/{$modelName}:generateContent?key={$key}";
-                $response = Http::timeout(15)->post($url, [
+                $response = Http::timeout(10)->post($url, [
                     'contents' => [
                         [
                             'parts' => [
@@ -135,18 +135,16 @@ class GeminiAiService
             . "2. Manfaatkan konteks rapat (pimpinan rapat, agenda, OPD, unsur peserta) pada Pembukaan dan kaitkan dengan pembahasan jika relevan.\n"
             . "3. Rapikan catatan dari editor menjadi poin-poin pembahasan (a., b., c.) dan kesimpulan yang baku dan jelas tanpa mengarang isu yang tidak relevan.";
 
-        return $this->callGeminiApi($context, $userPrompt);
+        return $this->callGeminiApi($userPrompt);
     }
 
     /**
      * Call Gemini API with automatic model fallback iteration.
      */
-    protected function callGeminiApi(string $context, string $userPrompt): array
+    protected function callGeminiApi(string $userPrompt): array
     {
         $apiKey = $this->getApiKey();
         $systemInstruction = $this->buildSystemInstruction();
-
-        $fullPrompt = (!empty($context) ? "[Konteks Rapat: {$context}]\n\n" : "") . $userPrompt;
 
         $payload = [
             'system_instruction' => [
@@ -157,7 +155,7 @@ class GeminiAiService
             'contents' => [
                 [
                     'parts' => [
-                        ['text' => $fullPrompt]
+                        ['text' => $userPrompt]
                     ]
                 ]
             ],
@@ -172,7 +170,7 @@ class GeminiAiService
         foreach ($this->models as $modelName) {
             try {
                 $url = "{$this->baseUrl}/{$modelName}:generateContent?key={$apiKey}";
-                $response = Http::timeout(60)->post($url, $payload);
+                $response = Http::timeout(25)->post($url, $payload);
 
                 if ($response->successful()) {
                     $data = $response->json();
@@ -201,6 +199,10 @@ class GeminiAiService
                 $errorData = $response->json();
                 $lastError = $errorData['error']['message'] ?? ('HTTP ' . $response->status());
                 Log::warning("Gemini model '{$modelName}' failed: {$lastError}. Attempting next fallback model...");
+
+                if (str_contains($lastError, 'API key') || str_contains($lastError, 'API_KEY_INVALID')) {
+                    break;
+                }
             } catch (\Exception $e) {
                 $lastError = $e->getMessage();
                 Log::warning("Gemini model '{$modelName}' exception: {$lastError}. Attempting next fallback model...");
