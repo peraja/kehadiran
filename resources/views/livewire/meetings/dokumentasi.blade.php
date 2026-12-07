@@ -60,6 +60,10 @@ new #[Layout('layouts.app')] class extends Component {
             // Pegawai biasa: hanya bisa mengelola rapat yang dibuat sendiri
             $this->canEdit = $meeting->created_by === $user->id;
         }
+
+        if ($this->canEdit && empty($this->meeting->photos_signed_at)) {
+            $this->meeting->ensureDocumentationToken();
+        }
     }
 
     #[On('meeting-updated')]
@@ -238,6 +242,19 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    public function resetPublicUploadLink(): void
+    {
+        if (! $this->canEdit || auth()->user()->hasActiveRole('pimpinan') || $this->meeting->photos_signed_at) {
+            abort(403, 'Akses tidak diizinkan.');
+        }
+
+        $this->meeting->regenerateDocumentationToken();
+        $this->meeting->refresh();
+        $this->alertKey = hrtime(true);
+        $this->successMessage = 'Tautan upload publik diperbarui.';
+        session()->flash('message', 'Tautan upload publik diperbarui.');
+    }
+
     public function deletePhoto($id)
     {
         if (!$this->canEdit || auth()->user()->hasActiveRole('pimpinan') || $this->meeting->photos_signed_at) {
@@ -328,7 +345,52 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         @elseif($canEdit)
         <!-- Form Upload Foto (Khusus Penyelenggara / Admin - Belum TTE) -->
-        <div class="bg-slate-50/70 border border-slate-200/80 p-5 sm:p-6 rounded-2xl shadow-2xs">
+        <div class="bg-slate-50/70 border border-slate-200/80 p-5 sm:p-6 rounded-2xl shadow-2xs space-y-5">
+            @if(! empty($meeting->documentation_token))
+            @php
+                $publicUploadUrl = route('meetings.upload-dokumentasi', [
+                    'meeting' => $meeting->id,
+                    'token' => $meeting->documentation_token,
+                ]);
+            @endphp
+            <div x-data="{ copied: false }" class="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <p class="text-xs font-extrabold text-slate-900">Tautan Upload Publik</p>
+                        <p class="text-xs text-slate-500">Bagikan tautan ini agar peserta dapat mengunggah foto dokumentasi tanpa login.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input
+                        type="text"
+                        readonly
+                        value="{{ $publicUploadUrl }}"
+                        onclick="this.select()"
+                        aria-label="Tautan upload dokumentasi publik"
+                        class="flex-1 h-10 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    >
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button
+                            type="button"
+                            @click="navigator.clipboard?.writeText('{{ $publicUploadUrl }}'); copied = true; setTimeout(() => copied = false, 2000)"
+                            class="inline-flex h-10 flex-1 sm:flex-none items-center justify-center gap-1.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition cursor-pointer"
+                        >
+                            <span x-show="!copied">Salin Tautan</span>
+                            <span x-show="copied" x-cloak>Tersalin</span>
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="resetPublicUploadLink"
+                            wire:confirm="Buat ulang tautan upload publik? Tautan lama tidak akan bisa dipakai lagi."
+                            class="inline-flex h-10 items-center justify-center px-3.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+                        >
+                            Reset Tautan
+                        </button>
+                    </div>
+                </div>
+            </div>
+            @endif
+
             <div class="flex items-center gap-2 mb-4">
                 <h3 class="text-base font-extrabold text-slate-900">Upload Foto</h3>
             </div>

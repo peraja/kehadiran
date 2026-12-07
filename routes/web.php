@@ -30,8 +30,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('meetings/{meeting}/export/bundle', [\App\Http\Controllers\MeetingExportController::class, 'exportBundle'])->name('meetings.export.bundle');
 });
 
-// Public Check-in Route
+// Public Check-in & Documentation Upload Routes
 Volt::route('meetings/{meeting}/check-in', 'meetings.check-in')->name('meetings.check-in');
+Volt::route('meetings/{meeting}/upload-dokumentasi/{token}', 'meetings.upload-dokumentasi')->name('meetings.upload-dokumentasi');
 
 // Public TTE Document Verification
 Volt::route('meetings/{meeting}/verify/{type?}', 'meetings.verify-tte')->name('meetings.verify.tte');

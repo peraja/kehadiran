@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-12-07
+
+### Ditambahkan
+- **Halaman Publik Upload Dokumentasi Rapat (`upload-dokumentasi.blade.php`, `dokumentasi.blade.php`, `Meeting.php`, `routes/web.php`)**:
+  - Menambahkan kolom `documentation_token` melalui migrasi `2026_12_07_162000_add_documentation_token_to_meetings_table.php` beserta metode `ensureDocumentationToken()` dan `regenerateDocumentationToken()`.
+  - Menambahkan rute publik bertoken `meetings/{meeting}/upload-dokumentasi/{token}` tanpa login yang terbuka saat rapat berstatus `ongoing` atau `completed`, dan otomatis terkunci saat sudah TTE (`photos_signed_at`), dibatalkan, dijadwalkan, atau mencapai kuota `20` foto per rapat.
+  - Menambahkan validasi token dengan `hash_equals`, rate limit unggahan, kompresi GD (`scaleDown` lebar `1200px`, JPEG `75%`), serta konversi foto `HEIC` di sisi peramban.
+  - Menambahkan kotak `Tautan Upload Publik` lengkap dengan tombol `Salin Tautan` dan `Reset Tautan` di tab Dokumentasi penyelenggara.
+
 ## [1.5.50] - 2026-11-10
 
 ### Ditambahkan

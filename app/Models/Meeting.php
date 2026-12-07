@@ -36,6 +36,7 @@ class Meeting extends Model
         'photos_signed_at',
         'photos_signed_by',
         'photos_signed_path',
+        'documentation_token',
     ];
 
     protected $casts = [
@@ -80,6 +81,30 @@ class Meeting extends Model
     public function documentations(): HasMany
     {
         return $this->photos();
+    }
+
+    /**
+     * Memastikan rapat memiliki token unik untuk tautan upload dokumentasi publik.
+     */
+    public function ensureDocumentationToken(): string
+    {
+        if (empty($this->documentation_token)) {
+            $this->documentation_token = \Illuminate\Support\Str::random(40);
+            $this->saveQuietly();
+        }
+
+        return $this->documentation_token;
+    }
+
+    /**
+     * Membuat ulang token upload dokumentasi publik dan membatalkan tautan sebelumnya.
+     */
+    public function regenerateDocumentationToken(): string
+    {
+        $this->documentation_token = \Illuminate\Support\Str::random(40);
+        $this->saveQuietly();
+
+        return $this->documentation_token;
     }
 
     public function creator(): BelongsTo

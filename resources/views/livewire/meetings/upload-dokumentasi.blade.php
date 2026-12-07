@@ -1,0 +1,392 @@
+<?php
+
+use App\Models\Meeting;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Intervention\Image\Drivers\Gd\Driver;
+use Intervention\Image\ImageManager;
+use Livewire\Attributes\Layout;
+use Livewire\Volt\Component;
+use Livewire\WithFileUploads;
+
+new #[Layout('layouts.guest')] class extends Component
+{
+    use WithFileUploads;
+
+    private const MAX_PHOTOS_PER_MEETING = 20;
+
+    private const MAX_FILES_PER_BATCH = 5;
+
+    public Meeting $meeting;
+
+    public string $token = '';
+
+    public $photos = [];
+
+    public int $uploadKey = 1;
+
+    public string $status = 'ready'; // ready, success, not_available
+
+    public string $message = '';
+
+    public int $uploadedCount = 0;
+
+    public function mount(Meeting $meeting, string $token): void
+    {
+        $this->meeting = $meeting;
+        $this->token = $token;
+
+        $this->ensureValidToken();
+        $this->refreshAvailability();
+    }
+
+    protected function ensureValidToken(): void
+    {
+        $expected = (string) ($this->meeting->documentation_token ?? '');
+
+        if ($expected === '' || ! hash_equals($expected, $this->token)) {
+            abort(403, 'Tautan upload dokumentasi tidak valid atau sudah diperbarui.');
+        }
+    }
+
+    protected function refreshAvailability(): void
+    {
+        $this->meeting->refresh();
+
+        if (! empty($this->meeting->photos_signed_at)) {
+            $this->status = 'not_available';
+            $this->message = 'Dokumentasi telah ditandatangani secara elektronik';
+
+            return;
+        }
+
+        if (! in_array($this->meeting->status, ['ongoing', 'completed'], true)) {
+            $this->status = 'not_available';
+            $this->message = $this->meeting->status === 'scheduled'
+                ? 'Upload dokumentasi belum dibuka'
+                : 'Upload dokumentasi tidak tersedia';
+
+            return;
+        }
+
+        if ($this->meeting->photos()->count() >= self::MAX_PHOTOS_PER_MEETING) {
+            $this->status = 'not_available';
+            $this->message = 'Batas maksimal '.self::MAX_PHOTOS_PER_MEETING.' foto untuk rapat ini telah tercapai';
+
+            return;
+        }
+
+        $this->status = 'ready';
+        $this->message = '';
+    }
+
+    public function updatedPhotos(): void
+    {
+        $this->ensureValidToken();
+
+        if (empty($this->photos)) {
+            return;
+        }
+
+        try {
+            $this->validate([
+                'photos' => ['array', 'max:'.self::MAX_FILES_PER_BATCH],
+                'photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            ], [
+                'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto dalam satu kali unggah.',
+                'photos.*.image' => 'Berkas harus berupa gambar.',
+                'photos.*.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+                'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->photos = [];
+            $this->uploadKey++;
+            throw $e;
+        }
+    }
+
+    public function removeTempPhoto(int $index): void
+    {
+        if (isset($this->photos[$index])) {
+            unset($this->photos[$index]);
+            $this->photos = array_values($this->photos);
+        }
+    }
+
+    public function savePhotos(): void
+    {
+        $this->ensureValidToken();
+        $this->refreshAvailability();
+
+        if ($this->status !== 'ready') {
+            $this->addError('photos', $this->message);
+
+            return;
+        }
+
+        $rateKey = 'upload-doc:'.$this->meeting->id.':'.request()->ip();
+        if (RateLimiter::tooManyAttempts($rateKey, 10)) {
+            $seconds = RateLimiter::availableIn($rateKey);
+            $this->addError('photos', "Terlalu banyak percobaan unggah. Coba lagi dalam {$seconds} detik.");
+
+            return;
+        }
+        RateLimiter::hit($rateKey, 60);
+
+        $this->validate([
+            'photos' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES_PER_BATCH],
+            'photos.*' => ['image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+        ], [
+            'photos.required' => 'Pilih foto terlebih dahulu.',
+            'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto dalam satu kali unggah.',
+            'photos.*.image' => 'Berkas harus berupa gambar.',
+            'photos.*.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
+            'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
+        ]);
+
+        $photoList = is_array($this->photos) ? $this->photos : [$this->photos];
+        $existingCount = $this->meeting->photos()->count();
+        $remainingQuota = self::MAX_PHOTOS_PER_MEETING - $existingCount;
+
+        if (count($photoList) > $remainingQuota) {
+            $this->addError('photos', "Sisa kuota foto untuk rapat ini tinggal {$remainingQuota} foto.");
+
+            return;
+        }
+
+        $manager = new ImageManager(new Driver());
+        $saved = 0;
+
+        foreach ($photoList as $photo) {
+            $filename = Str::random(40).'.jpg';
+            $path = 'meeting-photos/'.$filename;
+
+            $image = $manager->decode($photo->getRealPath());
+            $image->scaleDown(width: 1200);
+            $encoded = $image->encodeUsingFileExtension('jpg', quality: 75);
+
+            Storage::disk('public')->put($path, (string) $encoded);
+
+            $this->meeting->photos()->create([
+                'file' => $path,
+                'uploaded_by' => null,
+            ]);
+
+            $saved++;
+        }
+
+        $this->reset(['photos']);
+        $this->uploadKey++;
+        $this->uploadedCount = $saved;
+        $this->meeting->refresh();
+        $this->status = 'success';
+    }
+
+    public function uploadMore(): void
+    {
+        $this->ensureValidToken();
+        $this->uploadedCount = 0;
+        $this->refreshAvailability();
+    }
+}; ?>
+
+<div>
+    <div class="mb-6 pb-5 border-b border-slate-100 text-center">
+        <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-primary-700 border border-primary-200/70">
+            Upload Dokumentasi Rapat
+        </span>
+        <h1 class="mt-3 text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+            {{ $meeting->title }}
+        </h1>
+        <p class="mt-1.5 text-xs font-medium text-slate-500">
+            {{ \Illuminate\Support\Carbon::parse($meeting->date)->locale('id')->translatedFormat('d F Y') }}
+            @if(! empty($meeting->location))
+                &bull; {{ $meeting->location }}
+            @endif
+        </p>
+        <p class="mt-2 text-xs font-semibold text-slate-600">
+            Tersimpan {{ $meeting->photos()->count() }} dari 20 foto
+        </p>
+    </div>
+
+    @if($status === 'not_available')
+        <div class="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-2">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h2 class="text-base font-extrabold text-amber-950">{{ $message }}</h2>
+            <p class="text-xs text-amber-800">
+                Hubungi penyelenggara rapat jika masih perlu menambahkan foto dokumentasi.
+            </p>
+        </div>
+    @elseif($status === 'success')
+        <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4">
+            <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+            <div>
+                <h2 class="text-base font-extrabold text-emerald-950">Foto dokumentasi berhasil diunggah</h2>
+                <p class="mt-1 text-xs font-medium text-emerald-800">
+                    {{ $uploadedCount }} foto telah tersimpan langsung ke arsip dokumentasi rapat.
+                </p>
+            </div>
+
+            @if($meeting->photos()->count() < 20 && empty($meeting->photos_signed_at))
+                <button
+                    type="button"
+                    wire:click="uploadMore"
+                    class="inline-flex h-11 w-full sm:w-auto items-center justify-center px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer"
+                >
+                    Unggah Foto Lainnya
+                </button>
+            @endif
+        </div>
+    @else
+        <form wire:submit="savePhotos" class="space-y-4">
+            <div
+                x-data="{
+                    clientError: '',
+                    isProcessing: false,
+                    statusText: '',
+                    async handleFiles(e) {
+                        this.clientError = '';
+                        const rawFiles = Array.from(e.target.files || []);
+                        if (rawFiles.length === 0) return;
+
+                        if (rawFiles.length > 5) {
+                            this.clientError = 'Maksimal 5 foto dalam satu kali unggah.';
+                            this.resetInput();
+                            return;
+                        }
+
+                        this.isProcessing = true;
+                        this.statusText = 'Memeriksa berkas foto...';
+                        const processedFiles = [];
+
+                        try {
+                            for (let i = 0; i < rawFiles.length; i++) {
+                                const file = rawFiles[i];
+                                const name = file.name || '';
+                                const ext = name.split('.').pop().toLowerCase();
+
+                                if (ext === 'heic' || ext === 'heif' || file.type === 'image/heic' || file.type === 'image/heif') {
+                                    this.statusText = 'Mengonversi foto HEIC ' + (i + 1) + ' dari ' + rawFiles.length + '...';
+                                    const heic2any = await window.loadHeic2any();
+                                    const convertedBlob = await heic2any({
+                                        blob: file,
+                                        toType: 'image/jpeg',
+                                        quality: 0.85
+                                    });
+                                    const blob = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                                    const newName = name.replace(/\.(heic|heif)$/i, '.jpg');
+                                    const convertedFile = new File([blob], newName, { type: 'image/jpeg', lastModified: Date.now() });
+
+                                    if (convertedFile.size > 5 * 1024 * 1024) {
+                                        this.clientError = 'Foto ' + name + ' melebihi batas 5 MB setelah dikonversi.';
+                                        this.resetInput();
+                                        return;
+                                    }
+                                    processedFiles.push(convertedFile);
+                                } else {
+                                    if (file.size > 5 * 1024 * 1024) {
+                                        this.clientError = 'Foto ' + name + ' melebihi batas maksimal 5 MB.';
+                                        this.resetInput();
+                                        return;
+                                    }
+                                    processedFiles.push(file);
+                                }
+                            }
+
+                            this.statusText = 'Mengunggah foto...';
+
+                            $wire.uploadMultiple('photos', processedFiles,
+                                () => {
+                                    this.isProcessing = false;
+                                    this.statusText = '';
+                                },
+                                () => {
+                                    this.isProcessing = false;
+                                    this.statusText = '';
+                                    this.clientError = 'Gagal mengunggah foto. Pastikan koneksi stabil.';
+                                    this.resetInput();
+                                }
+                            );
+                        } catch (err) {
+                            this.clientError = 'Gagal memproses berkas foto HEIC.';
+                            this.resetInput();
+                        }
+                    },
+                    resetInput() {
+                        this.isProcessing = false;
+                        this.statusText = '';
+                        const inputEl = document.getElementById('public-photos-input');
+                        if (inputEl) inputEl.value = '';
+                        $wire.set('photos', []);
+                    }
+                }"
+                x-effect="if ($wire.photos.length === 0 && !isProcessing) { const el = document.getElementById('public-photos-input'); if (el) el.value = ''; }"
+            >
+                <label for="public-photos-input" class="block text-sm font-bold text-slate-700 mb-1.5">Pilih Foto Dokumentasi</label>
+                <input
+                    type="file"
+                    :key="$uploadKey"
+                    id="public-photos-input"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
+                    @change="handleFiles($event)"
+                    :disabled="isProcessing"
+                    class="block w-full text-sm text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 focus:outline-none cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5"
+                >
+                <p class="mt-2 text-xs text-slate-500">
+                    Format JPG, PNG, WEBP, atau HEIC. Maksimal 5 foto per unggah dan 5 MB per foto.
+                </p>
+
+                <div x-show="isProcessing" x-cloak class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
+                    <span x-text="statusText"></span>
+                </div>
+
+                <div x-show="clientError" x-cloak class="mt-2 text-xs font-bold text-rose-600" x-text="clientError"></div>
+
+                @error('photos')
+                    <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
+                @enderror
+                @error('photos.*')
+                    <p class="mt-2 text-xs font-bold text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            @if(! empty($photos))
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                    @foreach($photos as $idx => $photo)
+                        <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 aspect-video">
+                            <img src="{{ $photo->temporaryUrl() }}" alt="Pratinjau foto" class="w-full h-full object-cover">
+                            <button
+                                type="button"
+                                wire:click="removeTempPhoto({{ $idx }})"
+                                aria-label="Hapus pratinjau foto"
+                                class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-slate-900/75 text-white flex items-center justify-center text-xs hover:bg-rose-600 transition cursor-pointer"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            <button
+                type="submit"
+                wire:loading.attr="disabled"
+                wire:target="savePhotos"
+                class="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-50 px-5 text-sm font-bold text-white shadow-sm transition cursor-pointer"
+            >
+                <span wire:loading.remove wire:target="savePhotos">Unggah Dokumentasi</span>
+                <span wire:loading wire:target="savePhotos">Mengunggah...</span>
+            </button>
+        </form>
+    @endif
+</div>
