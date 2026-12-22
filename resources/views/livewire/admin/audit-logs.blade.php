@@ -261,8 +261,17 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Aksi -->
+                        @php
+                            $badgeClass = match ($log->action_tone) {
+                                'success' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                'danger' => 'bg-rose-50 text-rose-700 border-rose-200',
+                                'warning' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                'info' => 'bg-sky-50 text-sky-700 border-sky-200',
+                                default => 'bg-slate-100 text-slate-700 border-slate-200',
+                            };
+                        @endphp
                         <td class="py-4 px-6 text-center whitespace-nowrap">
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border shadow-sm {{ $log->action_badge_class }}">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border shadow-sm {{ $badgeClass }}">
                                 {{ $log->action_label }}
                             </span>
                         </td>

@@ -3,7 +3,15 @@
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::view('/', 'welcome');
+Route::get('/', function () {
+    $todayMeetings = \App\Models\Meeting::with(['opd', 'creator'])
+        ->whereDate('date', today())
+        ->where('status', '!=', 'cancelled')
+        ->orderBy('start_time')
+        ->get();
+
+    return view('welcome', compact('todayMeetings'));
+});
 
 Route::view('dashboard', 'dashboard')
     ->middleware(['auth'])
@@ -36,7 +44,9 @@ Volt::route('meetings/{meeting}/upload-dokumentasi/{token}', 'meetings.upload-do
 
 // Public TTE Document Verification
 Volt::route('meetings/{meeting}/verify/{type?}', 'meetings.verify-tte')->name('meetings.verify.tte');
-Route::get('meetings/{meeting}/verify/{type}/download', [\App\Http\Controllers\MeetingExportController::class, 'downloadSigned'])->name('meetings.verify.download');
+Route::get('meetings/{meeting}/verify/{type}/download', [\App\Http\Controllers\MeetingExportController::class, 'downloadSigned'])
+    ->middleware('throttle:60,1')
+    ->name('meetings.verify.download');
 
 Route::view('profile', 'profile')
     ->middleware(['auth'])

@@ -42,7 +42,7 @@ class BsreEsignService
      * Check user TTE certificate status by NIK from BSrE API (Petunjuk Teknis Section 6.7).
      *
      * @param string|null $nik
-     * @return array ['status' => string, 'label' => string, 'description' => string, 'can_sign' => bool, 'badge_class' => string]
+     * @return array ['status' => string, 'label' => string, 'description' => string, 'can_sign' => bool, 'tone' => string]
      */
     public function checkUserStatus(?string $nik): array
     {
@@ -53,8 +53,7 @@ class BsreEsignService
                 'label' => 'NIK Kosong',
                 'description' => 'NIK penandatangan belum diatur pada profil.',
                 'can_sign' => false,
-                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-200',
-                'dot_class' => 'bg-slate-400',
+                'tone' => 'neutral',
             ];
         }
 
@@ -110,8 +109,7 @@ class BsreEsignService
                 'label' => 'Offline',
                 'description' => 'Tidak dapat terhubung ke server BSrE.',
                 'can_sign' => false,
-                'badge_class' => 'bg-amber-50 text-amber-700 border-amber-200',
-                'dot_class' => 'bg-amber-500',
+                'tone' => 'warning',
             ];
         });
     }
@@ -127,80 +125,70 @@ class BsreEsignService
                 'label' => 'Aktif',
                 'description' => $customMessage ?: 'Sertifikat elektronik aktif dan siap digunakan.',
                 'can_sign' => true,
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                'dot_class' => 'bg-emerald-500 animate-pulse',
+                'tone' => 'success',
             ],
             'EXPIRED' => [
                 'status' => 'EXPIRED',
                 'label' => 'Expired',
                 'description' => $customMessage ?: 'Masa berlaku sertifikat telah berakhir.',
                 'can_sign' => false,
-                'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'dot_class' => 'bg-rose-500',
+                'tone' => 'danger',
             ],
             'RENEW' => [
                 'status' => 'RENEW',
                 'label' => 'Pembaruan',
                 'description' => $customMessage ?: 'Sertifikat sedang dalam proses perpanjangan.',
                 'can_sign' => false,
-                'badge_class' => 'bg-amber-50 text-amber-700 border-amber-200',
-                'dot_class' => 'bg-amber-500',
+                'tone' => 'warning',
             ],
             'WAITING_FOR_VERIFICATION' => [
                 'status' => 'WAITING_FOR_VERIFICATION',
                 'label' => 'Verifikasi',
                 'description' => $customMessage ?: 'Sertifikat sedang diverifikasi oleh BSrE.',
                 'can_sign' => false,
-                'badge_class' => 'bg-sky-50 text-sky-700 border-sky-200',
-                'dot_class' => 'bg-sky-500',
+                'tone' => 'info',
             ],
             'NEW' => [
                 'status' => 'NEW',
                 'label' => 'Belum Aktif',
                 'description' => $customMessage ?: 'Sertifikat baru belum diaktivasi.',
                 'can_sign' => false,
-                'badge_class' => 'bg-amber-50 text-amber-700 border-amber-200',
-                'dot_class' => 'bg-amber-500',
+                'tone' => 'warning',
             ],
             'NO_CERTIFICATE' => [
                 'status' => 'NO_CERTIFICATE',
                 'label' => 'Tanpa Sertifikat',
                 'description' => $customMessage ?: 'Akun belum memiliki sertifikat elektronik.',
                 'can_sign' => false,
-                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-200',
-                'dot_class' => 'bg-slate-500',
+                'tone' => 'neutral',
             ],
             'NOT_REGISTERED' => [
                 'status' => 'NOT_REGISTERED',
                 'label' => 'Belum Terdaftar',
                 'description' => $customMessage ?: 'NIK belum terdaftar di server BSrE.',
                 'can_sign' => false,
-                'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'dot_class' => 'bg-rose-500',
+                'tone' => 'danger',
             ],
             'SUSPEND' => [
                 'status' => 'SUSPEND',
                 'label' => 'Suspend',
                 'description' => $customMessage ?: 'Sertifikat sedang ditangguhkan.',
                 'can_sign' => false,
-                'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'dot_class' => 'bg-rose-500',
+                'tone' => 'danger',
             ],
             'REVOKE' => [
                 'status' => 'REVOKE',
                 'label' => 'Dicabut',
                 'description' => $customMessage ?: 'Sertifikat elektronik telah dicabut.',
                 'can_sign' => false,
-                'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200',
-                'dot_class' => 'bg-rose-500',
+                'tone' => 'danger',
             ],
             default => [
                 'status' => $status,
                 'label' => $status,
                 'description' => $customMessage ?: 'Status sertifikat: ' . $status,
                 'can_sign' => $status === 'ISSUE',
-                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-200',
-                'dot_class' => 'bg-slate-400',
+                'tone' => 'neutral',
             ],
         };
     }
@@ -315,7 +303,7 @@ class BsreEsignService
             Log::warning("BSrE Connection Exception: " . $e->getMessage());
 
             if (app()->environment('local', 'testing')) {
-                $filename = "signed_documents/{$type}_{$meeting->id}_" . time() . ".pdf";
+                $filename = "signed_documents/{$type}_{$meeting->id}_" . Str::random(24) . ".pdf";
                 Storage::disk('public')->put($filename, $pdfOutput);
                 $this->updateMeetingSignedStatus($meeting, $user, $type, $filename);
 
@@ -335,7 +323,7 @@ class BsreEsignService
             Log::warning("BSrE API Error: " . $e->getMessage());
 
             if (app()->environment('local', 'testing')) {
-                $filename = "signed_documents/{$type}_{$meeting->id}_" . time() . ".pdf";
+                $filename = "signed_documents/{$type}_{$meeting->id}_" . Str::random(24) . ".pdf";
                 Storage::disk('public')->put($filename, $pdfOutput);
                 $this->updateMeetingSignedStatus($meeting, $user, $type, $filename);
 

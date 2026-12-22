@@ -160,7 +160,8 @@ new #[Layout('layouts.app')] class extends Component {
                 return;
             }
         } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::warning("SIMPEG lookup error for NIP {$nip}: " . $e->getMessage());
+            $maskedNip = strlen($nip) >= 8 ? substr($nip, 0, 4) . '****' . substr($nip, -4) : '****';
+            \Illuminate\Support\Facades\Log::warning("SIMPEG lookup error for NIP {$maskedNip}: " . $e->getMessage());
         }
 
         $this->addError('nip', 'NIP tidak ditemukan di SIMPEG Sinjai.');

@@ -4,6 +4,23 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.8] - 2026-12-22
+
+### Diperbaiki
+- **Keamanan Presensi Publik, BSrE & Log (`check-in.blade.php`, `BsreEsignService.php`, `LoginForm.php`, `users/index.blade.php`, `routes/console.php`, `routes/web.php`, `public/.htaccess`)**:
+  - Memisahkan lookup `checkNip()` agar bersifat *read-only* terhadap tabel `users` dan `meeting_attendances`, menyimpan hasil verifikasi SIMPEG di cache server (`checkin_verified_nip_{nip}`), memindahkan pembuatan/update akun ke `confirmCheckIn()`, memvalidasi kedaluwarsa cache agar tidak tercatat tanpa `user_id`, dan menimpa ulang `employee_id` dari hasil lookup NIP.
+  - Mengganti `time()` menjadi `Str::random(24)` pada dua jalur fallback simulasi `BsreEsignService.php`.
+  - Menghapus kandidat `http://` dan `withoutVerifying()` pada perintah diagnosa `erapat:test-pppk` di `routes/console.php`.
+  - Menghapus `Log::info` lookup NIP publik, menyamarkan NIP di `Log::warning` (`check-in.blade.php`, `LoginForm.php`, `users/index.blade.php`), menghapus `$e->getTraceAsString()` manual, dan menyederhanakan pesan galat presensi publik agar tidak membocorkan detail exception.
+  - Menambahkan `RewriteRule` pemblokiran eksekusi skrip PHP di bawah `public/storage/` pada `public/.htaccess` dan menambahkan `throttle:60,1` pada route publik `meetings.verify.download`.
+
+### Diubah
+- **Metadata, Pemisahan Kelas UI & Dokumentasi (`routes/web.php`, `welcome.blade.php`, `seo-meta.blade.php`, `site.webmanifest`, `AuditLog.php`, `audit-logs.blade.php`, `BsreEsignService.php`, `PRODUCT.md`, `DESIGN.md`)**:
+  - Memindahkan query `Meeting::with(['opd', 'creator'])` dari `welcome.blade.php` ke route `/` di `routes/web.php`.
+  - Menambahkan `public/site.webmanifest`, `<link rel="manifest">`, serta data terstruktur JSON-LD (`GovernmentOrganization` dan `WebApplication`) di halaman publik.
+  - Mengganti kelas Tailwind di `BsreEsignService.php` (`badge_class`, `dot_class`) dan `AuditLog.php` (`action_badge_class`) menjadi token semantik (`tone`/`action_tone`), menambahkan label `unlock_tte`, dan memindahkan mapping kelas Tailwind ke `audit-logs.blade.php`.
+  - Menambahkan `PRODUCT.md` dan `DESIGN.md` sebagai dokumentasi produk dan sistem desain proyek.
+
 ## [1.6.7] - 2026-12-22
 
 ### Diperbaiki

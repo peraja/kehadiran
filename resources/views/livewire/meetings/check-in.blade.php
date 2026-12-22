@@ -108,7 +108,6 @@ new #[Layout('layouts.guest')] class extends Component {
         ]);
 
         $nip = trim($this->nip);
-        \Illuminate\Support\Facades\Log::info("checkNip started for NIP: {$nip}");
         $user = User::where('nip', $nip)->first();
         $displayUnit = null;
         $simpegFound = false;
@@ -230,26 +229,21 @@ new #[Layout('layouts.guest')] class extends Component {
                     $userData['pangkat'] = trim((string)$pangkat);
                 }
 
-                if (!$user) {
-                    // Akun SSO SIMPEG tidak memakai password lokal
-                    $userData['password'] = null;
-                    $user = User::create(array_merge(['nip' => $nip], $userData));
-                    if ($user->roles->count() == 0) {
-                        $user->assignRole('pegawai');
-                    }
-                } else {
-                    $user->update($userData);
+                if ($user) {
+                    $userData['unit_name'] = $parentUnit ?: $user->unit_name;
                 }
 
-                \App\Models\MeetingAttendance::whereNull('user_id')
-                    ->where('guest_nip', $nip)
-                    ->update(['user_id' => $user->id]);
+                // Tunda penulisan tabel users sampai confirmCheckIn() agar lookup publik bersifat read-only.
+                \Illuminate\Support\Facades\Cache::put("checkin_verified_nip_{$nip}", $userData, 600);
             }
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning("SIMPEG API error for NIP {$nip}: " . $e->getMessage());
+            $maskedNip = strlen($nip) >= 8 ? substr($nip, 0, 4) . '****' . substr($nip, -4) : '****';
+            \Illuminate\Support\Facades\Log::warning("SIMPEG API error for NIP {$maskedNip}: " . $e->getMessage());
         }
 
-        if (!$user) {
+        $verifiedData = $simpegFound ? \Illuminate\Support\Facades\Cache::get("checkin_verified_nip_{$nip}") : null;
+
+        if (!$user && !$verifiedData) {
             $this->nip_checked = false;
             if (isset($pegawaiResponse) && ($pegawaiResponse->status() === 429 || $pegawaiResponse->serverError())) {
                 $this->addError('nip', 'SIMPEG sedang sibuk. Coba lagi sebentar.');
@@ -262,24 +256,28 @@ new #[Layout('layouts.guest')] class extends Component {
         // Check if already checked in
         $existingAttendance = $this->meeting->attendances()
             ->where(function ($q) use ($user, $nip) {
-                $q->where('user_id', $user->id)
-                  ->orWhere('guest_nip', $nip);
+                if ($user) {
+                    $q->where('user_id', $user->id)
+                      ->orWhere('guest_nip', $nip);
+                } else {
+                    $q->where('guest_nip', $nip);
+                }
             })
             ->first();
         if ($existingAttendance) {
             $this->status = 'success';
-            $this->employee_name = $existingAttendance->guest_name ?: $user->name;
-            $this->employee_unit = $existingAttendance->guest_agency ?: ($displayUnit ?: ($user->unit_name ?: 'Pemkab Sinjai'));
-            $this->employee_jabatan = $existingAttendance->guest_position ?: ($user->jabatan ?: 'Pegawai');
+            $this->employee_name = $existingAttendance->guest_name ?: ($verifiedData['name'] ?? $user?->name ?? $nip);
+            $this->employee_unit = $existingAttendance->guest_agency ?: ($displayUnit ?: ($verifiedData['unit_name'] ?? $user?->unit_name ?: 'Pemkab Sinjai'));
+            $this->employee_jabatan = $existingAttendance->guest_position ?: ($verifiedData['jabatan'] ?? $user?->jabatan ?: 'Pegawai');
             $this->recorded_time = $existingAttendance->check_in ? $existingAttendance->check_in->format('H:i') . ' WITA' : now()->format('H:i') . ' WITA';
             $this->message = 'Presensi sudah tercatat.';
             return;
         }
 
-        $this->employee_id = $user->id;
-        $this->employee_name = $user->name;
-        $this->employee_jabatan = $user->jabatan ?: 'Pegawai';
-        $this->employee_unit = $displayUnit ?: ($user->unit_name ?: 'Pemkab Sinjai');
+        $this->employee_id = $user?->id;
+        $this->employee_name = $verifiedData['name'] ?? $user?->name ?? $nip;
+        $this->employee_jabatan = $verifiedData['jabatan'] ?? $user?->jabatan ?: 'Pegawai';
+        $this->employee_unit = $displayUnit ?: ($verifiedData['unit_name'] ?? $user?->unit_name ?: 'Pemkab Sinjai');
         $this->nip_checked = true;
     }
 
@@ -349,6 +347,38 @@ new #[Layout('layouts.guest')] class extends Component {
                     $this->addError('nip', 'Cek NIP dulu sebelum mengirim presensi.');
                     return;
                 }
+
+                $cleanNip = preg_replace('/[^0-9]/', '', (string) $this->nip);
+                $user = $cleanNip ? User::where('nip', $cleanNip)->first() : null;
+                $verifiedUserData = $cleanNip ? \Illuminate\Support\Facades\Cache::get("checkin_verified_nip_{$cleanNip}") : null;
+
+                if (is_array($verifiedUserData) && !empty($verifiedUserData['name'])) {
+                    if (!$user) {
+                        // Akun SSO SIMPEG tidak memakai password lokal
+                        $verifiedUserData['password'] = null;
+                        $user = User::create(array_merge(['nip' => $cleanNip], $verifiedUserData));
+                        if ($user->roles->count() === 0) {
+                            $user->assignRole('pegawai');
+                        }
+                    } else {
+                        $user->update($verifiedUserData);
+                    }
+
+                    \App\Models\MeetingAttendance::whereNull('user_id')
+                        ->where('guest_nip', $cleanNip)
+                        ->update(['user_id' => $user->id]);
+
+                    $this->employee_name = $verifiedUserData['name'];
+                    \Illuminate\Support\Facades\Cache::forget("checkin_verified_nip_{$cleanNip}");
+                } elseif (! $user) {
+                    // Cache verifikasi SIMPEG kedaluwarsa sebelum submit; minta cek NIP ulang agar tidak tercatat tanpa user_id.
+                    $this->nip_checked = false;
+                    $this->addError('nip', 'Sesi pengecekan NIP berakhir. Cek NIP ulang.');
+                    return;
+                }
+
+                // Hindari mempercayai employee_id langsung dari payload client.
+                $this->employee_id = $user->id;
 
                 if ($this->employee_id) {
                     // Regular PNS / ASN with User record
@@ -451,8 +481,8 @@ new #[Layout('layouts.guest')] class extends Component {
         } catch (\Illuminate\Validation\ValidationException $e) {
             throw $e;
         } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::error('CheckIn Error: ' . $e->getMessage() . "\n" . $e->getTraceAsString());
-            $this->addError('signature', 'Gagal menyimpan presensi: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('CheckIn Error: ' . $e->getMessage());
+            $this->addError('signature', 'Gagal menyimpan presensi. Coba lagi.');
         }
     }
 }; ?>

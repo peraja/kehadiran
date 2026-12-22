@@ -24,6 +24,7 @@
 <meta name="description" content="{{ $finalDescription }}">
 <meta name="robots" content="{{ $finalRobots }}">
 <meta name="theme-color" content="#059669">
+<link rel="manifest" href="{{ asset('site.webmanifest') }}">
 <link rel="apple-touch-icon" href="{{ asset('img/logo.png') }}">
 <link rel="canonical" href="{{ $finalUrl }}">
 

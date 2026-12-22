@@ -33,19 +33,8 @@ Artisan::command('erapat:test-pppk {nip=197803292025212036}', function ($nip) {
                 'curl' => [CURLOPT_RESOLVE => ["{$host}:443:{$serverIp}"]],
             ],
         ],
-        '2. HTTP via Server Interface IP (' . $serverIp . ':80)' => [
-            'url' => "http://{$host}/api/v1/pppk-pw",
-            'options' => [
-                'force_ip_resolve' => 'v4',
-                'curl' => [CURLOPT_RESOLVE => ["{$host}:80:{$serverIp}"]],
-            ],
-        ],
-        '3. HTTPS Standard (Port 443)' => [
+        '2. HTTPS Standard (Port 443)' => [
             'url' => "https://{$host}/api/v1/pppk-pw",
-            'options' => ['force_ip_resolve' => 'v4'],
-        ],
-        '4. HTTP Standard (Port 80)' => [
-            'url' => "http://{$host}/api/v1/pppk-pw",
             'options' => ['force_ip_resolve' => 'v4'],
         ],
     ];
@@ -60,7 +49,6 @@ Artisan::command('erapat:test-pppk {nip=197803292025212036}', function ($nip) {
             $start = microtime(true);
             $req = \Illuminate\Support\Facades\Http::timeout(5)
                 ->connectTimeout(2)
-                ->withoutVerifying()
                 ->withHeaders([
                     'Host' => $host,
                     'User-Agent' => 'Mozilla/5.0 (compatible; eRapat/1.5)',

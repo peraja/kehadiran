@@ -1,0 +1,18 @@
+{
+    "name": "eRapat Pemkab Sinjai",
+    "short_name": "eRapat",
+    "description": "Jadwal rapat harian, presensi QR, notulen, dan verifikasi TTE Pemerintah Kabupaten Sinjai.",
+    "lang": "id",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#f8fafc",
+    "theme_color": "#059669",
+    "icons": [
+        {
+            "src": "/img/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

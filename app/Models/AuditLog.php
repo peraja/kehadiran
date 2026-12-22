@@ -54,6 +54,7 @@ class AuditLog extends Model
             'create_meeting' => 'Buat Rapat',
             'delete_meeting' => 'Hapus Rapat',
             'sign_tte' => 'TTE',
+            'unlock_tte' => 'Buka Kunci TTE',
             'create_user' => 'Tambah Pengguna',
             'update_user' => 'Ubah Pengguna',
             'delete_user' => 'Hapus Pengguna',
@@ -62,20 +63,16 @@ class AuditLog extends Model
     }
 
     /**
-     * Get UI badge color classes for action.
+     * Get semantic badge tone for action without coupling UI classes to the model.
      */
-    public function getActionBadgeClassAttribute(): string
+    public function getActionToneAttribute(): string
     {
         return match ($this->action) {
-            'login' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            'logout' => 'bg-slate-100 text-slate-700 border-slate-200',
-            'create_meeting' => 'bg-primary-50 text-primary-700 border-primary-200',
-            'delete_meeting' => 'bg-rose-50 text-rose-700 border-rose-200',
-            'sign_tte' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-            'create_user' => 'bg-teal-50 text-teal-700 border-teal-200',
-            'update_user' => 'bg-amber-50 text-amber-700 border-amber-200',
-            'delete_user' => 'bg-rose-50 text-rose-700 border-rose-200',
-            default => 'bg-slate-50 text-slate-700 border-slate-200',
+            'login', 'create_meeting', 'create_user' => 'success',
+            'delete_meeting', 'delete_user' => 'danger',
+            'update_user', 'unlock_tte' => 'warning',
+            'sign_tte' => 'info',
+            default => 'neutral',
         };
     }
 }

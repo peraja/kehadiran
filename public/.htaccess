@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Block script execution inside public storage symlink
+    RewriteRule ^storage/.*\.(php|phtml|php[0-9]|phar)$ - [F,NC,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

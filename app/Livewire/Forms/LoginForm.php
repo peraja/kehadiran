@@ -208,7 +208,8 @@ class LoginForm extends Form
             }
         } catch (\Exception $e) {
             $apiConnectionError = true;
-            \Illuminate\Support\Facades\Log::warning("SIMPEG Auth Error for NIP {$nip}: " . $e->getMessage());
+            $maskedNip = strlen($nip) >= 8 ? substr($nip, 0, 4) . '****' . substr($nip, -4) : '****';
+            \Illuminate\Support\Facades\Log::warning("SIMPEG Auth Error for NIP {$maskedNip}: " . $e->getMessage());
             // If external API fails, continue to fallback to local DB check
         }
 

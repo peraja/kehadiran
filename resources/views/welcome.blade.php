@@ -20,6 +20,30 @@
 
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+    @php
+        $jsonLd = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'GovernmentOrganization',
+                    'name' => 'Pemerintah Kabupaten Sinjai',
+                    'url' => url('/'),
+                    'logo' => asset('img/logo.png'),
+                ],
+                [
+                    '@type' => 'WebApplication',
+                    'name' => 'eRapat Pemkab Sinjai',
+                    'url' => url('/'),
+                    'applicationCategory' => 'BusinessApplication',
+                    'operatingSystem' => 'Web',
+                    'inLanguage' => 'id',
+                    'description' => 'Jadwal rapat harian, presensi QR, notulen, dan verifikasi TTE Pemerintah Kabupaten Sinjai.',
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 </head>
 
 <body class="font-sans antialiased text-slate-900 min-h-[100dvh] flex flex-col justify-between relative selection:bg-primary-500 selection:text-white overflow-x-hidden">
@@ -77,14 +101,6 @@
             </div>
 
             <!-- Today's Meetings Section -->
-            @php
-            $todayMeetings = \App\Models\Meeting::with(['opd', 'creator'])
-                ->whereDate('date', today())
-                ->where('status', '!=', 'cancelled')
-                ->orderBy('start_time')
-                ->get();
-            @endphp
-
             @if($todayMeetings->count() > 0)
             <div class="text-left bg-white/80 backdrop-blur-md rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all max-w-3xl mx-auto overflow-hidden">
                 <!-- Header Widget -->
