@@ -6,7 +6,7 @@ eRapat mengelola jadwal rapat, presensi QR, dokumentasi foto, notulen, dan tanda
 ## Pengguna Utama
 - **Admin (`admin`)**: mengelola master OPD, sinkronisasi SIMPEG, pengguna, pengaturan sistem, dan log audit.
 - **Admin OPD (`admin_opd`)**: mengelola pengaturan dan penandatangan pada unit kerjanya sendiri.
-- **Pimpinan (`pimpinan`)**: meninjau dan menandatangani dokumen rapat secara elektronik melalui BSrE.
+- **Pimpinan (`pimpinan`)**: meninjau dan menandatangani dokumen rapat lewat BSrE.
 - **Pegawai (`pegawai`)**: membuat/mengelola rapat, mengisi notulen, mengunggah dokumentasi, dan melakukan presensi.
 - **Peserta Publik**: melakukan presensi lewat tautan QR, mengunggah dokumentasi lewat token terbatas, dan memverifikasi keaslian dokumen TTE.
 
@@ -17,5 +17,5 @@ eRapat mengelola jadwal rapat, presensi QR, dokumentasi foto, notulen, dan tanda
 
 ## Batasan Teknis & Keamanan
 - Stack: Laravel 13, Livewire 3 / Volt, Tailwind CSS v3, Vite.
-- Format tanggal pada UI selalu Bahasa Indonesia (`->locale('id')->translatedFormat(...)`).
+- Format tanggal pada UI memakai Bahasa Indonesia (`->locale('id')->translatedFormat(...)`).
 - Akun non-admin tidak menyimpan kata sandi lokal (`password = null`).

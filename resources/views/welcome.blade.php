@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
 
@@ -50,12 +50,12 @@
 
     <!-- Ambient Background Pattern -->
     <div class="fixed inset-0 z-[-1] bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-70"></div>
-    <div class="fixed top-0 inset-x-0 h-[650px] bg-gradient-to-b from-primary-50/70 via-indigo-50/30 to-transparent -z-10"></div>
+    <div class="fixed top-0 inset-x-0 h-[650px] bg-gradient-to-b from-primary-50/70 via-sky-50/30 to-transparent -z-10"></div>
     <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] bg-primary-200/30 rounded-full blur-3xl pointer-events-none -z-10"></div>
-    <div class="fixed bottom-0 right-0 w-[420px] h-[420px] bg-indigo-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <div class="fixed bottom-0 right-0 w-[420px] h-[420px] bg-sky-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
     <!-- Header / Nav -->
-    <header class="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+    <header class="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm safe-top safe-x">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-3 group">
                 <img src="{{ asset('img/logo.png') }}" alt="Logo Pemkab Sinjai" width="44" height="44" fetchpriority="high" class="h-11 w-auto drop-shadow-sm transition-transform group-hover:scale-105">
@@ -222,12 +222,12 @@
 
                 <!-- 3. Notulen AI -->
                 <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all group">
-                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
+                    <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                         </svg>
                     </div>
-                    <h3 class="font-extrabold text-slate-900 text-sm mb-1 group-hover:text-purple-700 transition-colors">
+                    <h3 class="font-extrabold text-slate-900 text-sm mb-1 group-hover:text-slate-700 transition-colors">
                         Notulen AI
                     </h3>
                     <p class="text-xs text-slate-500 leading-relaxed font-medium">
@@ -254,7 +254,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="w-full border-t border-slate-200 bg-white py-6">
+    <footer class="w-full border-t border-slate-200 bg-white pt-6 safe-bottom safe-x">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center text-xs font-medium text-slate-500">
             <span>&copy; {{ date('Y') }} <strong class="text-slate-700 font-bold">Diskominfo-SP Sinjai</strong></span>
         </div>

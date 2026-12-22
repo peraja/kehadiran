@@ -132,7 +132,7 @@ new class extends Component
                 @click.stop>
 
                 <!-- Drawer Content -->
-                <div class="flex grow flex-col overflow-y-auto bg-slate-900 px-6 pb-4 shadow-2xl">
+                <div class="flex grow flex-col overflow-y-auto bg-slate-900 px-6 safe-top safe-bottom shadow-2xl">
                     <div class="flex h-20 shrink-0 items-center gap-3 border-b border-white/10">
                         <img class="h-10 w-auto" src="{{ asset('img/logo.png') }}" alt="Logo Pemkab Sinjai">
                         <div>

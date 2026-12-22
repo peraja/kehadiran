@@ -281,7 +281,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <x-meeting-layout :meeting="$meeting" activeTab="dokumentasi">
-    @if ($successMessage || session()->has('message'))
+    @if($successMessage || session()->has('message'))
     <x-alert type="success" class="mb-5" :wire:key="'dok-alert-'.$alertKey">
         {{ $successMessage ?? session('message') }}
     </x-alert>
@@ -454,13 +454,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 () => {
                                     this.isProcessing = false;
                                     this.statusText = '';
-                                    this.clientError = 'Gagal mengunggah foto. Pastikan koneksi stabil.';
+                                    this.clientError = 'Upload gagal. Cek koneksi lalu coba lagi.';
                                     this.resetInput();
                                 }
                             );
                         } catch (err) {
                             console.error('HEIC conversion error:', err);
-                            this.clientError = 'Gagal memproses berkas foto HEIC.';
+                            this.clientError = 'Gagal memproses foto HEIC. Gunakan JPG atau PNG.';
                             this.resetInput();
                         }
                     },
@@ -478,7 +478,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <input type="file" :key="$uploadKey" id="photos-input" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                             @change="handleFiles($event)"
                             :disabled="isProcessing"
-                            class="block w-full text-sm text-slate-500 file:mr-3 sm:file:mr-4 file:py-2.5 sm:file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-slate-700 hover:file:bg-slate-100 hover:file:text-slate-900 file:shadow-sm file:ring-1 file:ring-slate-300 file:transition-all focus:outline-none cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5">
+                            class="block w-full text-sm text-slate-500 file:mr-3 sm:file:mr-4 file:py-2.5 sm:file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-slate-700 hover:file:bg-slate-100 hover:file:text-slate-900 file:shadow-sm file:ring-1 file:ring-slate-300 file:transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5">
                     </div>
                     <div x-show="isProcessing" x-cloak class="mt-2 text-xs font-semibold text-primary-700 bg-primary-50 border border-primary-200 px-3.5 py-2 rounded-xl flex items-center gap-2">
                         <svg class="animate-spin w-4 h-4 text-primary-600 shrink-0" fill="none" viewBox="0 0 24 24">
@@ -505,7 +505,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <!-- Preview sebelum unggah -->
-                @if ($photos && count($photos) > 0)
+                @if($photos && count($photos) > 0)
                 <div class="pt-2">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-bold text-slate-700">Pratinjau ({{ count($photos) }} foto):</p>
@@ -515,7 +515,7 @@ new #[Layout('layouts.app')] class extends Component {
                         @foreach($photos as $index => $photo)
                         <div class="relative group shrink-0">
                             @if(method_exists($photo, 'isPreviewable') && $photo->isPreviewable())
-                            <img src="{{ $photo->temporaryUrl() }}" class="h-20 w-24 object-cover rounded-xl border border-slate-200 shadow-sm">
+                            <img src="{{ $photo->temporaryUrl() }}" alt="Pratinjau foto" class="h-20 w-24 object-cover rounded-xl border border-slate-200 shadow-sm">
                             @else
                             <div class="h-20 w-24 flex flex-col items-center justify-center bg-slate-100 rounded-xl border border-slate-200 text-slate-400 p-1 text-center">
                                 <svg class="w-6 h-6 mb-1 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -594,19 +594,22 @@ new #[Layout('layouts.app')] class extends Component {
                 @keydown.escape.window="if (isOpen) close()">
                 <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                     @forelse($meeting->photos as $index => $photo)
-                    <div data-photo-url="{{ asset('storage/' . $photo->file) }}" class="relative group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-4/3 shadow-sm hover:shadow-md transition-shadow duration-300">
+                    <div data-photo-url="{{ asset('storage/' . $photo->file) }}" class="relative group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[4/3] shadow-sm hover:shadow-md transition-shadow duration-300">
                         <img src="{{ asset('storage/' . $photo->file) }}"
                             alt="Foto Dokumentasi"
+                            loading="lazy"
+                            decoding="async"
                             @click="open({{ $index }})"
                             class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-500">
 
                         @if($canEdit && !$meeting->photos_signed_at)
-                        <div class="absolute top-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity" @click.stop>
+                        <div class="absolute top-2 right-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-within:opacity-100 transition-opacity" @click.stop>
                             <button type="button"
                                 @click.stop
                                 wire:click="deletePhoto({{ $photo->id }})"
                                 wire:confirm="Hapus foto ini?"
-                                class="bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-xl active:scale-95 focus:outline-none shadow-sm transition-all"
+                                aria-label="Hapus foto dokumentasi"
+                                class="min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white p-2 rounded-xl active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-1 shadow-sm transition-all"
                                 title="Hapus Foto">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -641,11 +644,11 @@ new #[Layout('layouts.app')] class extends Component {
                         @click="close()">
 
                         <!-- Top Toolbar (Header & Close) -->
-                        <div class="fixed top-0 inset-x-0 p-3 sm:p-4 flex justify-between items-center z-50 pointer-events-none">
-                            <div class="pointer-events-auto bg-slate-900/80 border border-slate-700/80 backdrop-blur-md px-3 py-1 rounded-xl shadow-md">
+                        <div class="fixed top-0 inset-x-0 p-3 sm:p-4 safe-top safe-x flex justify-between items-center z-50 pointer-events-none">
+                            <div class="pointer-events-auto bg-slate-900/80 border border-slate-700/80 backdrop-blur-md px-3 py-1.5 rounded-xl shadow-md">
                                 <span class="text-white/90 text-xs font-bold font-mono" x-text="`Foto ${(currentIndex ?? 0) + 1} dari ${photos.length}`"></span>
                             </div>
-                            <button type="button" @click.stop="close()" class="pointer-events-auto text-white/90 hover:text-white px-3 py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 rounded-xl backdrop-blur-md shadow-md active:scale-95 cursor-pointer">
+                            <button type="button" @click.stop="close()" aria-label="Tutup pratinjau foto" class="pointer-events-auto min-h-[44px] sm:min-h-0 text-white/90 hover:text-white px-3.5 py-2 sm:py-1.5 text-xs font-bold flex items-center gap-1.5 transition-all bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 rounded-xl backdrop-blur-md shadow-md active:scale-95 cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
                                 </svg>
@@ -661,14 +664,14 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
 
                         <!-- Tombol Navigasi Prev -->
-                        <button type="button" x-show="photos.length > 1" @click.stop="prev()" class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 text-white/90 hover:text-white p-2.5 bg-slate-900/80 hover:bg-slate-800 rounded-xl backdrop-blur-md border border-slate-700/80 shadow-lg active:scale-90 transition-all z-50 cursor-pointer" title="Foto Sebelumnya (&larr;)">
+                        <button type="button" x-show="photos.length > 1" @click.stop="prev()" aria-label="Foto sebelumnya" class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/90 hover:text-white p-2.5 bg-slate-900/80 hover:bg-slate-800 rounded-xl backdrop-blur-md border border-slate-700/80 shadow-lg active:scale-90 transition-all z-50 cursor-pointer" title="Foto Sebelumnya (&larr;)">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path>
                             </svg>
                         </button>
 
                         <!-- Tombol Navigasi Next -->
-                        <button type="button" x-show="photos.length > 1" @click.stop="next()" class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 text-white/90 hover:text-white p-2.5 bg-slate-900/80 hover:bg-slate-800 rounded-xl backdrop-blur-md border border-slate-700/80 shadow-lg active:scale-90 transition-all z-50 cursor-pointer" title="Foto Selanjutnya (&rarr;)">
+                        <button type="button" x-show="photos.length > 1" @click.stop="next()" aria-label="Foto selanjutnya" class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 min-w-[44px] min-h-[44px] flex items-center justify-center text-white/90 hover:text-white p-2.5 bg-slate-900/80 hover:bg-slate-800 rounded-xl backdrop-blur-md border border-slate-700/80 shadow-lg active:scale-90 transition-all z-50 cursor-pointer" title="Foto Selanjutnya (&rarr;)">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
                             </svg>
@@ -686,7 +689,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     Tanda Tangan Elektronik
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -743,31 +746,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
 
-                <div x-data="{ showPassphrase: false }">
-                    <label for="passphrase_photos" class="block text-sm font-bold text-slate-700 mb-1">Passphrase</label>
-                    <div class="relative">
-                        <x-text-input wire:model="passphrase"
-                               id="passphrase_photos"
-                               x-bind:type="showPassphrase ? 'text' : 'password'"
-                               class="w-full text-sm py-2.5 pl-3.5 pr-10 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors"
-                               placeholder="Masukkan passphrase"
-                               required
-                               autofocus />
-                        <button type="button"
-                                @click="showPassphrase = !showPassphrase"
-                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
-                                :title="showPassphrase ? 'Sembunyikan Passphrase' : 'Lihat Passphrase'">
-                            <svg x-show="showPassphrase" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                            </svg>
-                            <svg x-show="!showPassphrase" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                    @error('passphrase') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
-                </div>
+                <x-passphrase-field id="passphrase_photos" />
 
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
                     <x-secondary-button x-on:click="$dispatch('close')" wire:click="closeSignModal" >

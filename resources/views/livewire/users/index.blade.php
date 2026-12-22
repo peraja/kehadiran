@@ -114,7 +114,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $nip = trim($this->nip);
         if (empty($nip)) {
-            $this->addError('nip', 'Isi NIP dulu.');
+            $this->addError('nip', 'Isi NIP 18 digit sebelum cek data SIMPEG.');
             return;
         }
 
@@ -364,13 +364,13 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <!-- Alert Notifications -->
-    @if (session()->has('message'))
+    @if(session()->has('message'))
     <x-alert type="success">
         {{ session('message') }}
     </x-alert>
     @endif
 
-    @if (session()->has('error'))
+    @if(session()->has('error'))
     <x-alert type="danger">
         {{ session('error') }}
     </x-alert>
@@ -389,18 +389,18 @@ new #[Layout('layouts.app')] class extends Component {
                     <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                 </button>
                 <button @click="currentFilter = 'admin'" 
-                    :class="currentFilter === 'admin' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700'"
+                    :class="currentFilter === 'admin' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
-                    <span :class="currentFilter === 'admin' ? 'bg-purple-200' : 'bg-purple-500'" class="w-1.5 h-1.5 rounded-full"></span>
+                    <span :class="currentFilter === 'admin' ? 'bg-amber-200' : 'bg-amber-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Super Admin
-                    <span :class="currentFilter === 'admin' ? 'bg-purple-700 text-purple-100' : 'bg-purple-100 text-purple-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['admin'] }}</span>
+                    <span :class="currentFilter === 'admin' ? 'bg-amber-700 text-amber-100' : 'bg-amber-100 text-amber-800'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['admin'] }}</span>
                 </button>
                 <button @click="currentFilter = 'pimpinan'" 
-                    :class="currentFilter === 'pimpinan' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'"
+                    :class="currentFilter === 'pimpinan' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
-                    <span :class="currentFilter === 'pimpinan' ? 'bg-indigo-200' : 'bg-indigo-500'" class="w-1.5 h-1.5 rounded-full"></span>
+                    <span :class="currentFilter === 'pimpinan' ? 'bg-sky-200' : 'bg-sky-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Pimpinan
-                    <span :class="currentFilter === 'pimpinan' ? 'bg-indigo-700 text-indigo-100' : 'bg-indigo-100 text-indigo-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['pimpinan'] }}</span>
+                    <span :class="currentFilter === 'pimpinan' ? 'bg-sky-700 text-sky-100' : 'bg-sky-100 text-sky-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['pimpinan'] }}</span>
                 </button>
                 <button @click="currentFilter = 'admin_opd'" 
                     :class="currentFilter === 'admin_opd' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
@@ -453,7 +453,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <!-- Table View -->
         <div class="overflow-x-auto min-h-[400px] rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[700px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[700px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left w-1/3">Nama & NIP</th>
@@ -466,7 +466,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @forelse($users as $u)
                     <tr class="hover:bg-slate-50/80 transition-colors group">
                         <!-- Pengguna -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-primary class="py-4 px-6 text-left">
                             <div class="flex items-center gap-4">
                                 <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-50 to-primary-100 text-primary-700 font-extrabold text-sm flex items-center justify-center shrink-0 border border-primary-200 shadow-sm">
                                     {{ strtoupper(substr($u->name, 0, 2)) }}
@@ -481,7 +481,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Peran -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-label="Role" class="py-4 px-6 text-left">
                             <div class="flex flex-wrap gap-1.5 max-w-[220px]">
                                 @forelse($u->sortedRoles() as $roleObj)
                                     <x-user-role-badge :role="$roleObj->name" />
@@ -492,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- OPD & Jabatan -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-label="OPD & Jabatan" class="py-4 px-6 text-left">
                             <div class="space-y-0.5">
                                 <div class="text-slate-900 font-bold text-sm leading-tight">
                                     {{ $u->unit_name ?? '-' }}
@@ -504,7 +504,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Aksi -->
-                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-6 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-2">
                                 <button x-data="" 
                                     x-on:click="
@@ -696,15 +696,15 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
                         @if(auth()->user()->hasActiveRole('admin'))
                         <!-- Super Admin -->
-                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('admin', $roles) ? 'bg-purple-50 text-purple-900 border-purple-300 ring-2 ring-purple-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
-                            <input type="checkbox" wire:model.live="roles" value="admin" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-slate-300">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('admin', $roles) ? 'bg-amber-50 text-amber-900 border-amber-300 ring-2 ring-amber-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
+                            <input type="checkbox" wire:model.live="roles" value="admin" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 border-slate-300">
                             <span>Super Admin</span>
                         </label>
                         @endif
 
                         <!-- Pimpinan -->
-                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('pimpinan', $roles) ? 'bg-indigo-50 text-indigo-900 border-indigo-300 ring-2 ring-indigo-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
-                            <input type="checkbox" wire:model.live="roles" value="pimpinan" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('pimpinan', $roles) ? 'bg-sky-50 text-sky-900 border-sky-300 ring-2 ring-sky-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
+                            <input type="checkbox" wire:model.live="roles" value="pimpinan" class="w-4 h-4 rounded text-sky-600 focus:ring-sky-500 border-slate-300">
                             <span>Pimpinan</span>
                         </label>
 

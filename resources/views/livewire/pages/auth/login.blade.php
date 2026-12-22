@@ -34,12 +34,21 @@ new #[Layout('layouts.guest', [
             $this->form->password = '';
             $this->dispatch('login-failed');
             \Illuminate\Support\Facades\Log::error('Login error: ' . $e->getMessage());
-            $this->addError('form.nip', 'Terjadi kesalahan sistem.');
+            $this->addError('form.nip', 'Gagal memproses login. Coba lagi sebentar.');
         }
     }
 }; ?>
 
 <div x-data="{ isLoggingIn: false }" x-on:login-failed.window="isLoggingIn = false; $nextTick(() => document.getElementById('password')?.focus())">
+    <x-slot:seo>
+        <x-seo-meta
+            title="Login | eRapat"
+            description="Halaman masuk aplikasi eRapat Pemerintah Kabupaten Sinjai."
+            :url="route('login')"
+            robots="noindex, nofollow"
+        />
+    </x-slot:seo>
+
     <div class="mb-6 text-center">
         <h2 class="text-lg font-bold text-slate-900">Login NIP dan Password ENIKDA</h2>
     </div>

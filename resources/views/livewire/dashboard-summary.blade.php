@@ -183,9 +183,9 @@ new class extends Component {
         </div>
 
         <!-- Rapat Bulan Ini -->
-        <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5 relative overflow-hidden group hover:border-indigo-300 transition-colors">
-            <div class="absolute right-0 top-0 w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-indigo-50 to-indigo-100 rounded-bl-full -mr-3 -mt-3 sm:-mr-4 sm:-mt-4 transition-transform group-hover:scale-110"></div>
-            <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 relative z-10">
+        <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5 relative overflow-hidden group hover:border-sky-300 transition-colors">
+            <div class="absolute right-0 top-0 w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-sky-50 to-sky-100 rounded-bl-full -mr-3 -mt-3 sm:-mr-4 sm:-mt-4 transition-transform group-hover:scale-110"></div>
+            <div class="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 relative z-10">
                 <svg class="w-5 h-5 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2zM9 15h.01M12 15h.01M15 15h.01M9 18h.01M12 18h.01M15 18h.01"></path></svg>
             </div>
             <div class="relative z-10 min-w-0">

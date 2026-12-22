@@ -28,7 +28,7 @@ class MeetingExportController extends Controller
     protected function authorizeExport(Meeting $meeting): void
     {
         $user = auth()->user();
-        if (!$user) {
+        if (! $user) {
             abort(403);
         }
 
@@ -133,7 +133,7 @@ class MeetingExportController extends Controller
         $this->authorizeExport($meeting);
 
         // Dokumen ZIP hanya dapat diekspor jika rapat telah diselesaikan dan semua dokumen telah di-TTE
-        if ($meeting->status !== 'completed' || !$meeting->isFullySigned()) {
+        if ($meeting->status !== 'completed' || ! $meeting->isFullySigned()) {
             abort(403, 'Berkas ZIP lengkap hanya dapat diunduh jika semua dokumen (Notulen, Presensi, dan Dokumentasi) telah ditandatangani secara elektronik (TTE).');
         }
 

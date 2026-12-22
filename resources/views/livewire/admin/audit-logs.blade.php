@@ -125,7 +125,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <!-- Alert Notifications -->
-    @if (session()->has('message'))
+    @if(session()->has('message'))
     <x-alert type="success">
         {{ session('message') }}
     </x-alert>
@@ -158,11 +158,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <span :class="currentFilter === 'meeting' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['meeting'] }}</span>
                 </button>
                 <button @click="currentFilter = 'tte'"
-                    :class="currentFilter === 'tte' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'"
+                    :class="currentFilter === 'tte' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
-                    <span :class="currentFilter === 'tte' ? 'bg-indigo-200' : 'bg-indigo-500'" class="w-1.5 h-1.5 rounded-full"></span>
+                    <span :class="currentFilter === 'tte' ? 'bg-sky-200' : 'bg-sky-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     TTE
-                    <span :class="currentFilter === 'tte' ? 'bg-indigo-700 text-indigo-100' : 'bg-indigo-100 text-indigo-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['tte'] }}</span>
+                    <span :class="currentFilter === 'tte' ? 'bg-sky-700 text-sky-100' : 'bg-sky-100 text-sky-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['tte'] }}</span>
                 </button>
                 <button @click="currentFilter = 'user'"
                     :class="currentFilter === 'user' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700'"
@@ -227,7 +227,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <!-- Table View -->
         <div class="overflow-x-auto min-h-[400px] rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[760px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[760px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left whitespace-nowrap w-48">Tanggal & Waktu</th>
@@ -241,7 +241,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @forelse($logs as $log)
                     <tr class="hover:bg-slate-50/80 transition-colors group">
                         <!-- Waktu -->
-                        <td class="py-4 px-6 text-left whitespace-nowrap">
+                        <td data-label="Waktu" class="py-4 px-6 text-left whitespace-nowrap">
                             <div class="text-sm font-extrabold text-slate-900">
                                 {{ $log->created_at->locale('id')->translatedFormat('d M Y, H:i') }} WITA
                             </div>
@@ -251,7 +251,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Nama & NIP -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-primary class="py-4 px-6 text-left">
                             <div class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors block truncate text-sm leading-tight" title="{{ $log->user_name }}">
                                 {{ $log->user_name ?: 'Sistem/Tamu' }}
                             </div>
@@ -270,21 +270,21 @@ new #[Layout('layouts.app')] class extends Component {
                                 default => 'bg-slate-100 text-slate-700 border-slate-200',
                             };
                         @endphp
-                        <td class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border shadow-sm {{ $badgeClass }}">
                                 {{ $log->action_label }}
                             </span>
                         </td>
 
                         <!-- Keterangan -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-label="Keterangan" class="py-4 px-6 text-left">
                             <div class="text-sm font-semibold text-slate-800 leading-relaxed break-words" title="{{ $log->description }}">
                                 {{ $log->description }}
                             </div>
                         </td>
 
                         <!-- Alamat IP -->
-                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <td data-label="Alamat IP" class="py-4 px-6 text-right whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200">
                                 {{ $log->ip_address ?: '-' }}
                             </span>

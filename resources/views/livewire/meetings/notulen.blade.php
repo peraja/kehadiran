@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->aiModel = $aiService->getModel();
 
         if (!$aiService->isConfigured()) {
-            $this->aiErrorMessage = 'API Key Gemini belum dikonfigurasi.';
+            $this->aiErrorMessage = 'API Key Gemini belum diatur di Pengaturan Admin.';
             $this->dispatch('ai-done');
             return;
         }
@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
         $rawText = trim((string) $this->content);
 
         if (empty($rawText) || mb_strlen($rawText) < 5) {
-            $this->aiErrorMessage = 'Editor notulen kosong. Tulis catatan rapat dulu.';
+            $this->aiErrorMessage = 'Tulis catatan rapat dulu sebelum memakai Notulen AI.';
             $this->dispatch('ai-done');
             return;
         }
@@ -232,7 +232,7 @@ new #[Layout('layouts.app')] class extends Component {
         $user = auth()->user();
 
         // Hanya admin, admin_opd, atau pegawai penyelenggara yang boleh membuka kunci
-        // Pimpinan tidak boleh unlock — mereka hanya bertugas TTE ulang setelah revisi
+        // Pimpinan tidak boleh unlock; mereka hanya melakukan TTE ulang setelah revisi.
         if (!$this->canEdit || $user->hasActiveRole('pimpinan')) {
             abort(403, 'Akses tidak diizinkan. Pembukaan kunci hanya dapat dilakukan oleh penyelenggara atau admin.');
         }
@@ -289,7 +289,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <x-meeting-layout :meeting="$meeting" activeTab="notulen">
-    @if ($successMessage || session()->has('message'))
+    @if($successMessage || session()->has('message'))
     <x-alert type="success" class="mb-5" :wire:key="'notulen-alert-'.$alertKey">
         {{ $successMessage ?? session('message') }}
     </x-alert>
@@ -319,8 +319,8 @@ new #[Layout('layouts.app')] class extends Component {
                             });
                         }
                     "
-                    class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-purple-50 hover:bg-purple-100 active:scale-95 text-purple-700 border border-purple-200/80 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 border border-slate-300/80 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <span>Notulen AI</span>
@@ -387,7 +387,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="relative">
                 <textarea wire:model="content" id="content" rows="18"
                     class="block w-full p-4 sm:p-5 rounded-2xl border border-slate-300 font-normal leading-relaxed text-slate-800 text-sm shadow-sm transition-colors duration-150 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:outline-none resize-y min-h-[380px] bg-white"
-                    placeholder="1. Pembukaan&#10;&#10;2. Pembahasan&#10;&#10;3. Kesimpulan&#10;&#10;(Uraikan catatan rapat dan klik Notulen AI untuk merapikan)"></textarea>
+                    placeholder="1. Pembukaan&#10;&#10;2. Pembahasan&#10;&#10;3. Kesimpulan&#10;&#10;Tulis catatan rapat, lalu klik Notulen AI untuk merapikan."></textarea>
             </div>
             @error('content') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
 
@@ -563,33 +563,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
 
-                <div x-data="{ showPassphrase: false }">
-                    <label for="passphrase_minutes" class="block text-sm font-bold text-slate-700 mb-1">Passphrase</label>
-                    <div class="relative">
-                        <x-text-input wire:model="passphrase"
-                            id="passphrase_minutes"
-                            x-bind:type="showPassphrase ? 'text' : 'password'"
-                            class="w-full text-base sm:text-sm py-2.5 pl-3.5 pr-10 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors"
-                            placeholder="Masukkan passphrase"
-                            required
-                            autofocus />
-                        <button type="button"
-                            @click="showPassphrase = !showPassphrase"
-                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg cursor-pointer"
-                            :aria-label="showPassphrase ? 'Sembunyikan passphrase' : 'Lihat passphrase'"
-                            :aria-pressed="showPassphrase.toString()"
-                            :title="showPassphrase ? 'Sembunyikan Passphrase' : 'Lihat Passphrase'">
-                            <svg aria-hidden="true" x-show="showPassphrase" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                            </svg>
-                            <svg aria-hidden="true" x-show="!showPassphrase" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                    @error('passphrase') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
-                </div>
+                <x-passphrase-field id="passphrase_minutes" />
 
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-3 border-t border-slate-100">
                     <x-secondary-button x-on:click="$dispatch('close')" wire:click="closeSignModal" class="w-full sm:w-auto">

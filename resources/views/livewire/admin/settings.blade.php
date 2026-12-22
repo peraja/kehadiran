@@ -26,7 +26,7 @@ new #[Layout('layouts.app')] class extends Component {
             'skm_url' => ['required', 'url:http,https', 'max:500'],
         ], [
             'skm_url.required' => 'Link SKM wajib diisi.',
-            'skm_url.url' => 'Link SKM tidak valid.',
+            'skm_url.url' => 'Link SKM harus diawali https:// atau http://.',
         ]);
 
         Setting::set('skm_url', trim($this->skm_url));
@@ -53,7 +53,7 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <!-- Alert Notifications -->
-    @if (session()->has('message'))
+    @if(session()->has('message'))
     <x-alert type="success">
         {{ session('message') }}
     </x-alert>

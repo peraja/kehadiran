@@ -1,8 +1,8 @@
 @props(['messages'])
 
-@if ($messages)
+@if($messages)
     <ul role="alert" {{ $attributes->merge(['class' => 'text-sm text-rose-600 space-y-1']) }}>
-        @foreach ((array) $messages as $message)
+        @foreach((array) $messages as $message)
             <li>{{ $message }}</li>
         @endforeach
     </ul>

@@ -313,9 +313,9 @@ new #[Layout('layouts.app')] class extends Component {
     {
         // Periksa III.a/III.b lebih dulu agar tidak tertangkap substring 'II'.
         return match (true) {
-            str_contains($eselon, 'III.a') => 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+            str_contains($eselon, 'III.a') => 'bg-sky-50 text-sky-700 border-sky-200/80',
             str_contains($eselon, 'III.b') => 'bg-sky-50 text-sky-700 border-sky-200/80',
-            str_contains($eselon, 'II') => 'bg-purple-50 text-purple-700 border-purple-200/80',
+            str_contains($eselon, 'II') => 'bg-amber-50 text-amber-800 border-amber-200/80',
             str_contains($eselon, 'IV') => 'bg-amber-50 text-amber-700 border-amber-200/80',
             default => 'bg-slate-100 text-slate-700 border-slate-200',
         };
@@ -349,7 +349,7 @@ new #[Layout('layouts.app')] class extends Component {
         $leaderNip = $this->opd?->leader_nip;
 
         // User ber-role pimpinan di OPD ini yang TIDAK ada di opd_signers
-        // dan BUKAN kepala OPD — artinya murni dari penugasan manual admin
+        // dan BUKAN kepala OPD, artinya murni dari penugasan manual admin.
         $pimpinanUsers = $this->opd
             ? \App\Models\User::role('pimpinan')
                 ->where('unit_name', $this->opd->name)
@@ -397,13 +397,13 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <!-- Alert Notifications -->
-    @if (session()->has('message'))
+    @if(session()->has('message'))
     <x-alert type="success">
         {{ session('message') }}
     </x-alert>
     @endif
 
-    @if (session()->has('error'))
+    @if(session()->has('error'))
     <x-alert type="danger">
         {{ session('error') }}
     </x-alert>
@@ -467,7 +467,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[680px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left w-28">Eselon</th>
@@ -480,7 +480,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <tbody class="divide-y divide-slate-100 bg-white text-sm">
                     <!-- Baris Utama: Kepala OPD -->
                     <tr class="bg-primary-50/20 hover:bg-primary-50/40 transition-colors">
-                        <td class="py-4 px-6 whitespace-nowrap">
+                        <td data-label="Eselon" class="py-4 px-6 whitespace-nowrap">
                             @if($opd->leader_eselon)
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $this->eselonBadgeClass($opd->leader_eselon) }}">
                                 {{ $opd->leader_eselon }}
@@ -491,7 +491,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </span>
                             @endif
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-primary class="py-4 px-6">
                             <div class="font-extrabold text-slate-900">
                                 {{ $opd->leader_name ?: '-' }}
                             </div>
@@ -499,16 +499,16 @@ new #[Layout('layouts.app')] class extends Component {
                                 NIP. {{ $opd->leader_nip ?: '-' }}
                             </div>
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-label="Jabatan" class="py-4 px-6">
                             <div class="text-xs font-semibold text-slate-800">{{ $opd->leader_title ?: '-' }}</div>
                             @if($opd->leader_rank)
                             <div class="text-xs text-slate-500 font-medium mt-0.5">{{ $opd->leader_rank }}</div>
                             @endif
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-label="Unit Kerja" class="py-4 px-6">
                             <span class="font-bold text-slate-800 text-xs block">{{ $opd->name }}</span>
                         </td>
-                        <td class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
                             <button type="button" 
                                 x-data="" 
                                 x-on:click="
@@ -536,7 +536,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <!-- Baris Pejabat Penandatangan Lainnya -->
                     @forelse($signers as $signer)
                     <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6 whitespace-nowrap">
+                        <td data-label="Eselon" class="py-4 px-6 whitespace-nowrap">
                             @if($signer->eselon)
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $this->eselonBadgeClass($signer->eselon) }}">
                                 {{ $signer->eselon }}
@@ -547,20 +547,20 @@ new #[Layout('layouts.app')] class extends Component {
                             </span>
                             @endif
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-primary class="py-4 px-6">
                             <div class="font-bold text-slate-800">{{ $signer->name }}</div>
                             <div class="text-xs text-slate-400 font-mono mt-0.5">NIP. {{ $signer->nip ?: '-' }}</div>
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-label="Jabatan" class="py-4 px-6">
                             <div class="text-xs font-semibold text-slate-800">{{ $signer->title }}</div>
                             @if($signer->rank)
                             <div class="text-xs text-slate-500 font-medium mt-0.5">{{ $signer->rank }}</div>
                             @endif
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-label="Unit Kerja" class="py-4 px-6">
                             <span class="font-bold text-slate-800 text-xs block">{{ $signer->bidang_name ?: '-' }}</span>
                         </td>
-                        <td class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 <button type="button" 
                                     x-data="" 
@@ -621,7 +621,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse min-w-[680px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[680px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left">Nama & NIP</th>
@@ -633,20 +633,20 @@ new #[Layout('layouts.app')] class extends Component {
                 <tbody class="divide-y divide-slate-100 bg-white text-sm">
                     @foreach($pimpinanUsers as $pu)
                     <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="py-4 px-6">
+                        <td data-primary class="py-4 px-6">
                             <div class="font-bold text-slate-800">{{ $pu->name }}</div>
                             <div class="text-xs text-slate-400 font-mono mt-0.5">NIP. {{ $pu->nip ?: '-' }}</div>
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-label="Jabatan" class="py-4 px-6">
                             <div class="text-xs font-semibold text-slate-800">{{ $pu->jabatan ?: '-' }}</div>
                             @if($pu->pangkat)
                             <div class="text-xs text-slate-500 font-medium mt-0.5">{{ $pu->pangkat }}</div>
                             @endif
                         </td>
-                        <td class="py-4 px-6">
+                        <td data-label="Unit Kerja" class="py-4 px-6">
                             <span class="font-bold text-slate-800 text-xs block">{{ $pu->unit_name ?: $opd->name }}</span>
                         </td>
-                        <td class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 <button type="button" 
                                     x-data="" 

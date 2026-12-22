@@ -14,7 +14,7 @@
     <!-- Workspace Header Card -->
     <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 md:p-8 relative overflow-hidden mb-4 sm:mb-6">
         <!-- Decorative Blob -->
-        <div class="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-gradient-to-br from-primary-50 to-indigo-50 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
+        <div class="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-gradient-to-br from-primary-50 to-sky-50 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
         
         <livewire:meetings.header :meeting="$meeting" :key="'meeting-header-'.$meeting->id" />
     </div>

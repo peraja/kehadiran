@@ -189,7 +189,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             if (!is_array($units)) {
-                session()->flash('error', 'Gagal menghubungi API SIMPEG.');
+                session()->flash('error', 'Gagal menghubungi API SIMPEG. Coba lagi sebentar.');
                 return;
             }
 
@@ -230,7 +230,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->dispatch('trigger-next-sync');
         } catch (\Throwable $e) {
             $this->dispatch('close-modal', 'sync-progress-modal');
-            session()->flash('error', 'Gagal memulai sinkronisasi.');
+            session()->flash('error', 'Gagal memulai sinkronisasi. Coba lagi sebentar.');
         }
     }
 
@@ -332,13 +332,13 @@ new #[Layout('layouts.app')] class extends Component {
     </div>
 
     <!-- Alert Notifications -->
-    @if (session()->has('message'))
+    @if(session()->has('message'))
     <x-alert type="success">
         {{ session('message') }}
     </x-alert>
     @endif
 
-    @if (session()->has('error'))
+    @if(session()->has('error'))
     <x-alert type="danger">
         {{ session('error') }}
     </x-alert>
@@ -409,7 +409,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <!-- Table View -->
         <div class="overflow-x-auto min-h-[400px] rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[700px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[700px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left w-28">Kode Unit</th>
@@ -423,14 +423,14 @@ new #[Layout('layouts.app')] class extends Component {
                     @forelse($opds as $opd)
                     <tr class="hover:bg-slate-50/80 transition-colors group">
                         <!-- Kode Unit -->
-                        <td class="py-4 px-6 text-left whitespace-nowrap">
+                        <td data-label="Kode Unit" class="py-4 px-6 text-left whitespace-nowrap">
                             <span class="font-mono font-bold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full text-xs">
                                 {{ $opd->unit_id ?? '-' }}
                             </span>
                         </td>
 
                         <!-- Nama & Kepala OPD -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-primary class="py-4 px-6 text-left">
                             <div class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors">
                                 {{ $opd->name }}
                             </div>
@@ -442,7 +442,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Alamat & Kontak -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-label="Alamat" class="py-4 px-6 text-left">
                             <div class="text-xs text-slate-700 font-medium line-clamp-2">
                                 {{ $opd->address ?: '-' }}
                             </div>
@@ -454,8 +454,8 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Status -->
-                        <td class="py-4 px-6 text-center whitespace-nowrap">
-                            <button type="button" wire:click="toggleStatus({{ $opd->id }})" class="cursor-pointer focus:outline-none rounded-full transition-all active:scale-95">
+                        <td data-label="Status" class="py-4 px-6 text-center whitespace-nowrap">
+                            <button type="button" wire:click="toggleStatus({{ $opd->id }})" class="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 rounded-full transition-all active:scale-95">
                                 @if($opd->is_active)
                                 <span class="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold hover:bg-emerald-100 transition-colors">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
@@ -471,7 +471,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Actions -->
-                        <td class="py-4 px-6 text-right whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-6 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-1">
                                 <button x-data="" 
                                     x-on:click="

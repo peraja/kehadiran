@@ -20,7 +20,7 @@ class BsreEsignService
     public function __construct()
     {
         $url = rtrim(config('services.bsre.url', 'http://localhost:8080/api/v2'), '/');
-        if (!str_contains($url, '/api/v2')) {
+        if (! str_contains($url, '/api/v2')) {
             $url .= '/api/v2';
         }
         $this->url = $url;
@@ -204,7 +204,7 @@ class BsreEsignService
      */
     public function signDocument(Meeting $meeting, User $user, string $type, string $passphrase): array
     {
-        if (!$user->hasRole('pimpinan') && !$user->hasActiveRole('pimpinan')) {
+        if (! $user->hasRole('pimpinan') && ! $user->hasActiveRole('pimpinan')) {
             return [
                 'success' => false,
                 'message' => 'Hanya pengguna dengan peran Pimpinan yang berhak menandatangani dokumen secara elektronik.',
@@ -225,7 +225,7 @@ class BsreEsignService
             ];
         }
 
-        if (!$meeting->isSigner($user)) {
+        if (! $meeting->isSigner($user)) {
             return [
                 'success' => false,
                 'message' => 'Anda bukan pejabat penandatangan yang ditunjuk untuk rapat ini.',
@@ -233,7 +233,7 @@ class BsreEsignService
         }
 
         $documentName = $this->getDocumentLabel($type);
-        if (!$meeting->hasDocumentContent($type)) {
+        if (! $meeting->hasDocumentContent($type)) {
             return [
                 'success' => false,
                 'message' => "Dokumen {$documentName} belum memiliki data/isi dan tidak dapat ditandatangani.",
@@ -270,7 +270,7 @@ class BsreEsignService
             if ($response->successful()) {
                 $responseData = $response->json();
                 
-                if (is_array($responseData) && !empty($responseData['file'][0])) {
+                if (is_array($responseData) && ! empty($responseData['file'][0])) {
                     $signedPdfContent = base64_decode($responseData['file'][0]);
                 } else {
                     $signedPdfContent = $response->body();
@@ -404,13 +404,13 @@ class BsreEsignService
     public function signAllDocuments(Meeting $meeting, User $user, string $passphrase): array
     {
         $types = [];
-        if (!$meeting->minutes_signed_at && $meeting->hasDocumentContent('minutes')) {
+        if (! $meeting->minutes_signed_at && $meeting->hasDocumentContent('minutes')) {
             $types[] = 'minutes';
         }
-        if (!$meeting->attendance_signed_at && $meeting->hasDocumentContent('attendance')) {
+        if (! $meeting->attendance_signed_at && $meeting->hasDocumentContent('attendance')) {
             $types[] = 'attendance';
         }
-        if (!$meeting->photos_signed_at && $meeting->hasDocumentContent('photos')) {
+        if (! $meeting->photos_signed_at && $meeting->hasDocumentContent('photos')) {
             $types[] = 'photos';
         }
 
@@ -435,7 +435,7 @@ class BsreEsignService
             }
         }
 
-        if ($successCount === 0 && !empty($errorMessage)) {
+        if ($successCount === 0 && ! empty($errorMessage)) {
             return [
                 'success' => false,
                 'message' => $errorMessage,

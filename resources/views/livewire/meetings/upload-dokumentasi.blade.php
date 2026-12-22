@@ -237,6 +237,15 @@ new #[Layout('layouts.guest')] class extends Component
 }; ?>
 
 <div>
+    <x-slot:seo>
+        <x-seo-meta
+            :title="'Upload Dokumentasi: ' . $meeting->title . ' | eRapat'"
+            :description="'Upload dokumentasi rapat ' . $meeting->title . ' Pemerintah Kabupaten Sinjai'"
+            :include-url="false"
+            robots="noindex, nofollow"
+        />
+    </x-slot:seo>
+
     <div class="mb-6 pb-5 border-b border-slate-100 text-center">
         <span class="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-50 text-primary-700 border border-primary-200/70">
             Upload Dokumentasi
@@ -362,7 +371,7 @@ new #[Layout('layouts.guest')] class extends Component
                                 }
                             );
                         } catch (err) {
-                            this.clientError = 'Gagal memproses foto HEIC.';
+                            this.clientError = 'Gagal memproses foto HEIC. Gunakan JPG atau PNG.';
                             this.resetInput();
                         }
                     },
@@ -385,7 +394,7 @@ new #[Layout('layouts.guest')] class extends Component
                     accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                     @change="handleFiles($event)"
                     :disabled="isProcessing"
-                    class="block w-full text-sm text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 focus:outline-none cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5"
+                    class="block w-full text-sm text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5"
                 >
                 <p class="mt-2 text-xs text-slate-500">
                     JPG, PNG, WEBP, atau HEIC. Maksimal 5 foto dan 5 MB per foto.

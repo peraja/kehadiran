@@ -25,8 +25,8 @@ new class extends Component
     $hasMultipleRoles = $allRoles->count() > 1;
 
     $roleBadgeColors = match($activeRole) {
-        'admin' => 'bg-purple-100 text-purple-700 border-purple-200',
-        'pimpinan' => 'bg-indigo-100 text-indigo-700 border-indigo-200',
+        'admin' => 'bg-amber-100 text-amber-800 border-amber-200',
+        'pimpinan' => 'bg-sky-100 text-sky-700 border-sky-200',
         'admin_opd' => 'bg-emerald-100 text-emerald-700 border-emerald-200',
         default => 'bg-slate-100 text-slate-700 border-slate-200',
     };
@@ -121,8 +121,8 @@ new class extends Component
                 @php
                 $isCurrent = $r->name === $activeRole;
                 $roleBadge = match($r->name) {
-                    'admin' => 'bg-purple-100 text-purple-700 border-purple-200',
-                    'pimpinan' => 'bg-indigo-100 text-indigo-700 border-indigo-200',
+                    'admin' => 'bg-amber-100 text-amber-800 border-amber-200',
+                    'pimpinan' => 'bg-sky-100 text-sky-700 border-sky-200',
                     'admin_opd' => 'bg-emerald-100 text-emerald-700 border-emerald-200',
                     default => 'bg-slate-100 text-slate-700 border-slate-200',
                 };

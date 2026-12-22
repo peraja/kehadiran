@@ -50,7 +50,7 @@ class GeminiAiService
      */
     public function isConfigured(): bool
     {
-        return !empty($this->getApiKey());
+        return ! empty($this->getApiKey());
     }
 
     /**
@@ -112,7 +112,7 @@ class GeminiAiService
      */
     public function generateMinutesFromText(Meeting $meeting, string $rawNotes): array
     {
-        if (!$this->isConfigured()) {
+        if (! $this->isConfigured()) {
             return [
                 'success' => false,
                 'message' => 'API Key Gemini belum dikonfigurasi.',
@@ -187,7 +187,7 @@ class GeminiAiService
                         }
                     }
 
-                    if (!empty(trim($generatedText))) {
+                    if (! empty(trim($generatedText))) {
                         $cleanText = $this->cleanMarkdownOutput($generatedText);
 
                         return [
@@ -268,8 +268,8 @@ INSTRUCTION;
             ? $meeting->start_time->format('H:i') . ' - ' . $meeting->end_time->format('H:i') . ' WITA'
             : ($meeting->start_time ? $meeting->start_time->format('H:i') . ' WITA' : '-');
 
-        $signerName = !empty($meeting->signer_name) ? $meeting->signer_name : ($meeting->opd?->leader_name ?: '-');
-        $signerTitle = !empty($meeting->signer_title) ? $meeting->signer_title : ($meeting->opd?->leader_title ?: 'Pimpinan');
+        $signerName = ! empty($meeting->signer_name) ? $meeting->signer_name : ($meeting->opd?->leader_name ?: '-');
+        $signerTitle = ! empty($meeting->signer_title) ? $meeting->signer_title : ($meeting->opd?->leader_title ?: 'Pimpinan');
 
         // Unsur/Instansi peserta yang hadir (tanpa nama individu)
         $attendingUnits = $meeting->attendances()

@@ -532,10 +532,10 @@ new #[Layout('layouts.guest')] class extends Component {
 
         <!-- Category Segmented Control -->
         <div class="flex p-1.5 bg-slate-100 rounded-2xl shadow-inner border border-slate-200/50">
-            <button type="button" @click="tab = 'internal'" :class="tab === 'internal' ? 'bg-white shadow-sm text-primary-700 ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'" class="flex-1 py-2.5 text-sm font-extrabold rounded-xl transition-all active:scale-95 focus:outline-none cursor-pointer">
+            <button type="button" @click="tab = 'internal'" :class="tab === 'internal' ? 'bg-white shadow-sm text-primary-700 ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'" class="flex-1 min-h-11 py-2.5 text-sm font-extrabold rounded-xl transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer">
                 Pemkab Sinjai
             </button>
-            <button type="button" @click="tab = 'eksternal'" :class="tab === 'eksternal' ? 'bg-white shadow-sm text-primary-700 ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'" class="flex-1 py-2.5 text-sm font-extrabold rounded-xl transition-all active:scale-95 focus:outline-none cursor-pointer">
+            <button type="button" @click="tab = 'eksternal'" :class="tab === 'eksternal' ? 'bg-white shadow-sm text-primary-700 ring-1 ring-slate-200' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-200/50'" class="flex-1 min-h-11 py-2.5 text-sm font-extrabold rounded-xl transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer">
                 Eksternal
             </button>
         </div>

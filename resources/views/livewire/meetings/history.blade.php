@@ -155,7 +155,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                         placeholder="Cari agenda atau lokasi...">
                     @if($search)
-                    <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
+                    <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg" title="Hapus pencarian">
                         <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -213,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <!-- Table View -->
         <div class="overflow-x-auto min-h-[400px] rounded-2xl">
-            <table class="w-full text-left border-collapse min-w-[720px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[720px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left">Agenda & Lokasi</th>
@@ -226,7 +226,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @forelse($meetings as $meeting)
                     <tr class="hover:bg-slate-50/80 transition-colors group">
                         <!-- Agenda & Lokasi -->
-                        <td class="py-4 px-6 text-left">
+                        <td data-primary class="py-4 px-6 text-left">
                             <div class="font-extrabold text-slate-900 block text-sm sm:text-base leading-snug">
                                 {{ $meeting->title }}
                             </div>
@@ -257,7 +257,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Tanggal & Waktu -->
-                        <td class="py-4 px-6 text-left whitespace-nowrap">
+                        <td data-label="Tanggal" class="py-4 px-6 text-left whitespace-nowrap">
                             <div class="font-bold text-slate-700 mb-1.5 text-sm">
                                 {{ $meeting->date->translatedFormat('d F Y') }}
                             </div>
@@ -267,7 +267,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Penandatangan -->
-                        <td class="py-4 px-6 text-left whitespace-nowrap">
+                        <td data-label="Penandatangan" class="py-4 px-6 text-left whitespace-nowrap">
                             <div class="font-bold text-slate-800 text-xs sm:text-sm">
                                 {{ $meeting->signer_name ?? ($meeting->signer?->name ?? '-') }}
                             </div>
@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Dokumen TTE -->
-                        <td class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Download" class="py-4 px-6 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5 flex-wrap">
                                 <!-- 1. Presensi -->
                                 <a href="{{ route('meetings.export.attendance', ['meeting' => $meeting->id, 'action' => 'download']) }}" download
@@ -301,9 +301,9 @@ new #[Layout('layouts.app')] class extends Component {
 
                                 <!-- 3. Notulen -->
                                 <a href="{{ route('meetings.export.minutes', ['meeting' => $meeting->id, 'action' => 'download']) }}" download
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
                                     title="Download Notulen">
-                                    <svg class="w-3.5 h-3.5 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg class="w-3.5 h-3.5 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
                                     <span>Notulen</span>

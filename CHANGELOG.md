@@ -4,6 +4,30 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.10] - 2026-12-22
+
+### Ditambahkan
+- **Komponen Input Passphrase Reusable (`components/passphrase-field.blade.php`)**:
+  - Menyatukan 5 blok input passphrase TTE (`dokumentasi`, `presensi`, `overview`, `header`, `notulen`) lengkap dengan `text-base sm:text-sm`, target sentuh `min-w-[44px]`, `:aria-label`, `:aria-pressed`, `focus-visible:ring-2`, `aria-hidden="true"`, dan `role="alert"`.
+
+### Diubah
+- **Adaptasi Mobile & PWA (`app.css`, `layouts/`, `welcome`, `navigation`, `primary-button`, `secondary-button`, 7 view tabel)**:
+  - Menambahkan `viewport-fit=cover` serta utility safe-area inset (`.safe-top`, `.safe-bottom`, `.safe-x`) untuk header, footer, drawer mobile, dan toolbar lightbox.
+  - Menerapkan `.mobile-card-table` dengan `data-primary` dan `data-label` agar seluruh 8 tabel tampil sebagai kartu vertikal di ponsel (`< 768px`) tanpa duplikasi markup Livewire, sekaligus menjaga `thead` tetap terbaca pembaca layar.
+  - Menambahkan `@media (pointer: coarse)` untuk target sentuh minimal `44px`, `@media (hover: none)` untuk mencegah hover nyangkut, dan `min-h-11 sm:min-h-10` pada tombol aksi utama/sekunder serta kontrol lightbox.
+- **Penyelarasan Palet Warna (`DESIGN.md` pada 14 view)**:
+  - Mengganti seluruh 35 kelas `indigo-*` dan `purple-*` ke token baku: `amber` (`admin`, Eselon II), `sky` (`pimpinan`, TTE, Penandatangan, Eselon III.a), `slate` (Notulen AI, tombol unduh notulen), dan gradient `primary` ke `sky`.
+- **Perapian Teks, Prosa & Standar Kode (`clarify`, `stop-slop`, `spatie-laravel-php`)**:
+  - Memperjelas pesan galat dan placeholder agar menyertakan langkah pemulihan di 7 view (`login`, `admin/settings`, `opd/index`, `notulen`, `dokumentasi`, `upload-dokumentasi`, `users/index`).
+  - Memangkas kata keterangan di `PRODUCT.md`, menghapus 3 tanda pisah em (`—`) di komentar kode, merapikan spasi operator `! ` pada `MeetingExportController`, `BsreEsignService`, dan `GeminiAiService`, serta menghapus spasi setelah direktif Blade (`@if(...)`, `@foreach(...)`) di 13 view.
+
+### Diperbaiki
+- **Aksesibilitas, Performa & Metadata (`dropdown`, `dokumentasi`, `upload-dokumentasi`, `login`, `seo-meta`, 6 view modal/pencarian)**:
+  - Menambahkan `@keydown.escape.window` pada `dropdown.blade.php` serta `aria-label` dan `focus-visible:ring-2` pada 11 tombol ikon (tutup modal, hapus pencarian, hapus peserta, salin tautan) dan 2 `<input type="file">`.
+  - Memperbaiki kelas Tailwind v4 `aspect-4/3` menjadi `aspect-[4/3]`, membuat tombol hapus foto galeri terlihat di perangkat sentuh, menambahkan `alt="Pratinjau foto"`, menambahkan `loading="lazy" decoding="async"` pada galeri foto dan tanda tangan tabel, serta menghaluskan `prefers-reduced-motion: reduce`.
+  - Menambahkan `og:image:width`/`height` (`1640x924`) pada `seo-meta.blade.php`, prop `includeUrl` agar halaman bertoken `upload-dokumentasi.blade.php` tidak membocorkan token di `canonical`/`og:url`, serta `<x-slot:seo>` pada `upload-dokumentasi` dan `login`.
+  - Mengompilasi ulang aset frontend (`public/build/assets/app-CRZWLvM-.css`).
+
 ## [1.6.9] - 2026-12-22
 
 ### Ditambahkan

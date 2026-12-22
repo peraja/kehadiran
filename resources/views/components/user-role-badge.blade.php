@@ -5,8 +5,8 @@
 @endphp
 
 @if($roleName === 'admin')
-    <span {{ $attributes->merge(['class' => 'inline-flex items-center px-2.5 py-1 bg-purple-50 text-purple-700 border border-purple-200/80 rounded-full text-xs font-bold shadow-sm whitespace-nowrap']) }}>
-        <span class="w-1.5 h-1.5 rounded-full bg-purple-500 mr-1.5 shrink-0"></span>
+    <span {{ $attributes->merge(['class' => 'inline-flex items-center px-2.5 py-1 bg-amber-50 text-amber-800 border border-amber-200/80 rounded-full text-xs font-bold shadow-sm whitespace-nowrap']) }}>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 shrink-0"></span>
         Super Admin
     </span>
 @elseif($roleName === 'admin_opd')
@@ -15,8 +15,8 @@
         Admin OPD
     </span>
 @elseif($roleName === 'pimpinan')
-    <span {{ $attributes->merge(['class' => 'inline-flex items-center px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200/80 rounded-full text-xs font-bold shadow-sm whitespace-nowrap']) }}>
-        <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mr-1.5 shrink-0"></span>
+    <span {{ $attributes->merge(['class' => 'inline-flex items-center px-2.5 py-1 bg-sky-50 text-sky-700 border border-sky-200/80 rounded-full text-xs font-bold shadow-sm whitespace-nowrap']) }}>
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5 shrink-0"></span>
         Pimpinan
     </span>
 @else

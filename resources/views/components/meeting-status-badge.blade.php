@@ -45,11 +45,11 @@
                 <span class="font-extrabold text-amber-800">{{ $signedCount }}/3 TTE</span>
             </span>
         @elseif($hasContent)
-            <span class="inline-flex items-center px-3 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-[11px] font-bold uppercase tracking-wider whitespace-nowrap shadow-sm" title="Dokumen siap ditandatangani TTE">
-                <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mr-1.5"></span>
+            <span class="inline-flex items-center px-3 py-1 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[11px] font-bold uppercase tracking-wider whitespace-nowrap shadow-sm" title="Dokumen siap ditandatangani TTE">
+                <span class="w-1.5 h-1.5 rounded-full bg-sky-500 mr-1.5"></span>
                 <span>Selesai</span>
-                <span class="mx-1.5 text-indigo-300">•</span>
-                <span class="font-extrabold text-indigo-800">Menunggu TTE</span>
+                <span class="mx-1.5 text-sky-300">•</span>
+                <span class="font-extrabold text-sky-800">Menunggu TTE</span>
             </span>
         @else
             <span class="inline-flex items-center px-3 py-1 bg-slate-100 text-slate-600 border border-slate-200 rounded-full text-[11px] font-bold uppercase tracking-wider whitespace-nowrap shadow-sm" title="Penyelenggara belum melengkapi isi berkas dokumen rapat">

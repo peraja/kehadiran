@@ -215,7 +215,7 @@ new #[Layout('layouts.app')] class extends Component {
 }; ?>
 
 <x-meeting-layout :meeting="$meeting" activeTab="presensi">
-    @if ($successMessage || session()->has('message'))
+    @if($successMessage || session()->has('message'))
     <x-alert type="success" class="mb-5" :wire:key="'presensi-alert-'.$alertKey">
         {{ $successMessage ?? session('message') }}
     </x-alert>
@@ -314,7 +314,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         <!-- Full-Width Attendee Table with Pagination -->
         <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-            <table class="w-full text-left border-collapse min-w-[680px]">
+            <table class="mobile-card-table w-full text-left border-collapse min-w-[680px]">
                 <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-3.5 px-4 text-center w-12">#</th>
@@ -331,10 +331,10 @@ new #[Layout('layouts.app')] class extends Component {
                 <tbody wire:loading.class="opacity-50" class="divide-y divide-slate-100 text-sm bg-white transition-opacity duration-200">
                     @forelse($attendances as $attendance)
                     <tr class="hover:bg-slate-50/80 transition-colors group">
-                        <td class="py-4 px-4 text-center text-xs font-bold text-slate-400">
+                        <td data-label="No" class="py-4 px-4 text-center text-xs font-bold text-slate-400">
                             {{ $attendances->firstItem() + $loop->index }}
                         </td>
-                        <td class="py-4 px-6 text-left">
+                        <td data-primary class="py-4 px-6 text-left">
                             @if($attendance->user)
                             <div>
                                 <div class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors block leading-tight">{{ $attendance->user->name }}</div>
@@ -351,7 +351,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             @endif
                         </td>
-                        <td class="py-4 px-6 text-left">
+                        <td data-label="Unit Kerja" class="py-4 px-6 text-left">
                             @php
                                 $agency = $attendance->guest_agency;
                                 if ($agency && str_contains($agency, ' /// ')) {
@@ -363,27 +363,28 @@ new #[Layout('layouts.app')] class extends Component {
                                 {{ $displayUnit }}
                             </div>
                         </td>
-                        <td class="py-4 px-6 text-left">
+                        <td data-label="Jabatan" class="py-4 px-6 text-left">
                             <div class="text-slate-600 font-medium text-xs">
                                 {{ $attendance->guest_position ?: ($attendance->user ? ($attendance->user->jabatan ?? '-') : '-') }}
                             </div>
                         </td>
-                        <td class="py-4 px-6 text-left whitespace-nowrap">
+                        <td data-label="Waktu" class="py-4 px-6 text-left whitespace-nowrap">
                             <div class="font-mono font-bold text-slate-800 text-sm">{{ $attendance->check_in ? $attendance->check_in->format('H:i') . ' WITA' : '-' }}</div>
                         </td>
-                        <td class="py-4 px-6 text-center">
+                        <td data-label="Tanda Tangan" class="py-4 px-6 text-center">
                             @if($attendance->signature)
-                            <img src="{{ $attendance->signature }}" alt="Tanda Tangan" class="h-9 max-w-[120px] object-contain mx-auto bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                            <img src="{{ $attendance->signature }}" alt="Tanda Tangan" loading="lazy" decoding="async" class="h-9 max-w-[120px] object-contain mx-auto bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
                             @else
                             <span class="inline-flex px-2.5 py-1 bg-slate-100 text-slate-400 rounded-full text-[10px] font-bold tracking-wider">TIDAK ADA</span>
                             @endif
                         </td>
                         @if(auth()->user()->hasActiveRole('admin') && !$meeting->attendance_signed_at)
-                        <td class="py-4 px-4 text-center whitespace-nowrap">
+                        <td data-label="Aksi" class="py-4 px-4 text-center whitespace-nowrap">
                             <button type="button"
                                 wire:click="deleteAttendance({{ $attendance->id }})"
                                 wire:confirm="Hapus peserta {{ $attendance->user?->name ?: $attendance->guest_name }} dari daftar presensi rapat?"
-                                class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all cursor-pointer"
+                                class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                                aria-label="Hapus peserta {{ $attendance->user?->name ?: $attendance->guest_name }}"
                                 title="Hapus Peserta">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -426,7 +427,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     Tanda Tangan Elektronik
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -483,31 +484,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                 </div>
 
-                <div x-data="{ showPassphrase: false }">
-                    <label for="passphrase_attendance" class="block text-sm font-bold text-slate-700 mb-1">Passphrase</label>
-                    <div class="relative">
-                        <x-text-input wire:model="passphrase"
-                               id="passphrase_attendance"
-                               x-bind:type="showPassphrase ? 'text' : 'password'"
-                               class="w-full text-base sm:text-sm py-2.5 pl-3.5 pr-10 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors"
-                               placeholder="Masukkan passphrase"
-                               required
-                               autofocus />
-                        <button type="button"
-                                @click="showPassphrase = !showPassphrase"
-                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
-                                :title="showPassphrase ? 'Sembunyikan Passphrase' : 'Lihat Passphrase'">
-                            <svg x-show="showPassphrase" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-                            </svg>
-                            <svg x-show="!showPassphrase" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                            </svg>
-                        </button>
-                    </div>
-                    @error('passphrase') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
-                </div>
+                <x-passphrase-field id="passphrase_attendance" />
 
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
                     <x-secondary-button x-on:click="$dispatch('close')" wire:click="closeSignModal" >
