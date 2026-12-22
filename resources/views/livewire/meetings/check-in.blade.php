@@ -231,7 +231,8 @@ new #[Layout('layouts.guest')] class extends Component {
                 }
 
                 if (!$user) {
-                    $userData['password'] = \Illuminate\Support\Facades\Hash::make(\Illuminate\Support\Str::random(24));
+                    // Akun SSO SIMPEG tidak memakai password lokal
+                    $userData['password'] = null;
                     $user = User::create(array_merge(['nip' => $nip], $userData));
                     if ($user->roles->count() == 0) {
                         $user->assignRole('pegawai');

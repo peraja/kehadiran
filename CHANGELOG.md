@@ -4,6 +4,12 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.7] - 2026-12-22
+
+### Diperbaiki
+- **Pembuatan Akun Presensi Publik (`check-in.blade.php`)**:
+  - Mengubah pembuatan akun pegawai baru saat check-in NIP dari kata sandi acak 24 karakter menjadi `password => null` agar konsisten dengan alur autentikasi gateway SIMPEG.
+
 ## [1.6.6] - 2026-12-22
 
 ### Diperbaiki
