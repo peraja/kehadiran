@@ -367,7 +367,7 @@ new class extends Component {
         <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
             <div class="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0">
                 <h3 class="font-extrabold text-slate-900 text-sm">Rapat Mendatang</h3>
-                <a href="{{ route('meetings.index') }}" wire:navigate class="text-xs text-primary-600 hover:text-primary-700 font-bold focus:outline-none focus:underline">Lihat Semua &rarr;</a>
+                <a href="{{ route('meetings.index') }}" wire:navigate class="text-xs text-primary-600 hover:text-primary-700 font-bold focus:outline-none focus-visible:underline">Lihat Semua &rarr;</a>
             </div>
             <div class="divide-y divide-slate-100 flex-1 flex flex-col">
                 @forelse($upcomingMeetings as $meeting)

@@ -34,7 +34,7 @@ new class extends Component
 
     <x-dropdown align="right" width="w-max min-w-[200px] max-w-[calc(100vw-2rem)] sm:min-w-[220px] sm:w-auto">
         <x-slot name="trigger">
-            <button type="button" class="flex items-center gap-2.5 p-1.5 sm:py-2 sm:px-3.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/80 outline-none focus:outline-none focus-visible:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 active:scale-[0.99] transition-all shadow-sm select-none cursor-pointer" aria-label="Menu profil">
+            <button type="button" class="flex items-center gap-2.5 p-1.5 sm:py-2 sm:px-3.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/80 outline-none focus:outline-none focus-visible:outline-none focus-visible:border-primary-500 focus-visible:ring-2 focus-visible:ring-primary-500/25 active:scale-[0.99] transition-all shadow-sm select-none cursor-pointer" aria-label="Menu profil">
                 <!-- Avatar Icon (Selalu Tampil) -->
                 <div class="w-9 h-9 sm:w-9 sm:h-9 rounded-xl bg-primary-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
                     {{ strtoupper(substr($user->name, 0, 2)) }}

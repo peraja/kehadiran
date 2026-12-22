@@ -102,10 +102,13 @@ new class extends Component
     <!-- Mobile Sidebar Backdrop & Drawer -->
     <div x-show="sidebarOpen"
         id="mobile-sidebar"
-        x-init="$watch('sidebarOpen', v => { document.body.classList.toggle('overflow-hidden', v); if (v) { $nextTick(() => $el.querySelector('a')?.focus({ preventScroll: true })); } else { document.querySelector('[aria-controls=mobile-sidebar]')?.focus({ preventScroll: true }); } })"
-        x-on:keydown.escape.window="sidebarOpen = false"
+        tabindex="-1"
+        x-data="{ drawerNavigating: false }"
+        x-init="$watch('sidebarOpen', v => { document.body.classList.toggle('overflow-hidden', v); if (v) { drawerNavigating = false; $nextTick(() => $el.focus({ preventScroll: true })); } else if (!drawerNavigating) { document.querySelector('[aria-controls=mobile-sidebar]')?.focus({ preventScroll: true }); } })"
+        x-on:livewire:navigating.window="document.body.classList.remove('overflow-hidden')"
+        x-on:keydown.escape.window="if (sidebarOpen) sidebarOpen = false"
         x-on:keydown.tab="if (sidebarOpen) { const list = [...$el.querySelectorAll('a, button')].filter(el => el.offsetParent !== null); if (list.length) { $event.preventDefault(); const idx = list.indexOf(document.activeElement); list[$event.shiftKey ? (idx <= 0 ? list.length - 1 : idx - 1) : (idx + 1) % list.length].focus(); } }"
-        class="relative z-[100] lg:hidden"
+        class="relative z-[100] lg:hidden focus:outline-none"
         role="dialog"
         aria-modal="true"
         aria-label="Navigasi utama"
@@ -147,8 +150,8 @@ new class extends Component
                         <ul role="list" class="flex flex-1 flex-col gap-y-2">
                             @foreach($primary as $item)
                             <li>
-                                <a href="{{ $item['href'] }}" wire:navigate @click="sidebarOpen = false"
-                                    class="group flex gap-x-3 rounded-xl p-3.5 text-sm font-bold leading-6 transition-all {{ $item['active'] ? 'bg-primary-500/10 text-primary-400 shadow-inner ring-1 ring-primary-500/20' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                                <a href="{{ $item['href'] }}" wire:navigate @click="drawerNavigating = true; sidebarOpen = false"
+                                    class="group flex gap-x-3 rounded-xl p-3.5 text-sm font-bold leading-6 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 {{ $item['active'] ? 'bg-primary-500/10 text-primary-400 shadow-inner ring-1 ring-primary-500/20' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                                     <svg aria-hidden="true" class="h-5 w-5 shrink-0 {{ $item['active'] ? 'text-primary-400' : 'text-slate-400 group-hover:text-white' }}" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                         @foreach($item['paths'] as $d)
                                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $d }}" />
@@ -167,8 +170,8 @@ new class extends Component
                             </li>
                             @foreach($secondary as $item)
                             <li class="{{ $loop->first ? '' : 'mt-1' }}">
-                                <a href="{{ $item['href'] }}" wire:navigate @click="sidebarOpen = false"
-                                    class="group flex gap-x-3 rounded-xl p-3.5 text-sm font-bold leading-6 transition-all {{ $item['active'] ? 'bg-primary-500/10 text-primary-400 shadow-inner ring-1 ring-primary-500/20' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
+                                <a href="{{ $item['href'] }}" wire:navigate @click="drawerNavigating = true; sidebarOpen = false"
+                                    class="group flex gap-x-3 rounded-xl p-3.5 text-sm font-bold leading-6 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 {{ $item['active'] ? 'bg-primary-500/10 text-primary-400 shadow-inner ring-1 ring-primary-500/20' : 'text-slate-300 hover:bg-white/5 hover:text-white' }}">
                                     <svg aria-hidden="true" class="h-5 w-5 shrink-0 {{ $item['active'] ? 'text-primary-400' : 'text-slate-400 group-hover:text-white' }}" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                                         @foreach($item['paths'] as $d)
                                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $d }}" />

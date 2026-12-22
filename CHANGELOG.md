@@ -4,6 +4,17 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.12] - 2026-12-22
+
+### Diperbaiki
+- **Fokus drawer navigasi mobile (`navigation.blade.php`)**:
+  - Memindahkan fokus awal ke container dialog `#mobile-sidebar` (`tabindex="-1"`, `focus:outline-none`) agar tautan `Dashboard` tidak menampilkan outline fokus saat drawer dibuka.
+  - Menambahkan flag `drawerNavigating` agar penutupan drawer karena perpindahan halaman tidak mengembalikan fokus ke tombol hamburger; restore fokus hanya berjalan saat drawer ditutup via `Escape` atau backdrop.
+  - Menambahkan `focus-visible:ring-2 focus-visible:ring-primary-400` pada tautan menu mobile, membatasi handler `Escape` saat drawer terbuka, dan menghapus class `overflow-hidden` pada `livewire:navigating`.
+- **Konsistensi `focus-visible` dan `autofocus` (`topbar-profile.blade.php`, `verify-tte.blade.php`, `login.blade.php`, `dashboard-summary.blade.php`)**:
+  - Mengubah `focus:border-primary-500 focus:ring-2` pada tombol avatar menu profil dan `focus:ring-2` pada tombol `Download PDF` verifikasi TTE menjadi `focus-visible:` agar ring tidak menempel setelah klik atau tap.
+  - Menghapus `x-init="$nextTick(() => $el.focus())"` ganda pada input NIP di `login.blade.php` dan mengubah `focus:underline` menjadi `focus-visible:underline` pada tautan `Lihat Semua` di `dashboard-summary.blade.php`.
+
 ## [1.6.11] - 2026-12-22
 
 ### Diperbaiki
