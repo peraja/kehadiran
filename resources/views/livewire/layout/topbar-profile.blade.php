@@ -10,7 +10,7 @@ new class extends Component
         $user = auth()->user();
         if ($user && $user->switchRole($role)) {
             $this->dispatch('close-modal', 'switch-role-modal');
-            session()->flash('message', 'Peran dialihkan ke ' . User::getRoleLabel($role));
+            session()->flash('message', 'Role dialihkan ke ' . User::getRoleLabel($role));
             $this->redirect(route('dashboard'), navigate: true);
         }
     }
@@ -44,7 +44,7 @@ new class extends Component
                 <div class="hidden sm:block text-left pr-1 min-w-0">
                     <div class="text-xs font-bold text-slate-900 truncate max-w-[160px] md:max-w-[240px] lg:max-w-[280px] xl:max-w-none leading-tight">{{ $user->name }}</div>
                     <div class="text-[10px] font-semibold text-slate-500 leading-tight mt-0.5 flex items-center gap-1.5">
-                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold border {{ $roleBadgeColors }} truncate">
+                        <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold border {{ $roleBadgeColors }} truncate">
                             {{ $roleLabel }}
                         </span>
                     </div>
@@ -70,7 +70,7 @@ new class extends Component
 
             <!-- Menu Links -->
             <div class="py-1.5">
-                <x-dropdown-link :href="route('profile')" wire:navigate class="flex items-center gap-3 px-4 py-3 sm:py-2.5 text-sm font-semibold text-slate-700 hover:text-primary-600 hover:bg-slate-50 active:bg-slate-100 transition-colors">
+                <x-dropdown-link :href="route('profile')" wire:navigate class="flex items-center gap-3 font-semibold hover:text-primary-600 hover:bg-slate-50 active:bg-slate-100">
                     <svg class="w-5 h-5 sm:w-4 sm:h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                     </svg>
@@ -84,7 +84,7 @@ new class extends Component
                     <svg class="w-5 h-5 sm:w-4 sm:h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
                     </svg>
-                    <span>Role</span>
+                    <span>Ganti Role</span>
                 </button>
                 @endif
 
@@ -109,7 +109,7 @@ new class extends Component
                 <h2 class="text-base font-extrabold text-slate-900">
                     Pilih Role
                 </h2>
-                <button type="button" x-on:click="show = false" aria-label="Tutup" class="p-2.5 sm:p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                <button type="button" x-on:click="show = false" aria-label="Tutup" class="p-2.5 sm:p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 cursor-pointer">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>

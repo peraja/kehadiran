@@ -41,7 +41,7 @@ new #[Layout('layouts.guest')] class extends Component {
             if ($this->meeting->status === 'scheduled') {
                 $this->message = 'Presensi Belum Dibuka';
             } elseif ($this->meeting->status === 'completed') {
-                $this->message = 'Presensi Telah Ditutup';
+                $this->message = 'Presensi Ditutup';
             } else {
                 $this->message = 'Presensi Tidak Tersedia';
             }
@@ -103,8 +103,8 @@ new #[Layout('layouts.guest')] class extends Component {
         $this->validate([
             'nip' => 'required|digits:18',
         ], [
-            'nip.required' => 'NIP wajib diisi.',
-            'nip.digits' => 'NIP harus 18 digit.',
+            'nip.required' => 'Isi NIP.',
+            'nip.digits' => 'Masukkan 18 digit NIP.',
         ]);
 
         $nip = trim($this->nip);
@@ -246,7 +246,7 @@ new #[Layout('layouts.guest')] class extends Component {
         if (!$user && !$verifiedData) {
             $this->nip_checked = false;
             if (isset($pegawaiResponse) && ($pegawaiResponse->status() === 429 || $pegawaiResponse->serverError())) {
-                $this->addError('nip', 'SIMPEG sedang sibuk. Coba lagi sebentar.');
+                $this->addError('nip', 'SIMPEG sibuk. Coba lagi sebentar.');
             } else {
                 $this->addError('nip', 'NIP tidak ditemukan.');
             }
@@ -287,7 +287,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $throttleKey = 'checkin-submit:' . $ip . ':' . $this->meeting->id;
         if (RateLimiter::tooManyAttempts($throttleKey, 15)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            $this->addError('signature', "Terlalu banyak pengiriman presensi. Tunggu {$seconds} detik.");
+            $this->addError('signature', "Terlalu sering mengirim presensi. Tunggu {$seconds} detik.");
             return;
         }
         RateLimiter::hit($throttleKey, 60);
@@ -329,7 +329,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
             if ($this->meeting->status !== 'ongoing') {
                 $this->status = 'not_available';
-                $this->message = $this->meeting->status === 'completed' ? 'Presensi Telah Ditutup' : 'Presensi Belum Dibuka';
+                $this->message = $this->meeting->status === 'completed' ? 'Presensi Ditutup' : 'Presensi Belum Dibuka';
                 return;
             }
 
@@ -340,11 +340,11 @@ new #[Layout('layouts.guest')] class extends Component {
                 $this->validate([
                     'signature' => 'required|string',
                 ], [
-                    'signature.required' => 'Tanda Tangan wajib diisi.'
+                    'signature.required' => 'Bubuhkan tanda tangan.'
                 ]);
 
                 if (!$this->nip_checked) {
-                    $this->addError('nip', 'Cek NIP dulu sebelum mengirim presensi.');
+                    $this->addError('nip', 'Cek NIP sebelum mengirim presensi.');
                     return;
                 }
 
@@ -440,9 +440,9 @@ new #[Layout('layouts.guest')] class extends Component {
                     'guest_position' => 'nullable|string|max:255',
                     'signature' => 'required|string',
                 ], [
-                    'guest_name.required' => 'Nama Lengkap wajib diisi.',
-                    'guest_agency.required' => 'Instansi / Lembaga wajib diisi.',
-                    'signature.required' => 'Tanda Tangan wajib diisi.',
+                    'guest_name.required' => 'Isi nama lengkap.',
+                    'guest_agency.required' => 'Isi instansi atau lembaga.',
+                    'signature.required' => 'Bubuhkan tanda tangan.',
                 ]);
 
                 $existingGuest = $this->meeting->attendances()
@@ -518,11 +518,11 @@ new #[Layout('layouts.guest')] class extends Component {
             const el = document.getElementById('nip');
             const val = el ? el.value.trim() : '';
             if (!val) {
-                this.clientError = 'NIP wajib diisi.';
+                this.clientError = 'Isi NIP.';
                 return;
             }
             if (val.length !== 18 || !/^\d+$/.test(val)) {
-                this.clientError = 'NIP harus 18 digit.';
+                this.clientError = 'Masukkan 18 digit NIP.';
                 return;
             }
             this.clientError = '';
@@ -555,12 +555,14 @@ new #[Layout('layouts.guest')] class extends Component {
                         inputmode="numeric"
                         class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm font-mono focus:ring-primary-500 focus:border-primary-500 transition-colors {{ $nip_checked ? 'bg-slate-50 text-slate-500 opacity-70' : 'bg-white' }}"
                         placeholder="Contoh: 199610072022031013"
+                        :aria-invalid="($errors->has('nip') ? 'true' : null)"
+                        :aria-describedby="($errors->has('nip') ? 'checkin-nip-error' : null)"
                         {{ $nip_checked ? 'readonly' : '' }}
                         @keydown.enter.prevent="validateAndCheckNip()"
                         required>
                     
                     @error('nip')
-                        <div class="mt-2 text-xs space-y-1.5" x-show="!clientError">
+                        <div id="checkin-nip-error" role="alert" class="mt-2 text-xs space-y-1.5" x-show="!clientError">
                             <span class="text-rose-600 font-bold block">{{ $message }}</span>
                             @if(str_contains($message, 'tidak ditemukan'))
                             <button type="button" @click="tab = 'eksternal'" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition cursor-pointer">
@@ -648,18 +650,18 @@ new #[Layout('layouts.guest')] class extends Component {
         <div x-show="tab === 'eksternal'" class="space-y-4" x-cloak>
             <div>
                 <label for="guest_name" class="block text-sm font-bold text-slate-700 mb-1">Nama Lengkap</label>
-                <input wire:model.blur="guest_name" id="guest_name" type="text" class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-primary-500 focus:border-primary-500 transition-colors" placeholder="Contoh: Anthony" required />
-                @error('guest_name') <span class="text-xs text-rose-600 mt-1 block font-bold">{{ $message }}</span> @enderror
+                <input wire:model.blur="guest_name" id="guest_name" type="text" class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-primary-500 focus:border-primary-500 transition-colors" placeholder="Contoh: Anthony" @error('guest_name') aria-invalid="true" aria-describedby="guest_name-error" @enderror required />
+                @error('guest_name') <span id="guest_name-error" role="alert" class="text-xs text-rose-600 mt-1 block font-bold">{{ $message }}</span> @enderror
             </div>
             <div>
                 <label for="guest_agency" class="block text-sm font-bold text-slate-700 mb-1">Instansi / Lembaga</label>
-                <input wire:model.blur="guest_agency" id="guest_agency" type="text" class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-primary-500 focus:border-primary-500 transition-colors" placeholder="Contoh: Pengadilan Negeri Sinjai" required />
-                @error('guest_agency') <span class="text-xs text-rose-600 mt-1 block font-bold">{{ $message }}</span> @enderror
+                <input wire:model.blur="guest_agency" id="guest_agency" type="text" class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-primary-500 focus:border-primary-500 transition-colors" placeholder="Contoh: Pengadilan Negeri Sinjai" @error('guest_agency') aria-invalid="true" aria-describedby="guest_agency-error" @enderror required />
+                @error('guest_agency') <span id="guest_agency-error" role="alert" class="text-xs text-rose-600 mt-1 block font-bold">{{ $message }}</span> @enderror
             </div>
             <div>
                 <label for="guest_position" class="block text-sm font-bold text-slate-700 mb-1">Jabatan (Opsional)</label>
-                <input wire:model.blur="guest_position" id="guest_position" type="text" class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-primary-500 focus:border-primary-500 transition-colors" placeholder="Contoh: Ketua" />
-                @error('guest_position') <span class="text-xs text-rose-600 mt-1 block font-bold">{{ $message }}</span> @enderror
+                <input wire:model.blur="guest_position" id="guest_position" type="text" class="block w-full py-2.5 px-3 rounded-xl border border-slate-300 text-base sm:text-sm focus:ring-primary-500 focus:border-primary-500 transition-colors" placeholder="Contoh: Ketua" @error('guest_position') aria-invalid="true" aria-describedby="guest_position-error" @enderror />
+                @error('guest_position') <span id="guest_position-error" role="alert" class="text-xs text-rose-600 mt-1 block font-bold">{{ $message }}</span> @enderror
             </div>
         </div>
 
@@ -687,7 +689,7 @@ new #[Layout('layouts.guest')] class extends Component {
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                             </svg>
                         </div>
-                        <span class="text-sm font-bold text-slate-400">Tanda Tangan</span>
+                        <span class="text-sm font-bold text-slate-400">Tanda tangan di sini</span>
                     </div>
                 </div>
 
@@ -755,7 +757,7 @@ new #[Layout('layouts.guest')] class extends Component {
         <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-left space-y-3">
             <div>
                 <h4 class="text-sm font-bold text-slate-900">Survei Kepuasan Masyarakat (SKM)</h4>
-                <p class="text-xs text-slate-500 mt-0.5">Isi survei untuk menilai layanan rapat kami.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Nilai layanan rapat ini lewat survei.</p>
             </div>
 
             <a href="{{ $skmUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl font-bold text-sm transition-all shadow-sm w-full gap-2">
@@ -916,7 +918,7 @@ new #[Layout('layouts.guest')] class extends Component {
                 submitCheckIn() {
                     const sig = this.updateSignatureData();
                     if (!sig || !this.hasDrawn) {
-                        this.signatureError = 'Tanda Tangan wajib diisi.';
+                        this.signatureError = 'Bubuhkan tanda tangan.';
                     } else {
                         this.signatureError = '';
                     }

@@ -60,8 +60,8 @@ new #[Layout('layouts.guest', [
         <!-- NIP -->
         <div>
             <x-input-label for="nip" value="NIP" />
-            <x-text-input wire:model="form.nip" id="nip" class="block mt-1 w-full font-mono" type="text" name="nip" placeholder="Contoh: 199610072022031013" required autofocus x-init="$nextTick(() => $el.focus())" autocomplete="username" />
-            <x-input-error :messages="$errors->get('form.nip')" class="mt-1" />
+            <x-text-input wire:model="form.nip" id="nip" class="block mt-1 w-full font-mono" type="text" name="nip" placeholder="Contoh: 199610072022031013" :aria-invalid="$errors->has('form.nip') ? 'true' : null" :aria-describedby="$errors->has('form.nip') ? 'nip-error' : null" required autofocus x-init="$nextTick(() => $el.focus())" autocomplete="username" />
+            <x-input-error id="nip-error" :messages="$errors->get('form.nip')" class="mt-1" />
         </div>
 
         <!-- Password -->
@@ -73,6 +73,8 @@ new #[Layout('layouts.guest', [
                     name="password"
                     class="w-full text-base sm:text-sm py-2.5 pl-3.5 pr-10 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors"
                     placeholder="••••••••"
+                    :aria-invalid="$errors->has('form.password') ? 'true' : null"
+                    :aria-describedby="$errors->has('form.password') ? 'password-error' : null"
                     required autocomplete="current-password" />
                 <button type="button"
                     @click="showPassword = !showPassword"
@@ -89,7 +91,7 @@ new #[Layout('layouts.guest', [
                     </svg>
                 </button>
             </div>
-            <x-input-error :messages="$errors->get('form.password')" class="mt-1" />
+            <x-input-error id="password-error" :messages="$errors->get('form.password')" class="mt-1" />
         </div>
 
         <div class="pt-2">

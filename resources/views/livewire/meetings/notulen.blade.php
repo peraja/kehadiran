@@ -40,7 +40,7 @@ new #[Layout('layouts.app')] class extends Component {
         if ($user->hasActiveRole('pimpinan')) {
             $isSigner = ($meeting->status === 'completed' && $meeting->isSigner($user));
             if (!$isSigner && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses notulen rapat yang Anda tanda tangani atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus penandatangan atau peserta rapat.');
             }
             if ($isSigner) {
                 return $this->redirect(route('meetings.overview', $meeting->id), navigate: true);
@@ -55,7 +55,7 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $isCreator = ($meeting->created_by === $user->id);
             if (!$isCreator && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses notulen rapat yang Anda buat sendiri atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus pembuat atau peserta rapat.');
             }
         }
 
@@ -89,7 +89,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function notifyEmptyContent(): void
     {
-        $this->addError('content', 'Tulis catatan rapat dulu sebelum memakai Notulen AI.');
+        $this->addError('content', 'Tulis catatan rapat sebelum memakai Notulen AI.');
     }
 
     public function processAi(GeminiAiService $aiService): void
@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->aiModel = $aiService->getModel();
 
         if (!$aiService->isConfigured()) {
-            $this->aiErrorMessage = 'API Key Gemini belum diatur di Pengaturan Admin.';
+            $this->aiErrorMessage = 'Atur API Key Gemini di Pengaturan Admin.';
             $this->dispatch('ai-done');
             return;
         }
@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
         $rawText = trim((string) $this->content);
 
         if (empty($rawText) || mb_strlen($rawText) < 5) {
-            $this->aiErrorMessage = 'Tulis catatan rapat dulu sebelum memakai Notulen AI.';
+            $this->aiErrorMessage = 'Tulis catatan rapat sebelum memakai Notulen AI.';
             $this->dispatch('ai-done');
             return;
         }
@@ -163,8 +163,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->dispatch('meeting-updated');
         $this->dispatch('close-modal', 'ai-minutes-modal');
         $this->alertKey = hrtime(true);
-        $this->successMessage = 'Notulen AI berhasil diterapkan.';
-        session()->flash('message', 'Notulen AI berhasil diterapkan.');
+        $this->successMessage = 'Notulen AI diterapkan.';
+        session()->flash('message', 'Notulen AI diterapkan.');
     }
 
     public function openSignModal()
@@ -188,7 +188,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function executeSign(BsreEsignService $esignService)
     {
         if (!auth()->user()->hasActiveRole('pimpinan') || !$this->meeting->isSigner(auth()->user())) {
-            $this->errorMessage = 'Anda bukan pejabat penandatangan yang ditunjuk untuk rapat ini.';
+            $this->errorMessage = 'Anda bukan penandatangan rapat ini.';
             $this->passphrase = '';
             return;
         }
@@ -203,7 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->validate([
             'passphrase' => 'required|string',
         ], [
-            'passphrase.required' => 'Passphrase wajib diisi.',
+            'passphrase.required' => 'Isi passphrase.',
         ]);
 
         try {
@@ -222,7 +222,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE Minutes Error: ' . $e->getMessage());
-            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
+            $this->errorMessage = 'Gagal memproses TTE. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -234,7 +234,7 @@ new #[Layout('layouts.app')] class extends Component {
         // Hanya admin, admin_opd, atau pegawai penyelenggara yang boleh membuka kunci
         // Pimpinan tidak boleh unlock; mereka hanya melakukan TTE ulang setelah revisi.
         if (!$this->canEdit || $user->hasActiveRole('pimpinan')) {
-            abort(403, 'Akses tidak diizinkan. Pembukaan kunci hanya dapat dilakukan oleh penyelenggara atau admin.');
+            abort(403, 'Hanya penyelenggara atau admin yang bisa membuka kunci.');
         }
 
         if ($this->meeting->minutes_signed_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->meeting->minutes_signed_path)) {
@@ -276,8 +276,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->meeting->refresh();
         $this->dispatch('meeting-updated');
         $this->alertKey = hrtime(true);
-        $this->successMessage = 'Notulen berhasil disimpan.';
-        session()->flash('message', 'Notulen berhasil disimpan.');
+        $this->successMessage = 'Notulen tersimpan.';
+        session()->flash('message', 'Notulen tersimpan.');
     }
 
     public function with(): array
@@ -319,8 +319,8 @@ new #[Layout('layouts.app')] class extends Component {
                             });
                         }
                     "
-                    class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 border border-slate-300/80 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm cursor-pointer">
-                    <svg class="w-4 h-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    class="only:col-span-2 w-full sm:w-auto min-h-11 sm:min-h-10 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white border border-sky-600 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sky-500 cursor-pointer">
+                    <svg aria-hidden="true" class="w-4 h-4 text-sky-100 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
                     <span>Notulen AI</span>
@@ -363,11 +363,11 @@ new #[Layout('layouts.app')] class extends Component {
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                <span class="font-semibold text-amber-900">Notulen dikunci karena sudah TTE.</span>
+                <span class="font-semibold text-amber-900">Terkunci karena sudah TTE.</span>
             </div>
             @if($canEdit)
-            <button wire:click="unlockForRevision"
-                wire:confirm="Buka kunci notulen untuk revisi? Dokumen perlu ditandatangani ulang setelahnya."
+            <button type="button" wire:click="unlockForRevision"
+                wire:confirm="Buka kunci untuk revisi? Tanda tangani ulang dokumen setelah selesai."
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
@@ -506,7 +506,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     Tanda Tangan Elektronik
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -521,7 +521,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </svg>
                     <span class="flex-1 leading-relaxed break-words">{{ $errorMessage }}</span>
                 </div>
-                <button type="button" wire:click="$set('errorMessage', '')" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1">
+                <button type="button" wire:click="$set('errorMessage', '')" aria-label="Tutup pesan galat" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-lg">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>

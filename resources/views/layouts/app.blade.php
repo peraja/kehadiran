@@ -44,29 +44,33 @@
         <!-- Main Content Area (Offset by sidebar width on desktop) -->
         <div class="lg:pl-72 flex flex-col min-h-[100dvh]">
             <!-- Top App-Bar -->
-            <header class="sticky top-0 z-30 flex min-h-16 sm:min-h-20 shrink-0 items-center justify-between gap-x-2.5 sm:gap-x-4 border-b border-slate-200 bg-white/80 px-4 sm:px-6 lg:px-8 safe-top safe-x backdrop-blur-md shadow-sm">
-                <div class="flex items-center gap-x-2.5 sm:gap-x-4 min-w-0">
-                    <button type="button" @click="sidebarOpen = true" :aria-expanded="sidebarOpen.toString()" aria-controls="mobile-sidebar" class="-m-2 p-2 sm:-m-2.5 sm:p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-700 lg:hidden rounded-xl hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-95 transition-all shrink-0" aria-label="Buka navigasi">
-                        <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                        </svg>
-                    </button>
+            <header class="sticky top-0 z-30 shrink-0 border-b border-slate-200 bg-white/80 safe-top safe-x backdrop-blur-md shadow-sm">
+                <div class="flex min-h-16 sm:min-h-20 items-center justify-between gap-x-2.5 sm:gap-x-4 px-4 sm:px-6 lg:px-8">
+                    <div class="flex items-center gap-x-2.5 sm:gap-x-4 min-w-0">
+                        <button type="button" @click="sidebarOpen = true" :aria-expanded="sidebarOpen.toString()" aria-controls="mobile-sidebar" class="-m-2 p-2 sm:-m-2.5 sm:p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-slate-700 lg:hidden rounded-xl hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 active:scale-95 transition-all shrink-0" aria-label="Buka navigasi">
+                            <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                            </svg>
+                        </button>
 
-                    <div class="flex items-center min-w-0">
-                        <span class="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-bold text-sm tracking-wide shadow-inner truncate">
-                            {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
-                        </span>
+                        <div class="flex items-center min-w-0">
+                            <span class="inline-flex items-center px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 font-bold text-sm tracking-wide shadow-inner truncate">
+                                {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
+                            </span>
+                        </div>
                     </div>
-                </div>
 
-                <div class="flex items-center gap-x-4 shrink-0">
-                    <livewire:layout.topbar-profile />
+                    <div class="flex items-center gap-x-4 shrink-0">
+                        <livewire:layout.topbar-profile />
+                    </div>
                 </div>
             </header>
 
             <!-- Page Content -->
-            <main class="flex-1 py-6 px-4 sm:px-6 lg:px-8 safe-x max-w-[1600px] w-full mx-auto">
-                {{ $slot }}
+            <main class="flex-1 safe-x w-full">
+                <div class="py-6 px-4 sm:px-6 lg:px-8 max-w-[1600px] w-full mx-auto">
+                    {{ $slot }}
+                </div>
             </main>
 
             <!-- Footer -->

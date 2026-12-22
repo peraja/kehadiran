@@ -18,7 +18,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $user = auth()->user();
         if (!$user || !$user->hasAnyActiveRole(['admin', 'admin_opd'])) {
-            abort(403, 'Akses ke halaman Riwayat Rapat tidak diizinkan untuk peran ini.');
+            abort(403, 'Peran ini tidak bisa membuka Riwayat Rapat.');
         }
     }
 
@@ -182,14 +182,14 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
 
                 <!-- Date Range Container -->
-                <div class="{{ $isAdmin ? 'sm:col-span-1' : 'sm:col-span-2' }} {{ $dateCol }} grid grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden h-10 divide-x divide-slate-200 w-full">
-                    <div class="flex items-center px-2.5 py-1 gap-1.5 min-w-0">
-                        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Dari</span>
+                <div class="{{ $isAdmin ? 'sm:col-span-1' : 'sm:col-span-2' }} {{ $dateCol }} grid grid-cols-1 sm:grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden min-h-10 sm:h-10 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 w-full">
+                    <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
+                        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Dari</span>
                         <input wire:model.live="date_from" type="date"
                             class="border-0 p-0 text-base sm:text-xs font-semibold text-slate-700 focus:ring-0 bg-transparent cursor-pointer w-full min-w-0" />
                     </div>
-                    <div class="flex items-center px-2.5 py-1 gap-1.5 min-w-0">
-                        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Sampai</span>
+                    <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
+                        <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Sampai</span>
                         <input wire:model.live="date_to" type="date"
                             class="border-0 p-0 text-base sm:text-xs font-semibold text-slate-700 focus:ring-0 bg-transparent cursor-pointer w-full min-w-0" />
                     </div>
@@ -212,7 +212,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <!-- Table View -->
-        <div class="overflow-x-auto min-h-[400px] rounded-2xl">
+        <div class="overflow-x-auto md:min-h-[400px] rounded-2xl">
             <table class="mobile-card-table w-full text-left border-collapse min-w-[720px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
@@ -232,7 +232,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
 
                             <div class="text-xs text-slate-500 font-medium mt-1">
-                                <span class="truncate max-w-[240px] sm:max-w-none">{{ $meeting->location ?: 'Ruang Rapat' }}</span>
+                                <span class="break-words">{{ $meeting->location ?: 'Ruang Rapat' }}</span>
                             </div>
 
                             @if(auth()->user()->hasActiveRole('admin'))
@@ -241,12 +241,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 $creatorName = $meeting->creator?->name;
                             @endphp
                             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                <span class="inline-flex items-center text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[280px] sm:max-w-md truncate cursor-default shadow-sm"
+                                <span class="inline-flex items-center text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 px-2 py-0.5 rounded-md max-w-full sm:max-w-md truncate cursor-default shadow-sm"
                                     title="{{ $opdName }}">
                                     <span class="truncate">{{ $opdName }}</span>
                                 </span>
                                 @if($creatorName)
-                                <span class="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[220px] truncate cursor-default shadow-sm"
+                                <span class="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md max-w-full sm:max-w-[220px] truncate cursor-default shadow-sm"
                                     title="Dibuat oleh {{ $creatorName }}">
                                     <span class="text-slate-400 mr-1 font-normal">Oleh</span>
                                     <span class="truncate">{{ $creatorName }}</span>
@@ -261,13 +261,13 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="font-bold text-slate-700 mb-1.5 text-sm">
                                 {{ $meeting->date->translatedFormat('d F Y') }}
                             </div>
-                            <div class="text-xs text-slate-500 font-semibold flex items-center">
+                            <div class="text-xs text-slate-500 font-semibold flex items-center justify-end md:justify-start">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 font-mono">{{ $meeting->start_time ? $meeting->start_time->format('H:i') : '' }} - {{ $meeting->end_time ? $meeting->end_time->format('H:i') : 'Selesai' }} WITA</span>
                             </div>
                         </td>
 
                         <!-- Penandatangan -->
-                        <td data-label="Penandatangan" class="py-4 px-6 text-left whitespace-nowrap">
+                        <td data-label="Penandatangan" data-stack class="py-4 px-6 text-left md:whitespace-nowrap">
                             <div class="font-bold text-slate-800 text-xs sm:text-sm">
                                 {{ $meeting->signer_name ?? ($meeting->signer?->name ?? '-') }}
                             </div>
@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Dokumen TTE -->
-                        <td data-label="Download" class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Download" data-actions="downloads" class="py-4 px-6 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5 flex-wrap">
                                 <!-- 1. Presensi -->
                                 <a href="{{ route('meetings.export.attendance', ['meeting' => $meeting->id, 'action' => 'download']) }}" download

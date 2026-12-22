@@ -50,14 +50,15 @@ $iconColors = [
         @endif
     </div>
 
-    <div class="text-sm font-medium leading-relaxed flex-1 pr-6">
+    <div class="text-sm font-medium leading-relaxed flex-1 pr-8 sm:pr-6">
         {{ $slot }}
     </div>
 
     @if($dismissible)
     <button type="button"
             @click="show = false"
-            class="absolute top-3.5 right-3.5 p-1 rounded-lg opacity-60 hover:opacity-100 hover:bg-black/5 transition-all cursor-pointer"
+            aria-label="Tutup notifikasi"
+            class="absolute top-2 right-2 sm:top-3 sm:right-3 min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 p-2 sm:p-1.5 inline-flex items-center justify-center rounded-lg opacity-60 hover:opacity-100 hover:bg-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-current transition-all cursor-pointer"
             title="Tutup">
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

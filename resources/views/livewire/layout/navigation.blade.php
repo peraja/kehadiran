@@ -102,7 +102,9 @@ new class extends Component
     <!-- Mobile Sidebar Backdrop & Drawer -->
     <div x-show="sidebarOpen"
         id="mobile-sidebar"
+        x-init="$watch('sidebarOpen', v => { document.body.classList.toggle('overflow-hidden', v); if (v) { $nextTick(() => $el.querySelector('a')?.focus({ preventScroll: true })); } else { document.querySelector('[aria-controls=mobile-sidebar]')?.focus({ preventScroll: true }); } })"
         x-on:keydown.escape.window="sidebarOpen = false"
+        x-on:keydown.tab="if (sidebarOpen) { const list = [...$el.querySelectorAll('a, button')].filter(el => el.offsetParent !== null); if (list.length) { $event.preventDefault(); const idx = list.indexOf(document.activeElement); list[$event.shiftKey ? (idx <= 0 ? list.length - 1 : idx - 1) : (idx + 1) % list.length].focus(); } }"
         class="relative z-[100] lg:hidden"
         role="dialog"
         aria-modal="true"

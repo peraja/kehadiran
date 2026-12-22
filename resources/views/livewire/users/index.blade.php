@@ -156,7 +156,7 @@ new #[Layout('layouts.app')] class extends Component {
                 $this->unit_name = $norm['unit'] ?: $rawUnit;
 
                 $this->apiSynced = true;
-                $this->apiStatusMessage = 'Data pegawai berhasil disinkronkan dari SIMPEG Sinjai.';
+                $this->apiStatusMessage = 'Data pegawai disinkronkan dari SIMPEG.';
                 return;
             }
         } catch (\Exception $e) {
@@ -164,7 +164,7 @@ new #[Layout('layouts.app')] class extends Component {
             \Illuminate\Support\Facades\Log::warning("SIMPEG lookup error for NIP {$maskedNip}: " . $e->getMessage());
         }
 
-        $this->addError('nip', 'NIP tidak ditemukan di SIMPEG Sinjai.');
+        $this->addError('nip', 'NIP tidak ditemukan di SIMPEG.');
     }
 
     public function saveUser()
@@ -191,11 +191,11 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         $messages = [
-            'name.required' => 'Nama wajib diisi.',
-            'nip.required' => 'NIP wajib diisi.',
+            'name.required' => 'Isi nama.',
+            'nip.required' => 'Isi NIP.',
             'nip.unique' => 'NIP sudah terdaftar.',
-            'roles.required' => 'Minimal satu peran wajib dipilih.',
-            'roles.min' => 'Minimal satu peran wajib dipilih.',
+            'roles.required' => 'Pilih minimal satu peran.',
+            'roles.min' => 'Pilih minimal satu peran.',
             'roles.*.in' => 'Peran yang dipilih tidak valid.',
         ];
 
@@ -228,7 +228,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
             AuditLogger::log('update_user', $desc);
 
-            session()->flash('message', 'Pengguna berhasil diperbarui.');
+            session()->flash('message', 'Pengguna diperbarui.');
         } else {
             $user = User::create([
                 'name'      => $validated['name'],
@@ -247,7 +247,7 @@ new #[Layout('layouts.app')] class extends Component {
             $roleLabelStr = $formatRoles($validated['roles']) ?: 'tanpa peran';
             AuditLogger::log('create_user', "{$user->name}: {$roleLabelStr}");
 
-            session()->flash('message', 'Pengguna berhasil ditambahkan.');
+            session()->flash('message', 'Pengguna ditambahkan.');
         }
 
         $nip = trim($validated['nip']);
@@ -273,7 +273,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->ensureAdmin();
 
         if ($id == auth()->id()) {
-            session()->flash('error', 'Tidak dapat menghapus akun sendiri.');
+            session()->flash('error', 'Tidak bisa menghapus akun sendiri.');
             return;
         }
 
@@ -286,7 +286,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         AuditLogger::log('delete_user', $deletedName);
 
-        session()->flash('message', 'Pengguna berhasil dihapus.');
+        session()->flash('message', 'Pengguna dihapus.');
     }
 
     public function with(): array
@@ -382,34 +382,34 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50 space-y-4">
             <!-- Filter Pills (Grid) -->
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 w-full" x-data="{ currentFilter: @entangle('roleFilter').live }">
-                <button @click="currentFilter = ''" 
+                <button type="button" @click="currentFilter = ''"
                     :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     Semua
                     <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                 </button>
-                <button @click="currentFilter = 'admin'" 
+                <button type="button" @click="currentFilter = 'admin'"
                     :class="currentFilter === 'admin' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-800'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'admin' ? 'bg-amber-200' : 'bg-amber-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Super Admin
                     <span :class="currentFilter === 'admin' ? 'bg-amber-700 text-amber-100' : 'bg-amber-100 text-amber-800'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['admin'] }}</span>
                 </button>
-                <button @click="currentFilter = 'pimpinan'" 
+                <button type="button" @click="currentFilter = 'pimpinan'"
                     :class="currentFilter === 'pimpinan' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'pimpinan' ? 'bg-sky-200' : 'bg-sky-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Pimpinan
                     <span :class="currentFilter === 'pimpinan' ? 'bg-sky-700 text-sky-100' : 'bg-sky-100 text-sky-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['pimpinan'] }}</span>
                 </button>
-                <button @click="currentFilter = 'admin_opd'" 
+                <button type="button" @click="currentFilter = 'admin_opd'"
                     :class="currentFilter === 'admin_opd' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'admin_opd' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Admin OPD
                     <span :class="currentFilter === 'admin_opd' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['admin_opd'] }}</span>
                 </button>
-                <button @click="currentFilter = 'pegawai'" 
+                <button type="button" @click="currentFilter = 'pegawai'"
                     :class="currentFilter === 'pegawai' ? 'bg-slate-700 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'pegawai' ? 'bg-slate-300' : 'bg-slate-400'" class="w-1.5 h-1.5 rounded-full"></span>
@@ -430,7 +430,7 @@ new #[Layout('layouts.app')] class extends Component {
                         class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                         placeholder="Cari nama, NIP, atau OPD...">
                     @if($search)
-                    <button wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
+                    <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg" title="Hapus pencarian">
                         <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -439,7 +439,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @if($roleFilter)
-                <button wire:click="resetFilters"
+                <button type="button" wire:click="resetFilters"
                     class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
                     title="Reset semua filter">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -452,7 +452,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <!-- Table View -->
-        <div class="overflow-x-auto min-h-[400px] rounded-2xl">
+        <div class="overflow-x-auto md:min-h-[400px] rounded-2xl">
             <table class="mobile-card-table w-full text-left border-collapse min-w-[700px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
@@ -472,7 +472,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     {{ strtoupper(substr($u->name, 0, 2)) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors block truncate">{{ $u->name }}</p>
+                                    <p class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors block break-words md:truncate">{{ $u->name }}</p>
                                     <div class="mt-0.5 text-xs text-slate-500 font-semibold">
                                         <span class="font-mono">{{ $u->nip ?? '-' }}</span>
                                     </div>
@@ -482,7 +482,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <!-- Peran -->
                         <td data-label="Role" class="py-4 px-6 text-left">
-                            <div class="flex flex-wrap gap-1.5 max-w-[220px]">
+                            <div class="flex flex-wrap justify-end md:justify-start gap-1.5 md:max-w-[220px]">
                                 @forelse($u->sortedRoles() as $roleObj)
                                     <x-user-role-badge :role="$roleObj->name" />
                                 @empty
@@ -492,7 +492,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- OPD & Jabatan -->
-                        <td data-label="OPD & Jabatan" class="py-4 px-6 text-left">
+                        <td data-label="OPD & Jabatan" data-stack class="py-4 px-6 text-left">
                             <div class="space-y-0.5">
                                 <div class="text-slate-900 font-bold text-sm leading-tight">
                                     {{ $u->unit_name ?? '-' }}
@@ -504,9 +504,9 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Aksi -->
-                        <td data-label="Aksi" class="py-4 px-6 text-right whitespace-nowrap">
+                        <td data-label="Aksi" data-actions class="py-4 px-6 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-2">
-                                <button x-data="" 
+                                <button type="button" x-data=""
                                     x-on:click="
                                         $wire.userId = {{ $u->id }};
                                         $wire.name = @js($u->name);
@@ -522,7 +522,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.apiStatusMessage = '';
                                         $dispatch('open-modal', 'user-form-modal');
                                     "
-                                    class="p-2 text-slate-400 hover:text-primary-700 hover:bg-primary-50 rounded-xl active:scale-95 transition-all cursor-pointer" 
+                                    class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-primary-700 hover:bg-primary-50 rounded-xl active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                                     aria-label="Edit pengguna {{ $u->name }}"
                                     title="Edit Pengguna">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -530,7 +530,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </svg>
                                 </button>
                                 @if($u->id !== auth()->id())
-                                <button wire:click="deleteUser({{ $u->id }})" wire:confirm="Hapus pengguna {{ $u->name }}?" aria-label="Hapus pengguna {{ $u->name }}" class="p-2 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl active:scale-95 transition-all cursor-pointer" title="Hapus Pengguna">
+                                <button type="button" wire:click="deleteUser({{ $u->id }})" wire:confirm="Hapus pengguna {{ $u->name }}?" aria-label="Hapus pengguna {{ $u->name }}" class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" title="Hapus Pengguna">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                     </svg>
@@ -556,7 +556,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     Reset Filter
                                 </button>
                                 @else
-                                <button type="button" x-data="" 
+                                <button type="button" x-data=""
                                     x-on:click="
                                         $wire.userId = null;
                                         $wire.name = '';

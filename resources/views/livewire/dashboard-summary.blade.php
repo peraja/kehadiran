@@ -223,7 +223,7 @@ new class extends Component {
             @foreach($ongoingMeetings as $meeting)
             <div class="p-5 sm:p-6 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors group">
                 <div class="min-w-0 flex-1">
-                    <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors truncate block">
+                    <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors break-words sm:truncate block">
                         {{ $meeting->title }}
                     </a>
                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1.5 font-medium">
@@ -270,7 +270,7 @@ new class extends Component {
             @forelse($pendingTteMeetings as $meeting)
             <div class="p-5 sm:p-6 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors group">
                 <div class="min-w-0 flex-1">
-                    <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors truncate block">
+                    <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors break-words sm:truncate block">
                         {{ $meeting->title }}
                     </a>
                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1.5 font-medium">
@@ -373,7 +373,7 @@ new class extends Component {
                 @forelse($upcomingMeetings as $meeting)
                     <div class="p-5 sm:p-6 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors group">
                         <div class="min-w-0 flex-1">
-                            <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors truncate block">{{ $meeting->title }}</a>
+                            <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors break-words sm:truncate block">{{ $meeting->title }}</a>
                             <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1.5 font-medium">
                                 {{ $meeting->date->translatedFormat('d F Y') }}
                                 {{ $meeting->start_time->format('H:i') }} WITA
@@ -404,7 +404,7 @@ new class extends Component {
                     @endphp
                     <div class="p-5 sm:p-6 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors">
                         <div class="min-w-0 flex-1">
-                            <a href="{{ route('meetings.notulen', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 hover:text-primary-600 truncate block transition-colors">
+                            <a href="{{ route('meetings.notulen', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 hover:text-primary-600 break-words sm:truncate block transition-colors">
                                 {{ $meeting->title }}
                             </a>
                             <div class="text-xs font-medium text-slate-500 mt-1">

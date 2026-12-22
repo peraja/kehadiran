@@ -68,7 +68,7 @@ new #[Layout('layouts.app')] class extends Component {
         if ($user->hasActiveRole('pimpinan')) {
             $isSigner = ($meeting->status === 'completed' && $meeting->isSigner($user));
             if (!$isSigner && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses presensi rapat yang Anda tanda tangani atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus penandatangan atau peserta rapat.');
             }
             if ($isSigner) {
                 return $this->redirect(route('meetings.overview', $meeting->id), navigate: true);
@@ -83,7 +83,7 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $isCreator = ($meeting->created_by === $user->id);
             if (!$isCreator && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses presensi rapat yang Anda buat sendiri atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus pembuat atau peserta rapat.');
             }
         }
 
@@ -126,7 +126,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function executeSign(BsreEsignService $esignService)
     {
         if (!auth()->user()->hasActiveRole('pimpinan') || !$this->meeting->isSigner(auth()->user())) {
-            $this->errorMessage = 'Anda bukan pejabat penandatangan yang ditunjuk untuk rapat ini.';
+            $this->errorMessage = 'Anda bukan penandatangan rapat ini.';
             $this->passphrase = '';
             return;
         }
@@ -141,7 +141,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->validate([
             'passphrase' => 'required|string',
         ], [
-            'passphrase.required' => 'Passphrase wajib diisi.',
+            'passphrase.required' => 'Isi passphrase.',
         ]);
 
         try {
@@ -160,7 +160,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE Attendance Error: ' . $e->getMessage());
-            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
+            $this->errorMessage = 'Gagal memproses TTE. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -170,7 +170,7 @@ new #[Layout('layouts.app')] class extends Component {
         $user = auth()->user();
 
         if (!$this->canEdit || $user->hasActiveRole('pimpinan')) {
-            abort(403, 'Akses tidak diizinkan. Pembukaan kunci hanya dapat dilakukan oleh penyelenggara atau admin.');
+            abort(403, 'Hanya penyelenggara atau admin yang bisa membuka kunci.');
         }
 
         if ($this->meeting->attendance_signed_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->meeting->attendance_signed_path)) {
@@ -197,7 +197,7 @@ new #[Layout('layouts.app')] class extends Component {
         }
 
         if ($this->meeting->attendance_signed_at) {
-            abort(403, 'Peserta tidak bisa dihapus karena rapat sudah TTE.');
+            abort(403, 'Tidak bisa menghapus peserta karena dokumen sudah TTE.');
         }
 
         $attendance = $this->meeting->attendances()->find($id);
@@ -208,8 +208,8 @@ new #[Layout('layouts.app')] class extends Component {
             $this->meeting->refresh();
             $this->dispatch('meeting-updated');
             $this->alertKey = hrtime(true);
-            $this->successMessage = "Peserta {$name} berhasil dihapus dari daftar presensi.";
-            session()->flash('message', "Peserta {$name} berhasil dihapus dari daftar presensi.");
+            $this->successMessage = "{$name} dihapus dari daftar presensi.";
+            session()->flash('message', "{$name} dihapus dari daftar presensi.");
         }
     }
 }; ?>
@@ -266,11 +266,11 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 font-medium">
             <div class="flex items-center gap-2.5">
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span class="font-semibold text-amber-900">Presensi dikunci karena sudah TTE.</span>
+                <span class="font-semibold text-amber-900">Terkunci karena sudah TTE.</span>
             </div>
             @if($canEdit)
-            <button wire:click="unlockForRevision"
-                wire:confirm="Buka kunci presensi untuk revisi? Dokumen perlu ditandatangani ulang setelahnya."
+            <button type="button" wire:click="unlockForRevision"
+                wire:confirm="Buka kunci untuk revisi? Tanda tangani ulang dokumen setelah selesai."
                 class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm shrink-0 cursor-pointer">
                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
@@ -293,7 +293,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 <input wire:model.live.debounce.300ms="search" type="text" placeholder="Cari nama, NIP, atau unit..." class="w-full pl-10 pr-8 py-2 bg-white border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 rounded-xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-400 transition-all shadow-sm" />
                 @if($search)
-                <button type="button" wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
                 @endif
@@ -313,7 +313,7 @@ new #[Layout('layouts.app')] class extends Component {
         @endif
 
         <!-- Full-Width Attendee Table with Pagination -->
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <div class="overflow-x-auto rounded-2xl md:border md:border-slate-200 bg-white">
             <table class="mobile-card-table w-full text-left border-collapse min-w-[680px]">
                 <thead class="bg-slate-50/80 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
@@ -351,7 +351,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </div>
                             @endif
                         </td>
-                        <td data-label="Unit Kerja" class="py-4 px-6 text-left">
+                        <td data-label="Unit Kerja" data-stack class="py-4 px-6 text-left">
                             @php
                                 $agency = $attendance->guest_agency;
                                 if ($agency && str_contains($agency, ' /// ')) {
@@ -363,7 +363,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 {{ $displayUnit }}
                             </div>
                         </td>
-                        <td data-label="Jabatan" class="py-4 px-6 text-left">
+                        <td data-label="Jabatan" data-stack class="py-4 px-6 text-left">
                             <div class="text-slate-600 font-medium text-xs">
                                 {{ $attendance->guest_position ?: ($attendance->user ? ($attendance->user->jabatan ?? '-') : '-') }}
                             </div>
@@ -373,13 +373,13 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
                         <td data-label="Tanda Tangan" class="py-4 px-6 text-center">
                             @if($attendance->signature)
-                            <img src="{{ $attendance->signature }}" alt="Tanda Tangan" loading="lazy" decoding="async" class="h-9 max-w-[120px] object-contain mx-auto bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                            <img src="{{ $attendance->signature }}" alt="Tanda Tangan" loading="lazy" decoding="async" class="h-9 max-w-[120px] object-contain ml-auto md:mx-auto bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
                             @else
                             <span class="inline-flex px-2.5 py-1 bg-slate-100 text-slate-400 rounded-full text-[10px] font-bold tracking-wider">TIDAK ADA</span>
                             @endif
                         </td>
                         @if(auth()->user()->hasActiveRole('admin') && !$meeting->attendance_signed_at)
-                        <td data-label="Aksi" class="py-4 px-4 text-center whitespace-nowrap">
+                        <td data-label="Aksi" data-actions class="py-4 px-4 text-center whitespace-nowrap">
                             <button type="button"
                                 wire:click="deleteAttendance({{ $attendance->id }})"
                                 wire:confirm="Hapus peserta {{ $attendance->user?->name ?: $attendance->guest_name }} dari daftar presensi rapat?"
@@ -404,7 +404,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <h3 class="text-base font-extrabold text-slate-900">{{ $search ? 'Peserta Tidak Ditemukan' : 'Belum Ada Data Presensi' }}</h3>
                                 @if($search)
-                                <p class="text-xs text-slate-500 mt-1">Tidak ada hasil yang cocok dengan pencarian "{{ $search }}"</p>
+                                <p class="text-xs text-slate-500 mt-1">Tidak ada hasil untuk "{{ $search }}".</p>
                                 <button type="button" wire:click="$set('search', '')" class="mt-3 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer">
                                     Hapus Pencarian
                                 </button>
@@ -442,7 +442,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </svg>
                     <span class="flex-1 leading-relaxed break-words">{{ $errorMessage }}</span>
                 </div>
-                <button type="button" wire:click="$set('errorMessage', '')" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1">
+                <button type="button" wire:click="$set('errorMessage', '')" aria-label="Tutup pesan galat" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-lg">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>

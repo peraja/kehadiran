@@ -12,8 +12,10 @@
             wire:model="{{ $model }}"
             id="{{ $id }}"
             x-bind:type="showPassphrase ? 'text' : 'password'"
-            class="w-full text-base sm:text-sm py-2.5 pl-3.5 pr-12 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors"
+            class="pl-3.5 pr-12"
             placeholder="{{ $placeholder }}"
+            :aria-invalid="$errors->has($model) ? 'true' : null"
+            :aria-describedby="$errors->has($model) ? $id.'-error' : null"
             required
             autofocus
         />
@@ -34,5 +36,5 @@
             </svg>
         </button>
     </div>
-    @error($model) <span role="alert" class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
+    @error($model) <span id="{{ $id }}-error" role="alert" class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
 </div>

@@ -4,6 +4,26 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.11] - 2026-12-22
+
+### Diperbaiki
+- **Bug padding `safe-x` menimpa padding Tailwind (`app.blade.php`, `guest.blade.php`, `dokumentasi.blade.php`, `app.css`)**:
+  - Memisahkan utilitas `safe-top`, `safe-bottom`, dan `safe-x` ke wrapper luar pada `<header>`, `<main>`, layout tamu, serta toolbar atas lightbox agar tidak menimpa `px-4 sm:px-6 lg:px-8`, `py-8`, dan `p-3 sm:p-4` pada perangkat tanpa notch.
+- **Tata letak kartu tabel mobile (`.mobile-card-table` di `app.css` dan 7 view tabel)**:
+  - Mengubah `tr` menjadi flex column dan menetapkan `order: -1` pada `td[data-primary]` agar nama/judul tampil di bagian atas kartu pada `audit-logs`, `opd/index`, `opd/settings`, dan `presensi` tanpa mengubah urutan kolom desktop.
+  - Menambahkan `td[data-stack]` agar teks multi-baris (`Keterangan`, `Alamat`, `Jabatan`, `Unit Kerja`, `Penandatangan`, `OPD & Jabatan`) rata kiri di bawah label, menambahkan `td[data-highlight]` agar baris Kepala OPD tetap tersorot di mobile, serta mengganti selector hardcoded `data-label="Aksi"`/`"Download"`/`"Status"` ke atribut semantik `data-actions` dan `data-status`.
+  - Membatasi `min-height: 44px` pada `@media (pointer: coarse)` ke tombol aksi (`data-actions`), pill unduhan (`40px`), dan toggle status agar judul rapat tidak melar dan tombol ikon berukuran persegi `44×44px`.
+  - Memperbaiki perataan pill jam (`meetings/index`, `history`), badge role (`users/index`), tanda tangan (`presensi`), batas lebar chip OPD/pembuat (`max-w-full`), teks nama panjang (`break-words md:truncate`), serta menumpuk filter tanggal `history` pada `< sm`.
+  - Mengurangi padding nesting mobile pada `app.css`, `meeting-layout.blade.php` (`p-3 sm:p-6 md:p-8`), dan melepas border ganda tabel `presensi`, serta membatasi `min-h-[400px]` ke `md:min-h-[400px]`.
+
+### Diubah
+- **Penguatan aksesibilitas dan komponen (`harden`, `clarify`, `stop-slop`, `PRODUCT.md`)**:
+  - Memasang `aria-invalid`, `aria-describedby`, dan `role="alert"` kondisional pada `passphrase-field`, `login`, dan `check-in`.
+  - Menambahkan focus-trap Tab/Shift+Tab dan kunci scroll `body` pada drawer mobile (`navigation.blade.php`) serta focus-trap dan restore fokus pada modal `auto-logout.blade.php`.
+  - Memperbesar tombol tutup `alert.blade.php` di mobile, mengizinkan wrap pada badge `meeting-status-badge.blade.php`, menaikkan `text-[9px]` ke `text-[10px]` di `topbar-profile.blade.php`, menambahkan `alt="Tanda tangan"` pada `exports/meeting-attendance.blade.php`, melengkapi `focus-visible:ring-2` pada tombol aksi/pagination/modal, melengkapi `type="button"` pada 23 tombol non-submit, serta merapikan class `dropdown-link` dan `passphrase-field`.
+  - Menyoroti tombol **Notulen AI** di `notulen.blade.php` memakai warna `sky-600` sesuai token `DESIGN.md`.
+  - Menyeragamkan istilah UI (`Tautan`, `Upload`, `Ganti Tautan`, `Ganti Role`), meringkas pesan validasi/galat ke kalimat aktif di seluruh halaman Blade, dan memperbarui `PRODUCT.md` ke skema `impeccable:product-schema 1`.
+
 ## [1.6.10] - 2026-12-22
 
 ### Ditambahkan

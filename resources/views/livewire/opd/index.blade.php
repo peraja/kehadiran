@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
         ];
 
         $messages = [
-            'name.required' => 'Nama OPD wajib diisi.',
+            'name.required' => 'Isi nama OPD.',
             'unit_id.unique' => 'Kode Unit ID sudah digunakan oleh OPD lain.',
             'email.email' => 'Format email tidak valid.',
         ];
@@ -134,7 +134,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'is_active' => (bool)$validated['is_active'],
             ]);
 
-            session()->flash('message', 'Data OPD berhasil diperbarui.');
+            session()->flash('message', 'Data OPD diperbarui.');
         }
 
         $this->dispatch('close-modal', 'opd-form-modal');
@@ -148,7 +148,7 @@ new #[Layout('layouts.app')] class extends Component {
         $opd = Opd::findOrFail($id);
         $opd->update(['is_active' => !$opd->is_active]);
 
-        session()->flash('message', 'Status OPD berhasil diubah.');
+        session()->flash('message', 'Status OPD diubah.');
     }
 
     public function deleteOpd(int $id): void
@@ -158,7 +158,7 @@ new #[Layout('layouts.app')] class extends Component {
         $opd = Opd::findOrFail($id);
         $opd->delete();
 
-        session()->flash('message', 'OPD berhasil dihapus.');
+        session()->flash('message', 'OPD dihapus.');
     }
 
     public function startSync(): void
@@ -242,7 +242,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->isSyncing = false;
             $this->syncQueue = [];
             $this->dispatch('close-modal', 'sync-progress-modal');
-            session()->flash('message', 'Data OPD berhasil disinkronkan.');
+            session()->flash('message', 'Data OPD disinkronkan.');
             return;
         }
 
@@ -260,7 +260,7 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $this->isSyncing = false;
             $this->dispatch('close-modal', 'sync-progress-modal');
-            session()->flash('message', 'Data OPD berhasil disinkronkan.');
+            session()->flash('message', 'Data OPD disinkronkan.');
         }
     }
 
@@ -408,7 +408,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <!-- Table View -->
-        <div class="overflow-x-auto min-h-[400px] rounded-2xl">
+        <div class="overflow-x-auto md:min-h-[400px] rounded-2xl">
             <table class="mobile-card-table w-full text-left border-collapse min-w-[700px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
@@ -442,7 +442,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Alamat & Kontak -->
-                        <td data-label="Alamat" class="py-4 px-6 text-left">
+                        <td data-label="Alamat" data-stack class="py-4 px-6 text-left">
                             <div class="text-xs text-slate-700 font-medium line-clamp-2">
                                 {{ $opd->address ?: '-' }}
                             </div>
@@ -454,8 +454,8 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Status -->
-                        <td data-label="Status" class="py-4 px-6 text-center whitespace-nowrap">
-                            <button type="button" wire:click="toggleStatus({{ $opd->id }})" class="cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 rounded-full transition-all active:scale-95">
+                        <td data-label="Status" data-status class="py-4 px-6 text-center whitespace-nowrap">
+                            <button type="button" wire:click="toggleStatus({{ $opd->id }})" class="inline-flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 rounded-full transition-all active:scale-95">
                                 @if($opd->is_active)
                                 <span class="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold hover:bg-emerald-100 transition-colors">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>
@@ -471,7 +471,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Actions -->
-                        <td data-label="Aksi" class="py-4 px-6 text-right whitespace-nowrap">
+                        <td data-label="Aksi" data-actions class="py-4 px-6 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-1">
                                 <button x-data="" 
                                     x-on:click="
@@ -488,7 +488,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.is_active = {{ $opd->is_active ? 'true' : 'false' }};
                                         $dispatch('open-modal', 'opd-form-modal');
                                     "
-                                    class="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl active:scale-95 transition-all cursor-pointer" 
+                                    class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl active:scale-95 transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                                     aria-label="Edit OPD {{ $opd->name }}"
                                     title="Edit OPD">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -496,7 +496,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </svg>
                                 </button>
 
-                                <button wire:click="deleteOpd({{ $opd->id }})" wire:confirm="Hapus OPD {{ $opd->name }}?" aria-label="Hapus OPD {{ $opd->name }}" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all" title="Hapus OPD">
+                                <button wire:click="deleteOpd({{ $opd->id }})" wire:confirm="Hapus OPD {{ $opd->name }}?" aria-label="Hapus OPD {{ $opd->name }}" class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" title="Hapus OPD">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                     </svg>
@@ -549,7 +549,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     Edit OPD
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>

@@ -24,6 +24,7 @@
              class="fixed inset-0 z-[200] overflow-y-auto"
              role="dialog"
              aria-modal="true"
+             x-on:keydown.tab="if (showWarningModal) { const list = [...$el.querySelectorAll('button:not([disabled])')].filter(el => el.offsetParent !== null); if (list.length) { $event.preventDefault(); const idx = list.indexOf(document.activeElement); list[$event.shiftKey ? (idx <= 0 ? list.length - 1 : idx - 1) : (idx + 1) % list.length].focus(); } }"
              aria-labelledby="session-timeout-modal-title">
 
             <!-- Backdrop -->
@@ -46,7 +47,7 @@
                      x-transition:leave="ease-in duration-150"
                      x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                      x-transition:leave-end="opacity-0 scale-95 translate-y-2"
-                     class="relative w-full max-w-md transform overflow-hidden rounded-3xl bg-white p-6 sm:p-7 text-left shadow-2xl border border-slate-100 transition-all">
+                     class="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain transform rounded-3xl bg-white p-5 sm:p-7 text-left shadow-2xl border border-slate-100 transition-all">
 
                     <div class="flex items-center gap-3.5 mb-4">
                         <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-sm">
@@ -80,12 +81,13 @@
                     <div class="mt-6 flex flex-col-reverse sm:flex-row items-center justify-end gap-2.5">
                         <button type="button"
                                 @click="doLogout()"
-                                class="w-full sm:w-auto px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all active:scale-95 cursor-pointer">
+                                class="w-full sm:w-auto min-h-11 sm:min-h-10 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer">
                             Logout Sekarang
                         </button>
                         <button type="button"
+                                x-ref="stayBtn"
                                 @click="stayLoggedIn()"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
+                                class="w-full sm:w-auto min-h-11 sm:min-h-10 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary-500 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
@@ -109,6 +111,7 @@ function autoLogoutWatcher(config) {
         storageKey: 'erapat_last_activity',
         logoutKey: 'erapat_session_logged_out',
         showWarningModal: false,
+        previousActive: null,
         remainingSeconds: config.warningSeconds,
         timerInterval: null,
         isLoggingOut: false,
@@ -129,6 +132,15 @@ function autoLogoutWatcher(config) {
             if (!localStorage.getItem(this.storageKey)) {
                 localStorage.setItem(this.storageKey, Date.now().toString());
             }
+
+            this.$watch('showWarningModal', value => {
+                if (value) {
+                    this.previousActive = document.activeElement;
+                    this.$nextTick(() => this.$refs.stayBtn?.focus({ preventScroll: true }));
+                } else if (this.previousActive && typeof this.previousActive.focus === 'function') {
+                    this.$nextTick(() => this.previousActive?.focus({ preventScroll: true }));
+                }
+            });
 
             this.recordActivity();
             this.attachActivityListeners();

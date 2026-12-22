@@ -226,7 +226,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <!-- Table View -->
-        <div class="overflow-x-auto min-h-[400px] rounded-2xl">
+        <div class="overflow-x-auto md:min-h-[400px] rounded-2xl">
             <table class="mobile-card-table w-full text-left border-collapse min-w-[760px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
@@ -252,7 +252,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <!-- Nama & NIP -->
                         <td data-primary class="py-4 px-6 text-left">
-                            <div class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors block truncate text-sm leading-tight" title="{{ $log->user_name }}">
+                            <div class="font-extrabold text-slate-900 group-hover:text-primary-600 transition-colors block break-words md:truncate text-sm leading-tight" title="{{ $log->user_name }}">
                                 {{ $log->user_name ?: 'Sistem/Tamu' }}
                             </div>
                             <div class="text-xs text-slate-500 font-medium font-mono mt-1">
@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Keterangan -->
-                        <td data-label="Keterangan" class="py-4 px-6 text-left">
+                        <td data-label="Keterangan" data-stack class="py-4 px-6 text-left">
                             <div class="text-sm font-semibold text-slate-800 leading-relaxed break-words" title="{{ $log->description }}">
                                 {{ $log->description }}
                             </div>

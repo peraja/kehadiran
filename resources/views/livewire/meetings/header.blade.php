@@ -114,7 +114,7 @@ new class extends Component {
         if ($user->hasActiveRole('pimpinan')) {
             $isSigner = ($meeting->status === 'completed' && $meeting->isSigner($user));
             if (!$isSigner && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses rapat berstatus selesai yang Anda tanda tangani atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus penandatangan (rapat selesai) atau peserta.');
             }
         } elseif ($user->hasActiveRole('admin')) {
             // Admin can access all
@@ -126,7 +126,7 @@ new class extends Component {
         } else {
             $isCreator = ($meeting->created_by === $user->id);
             if (!$isCreator && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses rapat yang Anda buat sendiri atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus pembuat atau peserta rapat.');
             }
         }
 
@@ -154,7 +154,7 @@ new class extends Component {
     public function executeSign(BsreEsignService $esignService)
     {
         if (!auth()->user()->hasActiveRole('pimpinan') || !$this->meeting->isSigner(auth()->user())) {
-            $this->errorMessage = 'Anda bukan pejabat penandatangan yang ditunjuk untuk rapat ini.';
+            $this->errorMessage = 'Anda bukan penandatangan rapat ini.';
             $this->passphrase = '';
             return;
         }
@@ -169,7 +169,7 @@ new class extends Component {
         $this->validate([
             'passphrase' => 'required|string',
         ], [
-            'passphrase.required' => 'Passphrase wajib diisi.',
+            'passphrase.required' => 'Isi passphrase.',
         ]);
 
         try {
@@ -187,7 +187,7 @@ new class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE All Error: ' . $e->getMessage());
-            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
+            $this->errorMessage = 'Gagal memproses TTE. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -332,12 +332,12 @@ new class extends Component {
     public function messages()
     {
         return [
-            'title.required' => 'Agenda wajib diisi.',
-            'date.required' => 'Tanggal wajib diisi.',
-            'start_time.required' => 'Waktu mulai wajib diisi.',
-            'end_time.required' => 'Waktu selesai wajib diisi.',
-            'end_time.after' => 'Waktu selesai harus setelah waktu mulai.',
-            'location.required' => 'Lokasi wajib diisi.',
+            'title.required' => 'Isi agenda.',
+            'date.required' => 'Pilih tanggal.',
+            'start_time.required' => 'Pilih waktu mulai.',
+            'end_time.required' => 'Pilih waktu selesai.',
+            'end_time.after' => 'Pilih waktu selesai setelah waktu mulai.',
+            'location.required' => 'Isi lokasi.',
         ];
     }
 
@@ -382,7 +382,7 @@ new class extends Component {
     public function reopenMeeting()
     {
         if (auth()->user()?->hasActiveRole('pimpinan')) {
-            abort(403, 'Akses tidak diizinkan untuk role pimpinan.');
+            abort(403, 'Role pimpinan tidak bisa membuka kembali rapat.');
         }
 
         if (!$this->canManageMeeting()) {
@@ -390,7 +390,7 @@ new class extends Component {
         }
 
         if ($this->signerLocked) {
-            abort(403, 'Rapat tidak dapat dilanjutkan karena dokumen telah ditandatangani.');
+            abort(403, 'Dokumen sudah TTE. Rapat tidak bisa dilanjutkan.');
         }
 
         $this->meeting->update(['status' => 'ongoing']);
@@ -462,7 +462,7 @@ new class extends Component {
 
         // Blokir semua perubahan jika ada dokumen yang sudah TTE
         if ($this->signerLocked) {
-            session()->flash('error', 'Rapat dikunci karena dokumen sudah TTE. Buka revisi dulu.');
+            session()->flash('error', 'Terkunci karena dokumen sudah TTE. Buka revisi untuk mengedit.');
             $this->dispatch('close-modal', 'edit-meeting-modal');
             return;
         }
@@ -512,7 +512,7 @@ new class extends Component {
 
         $this->dispatch('close-modal', 'edit-meeting-modal');
         $this->dispatch('meeting-updated');
-        session()->flash('message', 'Rapat berhasil diperbarui.');
+        session()->flash('message', 'Rapat diperbarui.');
     }
 
     public function deleteMeeting()
@@ -526,7 +526,7 @@ new class extends Component {
 
         \App\Services\AuditLogger::log('delete_meeting', "Hapus rapat: {$meetingTitle}");
 
-        session()->flash('message', 'Rapat berhasil dihapus.');
+        session()->flash('message', 'Rapat dihapus.');
         $this->redirect(route('meetings.index'), navigate: true);
     }
 
@@ -603,7 +603,7 @@ new class extends Component {
 
             @if($canManage)
                 @if($showStartMeeting)
-                <button wire:click="startMeeting" wire:loading.attr="disabled" wire:target="startMeeting" wire:confirm="Mulai rapat ini?" class="col-span-2 sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm hover:shadow-md gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button type="button" wire:click="startMeeting" wire:loading.attr="disabled" wire:target="startMeeting" wire:confirm="Mulai rapat ini?" class="col-span-2 sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm hover:shadow-md gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg wire:loading.remove wire:target="startMeeting" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -615,7 +615,7 @@ new class extends Component {
                     <span>Mulai Rapat</span>
                 </button>
                 @elseif($showFinishMeeting)
-                <button wire:click="finishMeeting" wire:loading.attr="disabled" wire:target="finishMeeting" wire:confirm="Selesaikan rapat ini?" class="col-span-2 sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm hover:shadow-md gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button type="button" wire:click="finishMeeting" wire:loading.attr="disabled" wire:target="finishMeeting" wire:confirm="Selesaikan rapat ini?" class="col-span-2 sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm hover:shadow-md gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg wire:loading.remove wire:target="finishMeeting" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                     </svg>
@@ -626,14 +626,14 @@ new class extends Component {
                     <span>Selesaikan</span>
                 </button>
 
-                <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'qr-presensi-modal')" class="col-span-1 sm:flex-none inline-flex justify-center items-center px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button type="button" x-data="" x-on:click.prevent="$dispatch('open-modal', 'qr-presensi-modal')" class="col-span-1 sm:flex-none inline-flex justify-center items-center px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg class="w-5 h-5 text-primary-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                     </svg>
                     <span>QR Code</span>
                 </button>
                 @elseif($showReopenMeeting)
-                <button wire:click="reopenMeeting" wire:loading.attr="disabled" wire:target="reopenMeeting" wire:confirm="Lanjutkan rapat ini ke status sedang berlangsung?" class="col-span-2 sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-white hover:bg-amber-50 border border-amber-300 hover:border-amber-400 active:scale-95 text-amber-800 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button type="button" wire:click="reopenMeeting" wire:loading.attr="disabled" wire:target="reopenMeeting" wire:confirm="Lanjutkan rapat ini?" class="col-span-2 sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-white hover:bg-amber-50 border border-amber-300 hover:border-amber-400 active:scale-95 text-amber-800 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                     </svg>
@@ -642,7 +642,7 @@ new class extends Component {
                 @endif
 
                 @if($showEditMeeting)
-                <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'edit-meeting-modal')" class="{{ $meeting->status === 'ongoing' ? 'col-span-1' : 'col-span-2' }} sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button type="button" x-data="" x-on:click.prevent="$dispatch('open-modal', 'edit-meeting-modal')" class="{{ $meeting->status === 'ongoing' ? 'col-span-1' : 'col-span-2' }} sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                     </svg>
@@ -662,7 +662,7 @@ new class extends Component {
                     Edit Rapat
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button wire:click="deleteMeeting" wire:confirm="Hapus rapat ini beserta seluruh datanya?" class="min-h-10 inline-flex items-center px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors">
+                    <button type="button" wire:click="deleteMeeting" wire:confirm="Hapus rapat ini beserta seluruh datanya?" class="min-h-10 inline-flex items-center px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors">
                         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
@@ -679,7 +679,7 @@ new class extends Component {
             @if($this->signerLocked)
             <div class="flex items-center gap-2.5 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium mb-5">
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span>Rapat dikunci karena ada dokumen sudah TTE. Buka revisi untuk mengedit.</span>
+                <span>Terkunci karena ada dokumen sudah TTE. Buka revisi untuk mengedit.</span>
             </div>
             @endif
 
@@ -837,12 +837,12 @@ new class extends Component {
                 {!! QrCode::size(240)->generate(route('meetings.check-in', $meeting->id)) !!}
             </div>
 
-            <p class="text-sm font-bold text-slate-900 mb-4">Scan QR atau bagikan link berikut:</p>
+            <p class="text-sm font-bold text-slate-900 mb-4">Pindai QR atau bagikan tautan ini:</p>
 
             <div class="space-y-3 text-left" x-data="{ copied: false, copyLink() { navigator.clipboard.writeText('{{ route('meetings.check-in', $meeting->id) }}'); this.copied = true; setTimeout(() => this.copied = false, 2000); } }">
                 <div class="relative flex items-center">
                     <input type="text" readonly value="{{ route('meetings.check-in', $meeting->id) }}" class="w-full text-xs font-mono font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-xl pl-4 pr-12 py-3 text-left select-all focus:ring-primary-500 focus:border-primary-500 shadow-inner transition-colors">
-                    <button type="button" @click="copyLink" :aria-label="copied ? 'Tautan tersalin' : 'Salin tautan presensi'" :title="copied ? 'Tersalin!' : 'Salin Link'" class="absolute right-1.5 p-2 rounded-xl text-slate-400 hover:text-primary-600 hover:bg-white hover:shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+                    <button type="button" @click="copyLink" :aria-label="copied ? 'Tautan tersalin' : 'Salin tautan presensi'" :title="copied ? 'Tersalin!' : 'Salin Tautan'" class="absolute right-1.5 p-2 rounded-xl text-slate-400 hover:text-primary-600 hover:bg-white hover:shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                         <template x-if="!copied">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
@@ -858,10 +858,10 @@ new class extends Component {
 
                 <div class="flex gap-3">
                     <button type="button" @click="copyLink" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
-                        <span x-text="copied ? 'Tersalin!' : 'Salin Link'"></span>
+                        <span x-text="copied ? 'Tersalin!' : 'Salin Tautan'"></span>
                     </button>
                     <a href="{{ route('meetings.check-in', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
-                        Buka Link &rarr;
+                        Buka Tautan &rarr;
                     </a>
                 </div>
             </div>
@@ -882,8 +882,8 @@ new class extends Component {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                 </div>
-                <p class="font-extrabold text-slate-800 text-lg">Presensi Telah Ditutup</p>
-                <p class="text-sm font-medium text-slate-500 mt-2">Sesi presensi untuk rapat ini telah ditutup.</p>
+                <p class="font-extrabold text-slate-800 text-lg">Presensi Ditutup</p>
+                <p class="text-sm font-medium text-slate-500 mt-2">Rapat ini tidak lagi menerima presensi.</p>
             </div>
             @endif
         </div>
@@ -911,7 +911,7 @@ new class extends Component {
                     </svg>
                     <span class="flex-1 leading-relaxed break-words">{{ $errorMessage }}</span>
                 </div>
-                <button type="button" wire:click="$set('errorMessage', '')" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1">
+                <button type="button" wire:click="$set('errorMessage', '')" aria-label="Tutup pesan galat" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-lg">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>

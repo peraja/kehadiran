@@ -280,7 +280,7 @@
                 </td>
                 <td class="center">
                     @if($attendance->signature)
-                    <img src="{{ $attendance->signature }}" class="signature-img" onerror="this.style.display='none'">
+                    <img src="{{ $attendance->signature }}" alt="Tanda tangan" class="signature-img" onerror="this.style.display='none'">
                     @else
                     -
                     @endif

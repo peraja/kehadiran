@@ -29,7 +29,7 @@
                         </svg>
                     </span>
                 @else
-                    <button type="button" @if($isLivewire) wire:click="previousPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @else onclick="window.location.href='{{ $paginator->previousPageUrl() }}'" @endif class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-sm active:scale-95" title="Sebelumnya" aria-label="Halaman Sebelumnya">
+                    <button type="button" @if($isLivewire) wire:click="previousPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @else onclick="window.location.href='{{ $paginator->previousPageUrl() }}'" @endif class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-sm active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" title="Sebelumnya" aria-label="Halaman Sebelumnya">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
                         </svg>
@@ -43,7 +43,7 @@
 
                 {{-- Next Button --}}
                 @if ($paginator->hasMorePages())
-                    <button type="button" @if($isLivewire) wire:click="nextPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @else onclick="window.location.href='{{ $paginator->nextPageUrl() }}'" @endif class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-sm active:scale-95" title="Berikutnya" aria-label="Halaman Berikutnya">
+                    <button type="button" @if($isLivewire) wire:click="nextPage('{{ $paginator->getPageName() }}')" wire:loading.attr="disabled" @else onclick="window.location.href='{{ $paginator->nextPageUrl() }}'" @endif class="inline-flex items-center justify-center w-10 h-10 sm:w-8 sm:h-8 text-slate-700 bg-white hover:bg-slate-100 hover:text-slate-900 border border-slate-200 rounded-xl transition-all shadow-sm active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" title="Berikutnya" aria-label="Halaman Berikutnya">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>

@@ -42,25 +42,27 @@
         <div class="fixed top-0 inset-x-0 h-[500px] bg-gradient-to-b from-primary-50 to-transparent -z-10"></div>
         <div class="fixed top-0 right-0 w-[500px] h-[500px] bg-sky-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 -z-10"></div>
 
-        <div class="min-h-[100dvh] flex flex-col justify-center items-center py-8 px-3 sm:py-12 sm:px-6 lg:px-8 safe-top safe-bottom safe-x">
-            <div class="text-center group">
-                <a href="/" wire:navigate class="inline-flex flex-col items-center gap-3">
-                    <img src="{{ asset('img/logo.png') }}" alt="Logo Pemkab Sinjai" width="56" height="56" fetchpriority="high" class="h-12 sm:h-14 w-auto drop-shadow-md group-hover:scale-105 transition-transform duration-300" />
-                    <div>
-                        <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">e<span class="text-primary-600">Rapat</span></span>
-                        <span class="block text-[10px] sm:text-[11px] text-slate-500 font-bold mt-0.5 sm:mt-1 uppercase tracking-widest">Pemkab Sinjai</span>
-                    </div>
-                </a>
-            </div>
+        <div class="min-h-[100dvh] flex flex-col safe-top safe-bottom safe-x">
+            <div class="flex-1 flex flex-col justify-center items-center pt-8 pb-4 px-3 sm:pt-12 sm:pb-8 sm:px-6 lg:px-8">
+                <div class="text-center group">
+                    <a href="/" wire:navigate class="inline-flex flex-col items-center gap-3">
+                        <img src="{{ asset('img/logo.png') }}" alt="Logo Pemkab Sinjai" width="56" height="56" fetchpriority="high" class="h-12 sm:h-14 w-auto drop-shadow-md group-hover:scale-105 transition-transform duration-300" />
+                        <div>
+                            <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-tight">e<span class="text-primary-600">Rapat</span></span>
+                            <span class="block text-[10px] sm:text-[11px] text-slate-500 font-bold mt-0.5 sm:mt-1 uppercase tracking-widest">Pemkab Sinjai</span>
+                        </div>
+                    </a>
+                </div>
 
-            <div class="w-full sm:max-w-lg mt-6 sm:mt-8 px-5 py-7 sm:px-10 sm:py-10 bg-white shadow-xl shadow-slate-200/50 overflow-hidden rounded-3xl sm:rounded-[2rem] border border-slate-100 relative">
-                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-400 via-primary-600 to-sky-600"></div>
-                {{ $slot }}
+                <div class="w-full sm:max-w-lg mt-6 sm:mt-8 px-5 py-7 sm:px-10 sm:py-10 bg-white shadow-xl shadow-slate-200/50 overflow-hidden rounded-3xl sm:rounded-[2rem] border border-slate-100 relative">
+                    <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary-400 via-primary-600 to-sky-600"></div>
+                    {{ $slot }}
+                </div>
+
+                <footer class="mt-8 text-center text-xs font-medium text-slate-500">
+                    <span>&copy; {{ date('Y') }} <strong class="text-slate-700 font-bold">Diskominfo-SP Sinjai</strong></span>
+                </footer>
             </div>
-            
-            <footer class="mt-8 text-center text-xs font-medium text-slate-500">
-                <span>&copy; {{ date('Y') }} <strong class="text-slate-700 font-bold">Diskominfo-SP Sinjai</strong></span>
-            </footer>
         </div>
         @livewireScripts
     </body>

@@ -48,7 +48,7 @@ new #[Layout('layouts.guest')] class extends Component
         $expected = (string) ($this->meeting->documentation_token ?? '');
 
         if ($expected === '' || ! hash_equals($expected, $this->token)) {
-            abort(403, 'Tautan upload dokumentasi tidak valid atau sudah diperbarui.');
+            abort(403, 'Tautan upload tidak valid atau sudah diganti.');
         }
     }
 
@@ -117,8 +117,8 @@ new #[Layout('layouts.guest')] class extends Component
         return [
             'photos.required' => 'Pilih foto dulu.',
             'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
-            'photos.*.image' => 'Berkas harus berupa gambar.',
-            'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
+            'photos.*.image' => 'Pilih berkas gambar.',
+            'photos.*.mimes' => 'Gunakan format JPG, PNG, atau WEBP.',
             'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
             'photos.*.dimensions' => 'Resolusi foto maksimal '.self::MAX_IMAGE_DIMENSION.' x '.self::MAX_IMAGE_DIMENSION.' piksel.',
         ];
@@ -182,7 +182,7 @@ new #[Layout('layouts.guest')] class extends Component
         $remainingQuota = self::MAX_PHOTOS_PER_MEETING - $existingCount;
 
         if (count($photoList) > $remainingQuota) {
-            $this->addError('photos', "Sisa kuota tinggal {$remainingQuota} foto.");
+            $this->addError('photos', "Sisa kuota {$remainingQuota} foto.");
 
             return;
         }
@@ -200,7 +200,7 @@ new #[Layout('layouts.guest')] class extends Component
             report($e);
             $this->reset(['photos']);
             $this->uploadKey++;
-            $this->addError('photos', 'Foto gagal diproses. Pastikan berkas gambar tidak rusak.');
+            $this->addError('photos', 'Foto tidak bisa dibuka. Pilih gambar lain yang tidak rusak.');
 
             return;
         }
@@ -341,14 +341,14 @@ new #[Layout('layouts.guest')] class extends Component
                                     const convertedFile = new File([blob], newName, { type: 'image/jpeg', lastModified: Date.now() });
 
                                     if (convertedFile.size > 5 * 1024 * 1024) {
-                                        this.clientError = 'Foto ' + name + ' melebihi batas 5 MB setelah dikonversi.';
+                                        this.clientError = 'Foto ' + name + ' melebihi 5 MB setelah konversi.';
                                         this.resetInput();
                                         return;
                                     }
                                     processedFiles.push(convertedFile);
                                 } else {
                                     if (file.size > 5 * 1024 * 1024) {
-                                        this.clientError = 'Foto ' + name + ' melebihi batas maksimal 5 MB.';
+                                        this.clientError = 'Foto ' + name + ' melebihi 5 MB.';
                                         this.resetInput();
                                         return;
                                     }

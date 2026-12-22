@@ -28,7 +28,7 @@ new #[Layout('layouts.app')] class extends Component {
         if ($user->hasActiveRole('pimpinan')) {
             $isSigner = ($meeting->status === 'completed' && $meeting->isSigner($user));
             if (!$isSigner && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses rapat berstatus selesai yang Anda tanda tangani atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus penandatangan (rapat selesai) atau peserta.');
             }
             $this->canEdit = false;
         } elseif ($user->hasActiveRole('admin')) {
@@ -42,7 +42,7 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $isCreator = ($meeting->created_by === $user->id);
             if (!$isCreator && !$isAttendee) {
-                abort(403, 'Anda hanya dapat mengakses rapat yang Anda buat sendiri atau rapat yang Anda hadiri.');
+                abort(403, 'Akses khusus pembuat atau peserta rapat.');
             }
             $this->canEdit = $isCreator;
         }
@@ -59,7 +59,7 @@ new #[Layout('layouts.app')] class extends Component {
         $user = auth()->user();
 
         if (!$this->canEdit || $user->hasActiveRole('pimpinan')) {
-            abort(403, 'Akses tidak diizinkan. Pembukaan kunci hanya dapat dilakukan oleh penyelenggara atau admin.');
+            abort(403, 'Hanya penyelenggara atau admin yang bisa membuka kunci.');
         }
 
         switch ($type) {
@@ -133,7 +133,7 @@ new #[Layout('layouts.app')] class extends Component {
     public function executeSign(BsreEsignService $esignService): void
     {
         if (!auth()->user()->hasActiveRole('pimpinan') || !$this->meeting->isSigner(auth()->user())) {
-            $this->errorMessage = 'Anda bukan pejabat penandatangan yang ditunjuk untuk rapat ini.';
+            $this->errorMessage = 'Anda bukan penandatangan rapat ini.';
             $this->passphrase = '';
             return;
         }
@@ -148,7 +148,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->validate([
             'passphrase' => 'required|string',
         ], [
-            'passphrase.required' => 'Passphrase wajib diisi.',
+            'passphrase.required' => 'Isi passphrase.',
         ]);
 
         try {
@@ -167,7 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE Single Error: ' . $e->getMessage());
-            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
+            $this->errorMessage = 'Gagal memproses TTE. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -319,7 +319,7 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="divide-y divide-slate-100 text-sm">
                     <!-- Agenda -->
-                    <div class="flex flex-col sm:flex-row sm:items-start py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-start py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0 pt-0.5">
                             Agenda
                         </div>
@@ -327,7 +327,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <!-- Tanggal & Waktu -->
-                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
                             Tanggal & Waktu
                         </div>
@@ -339,7 +339,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <!-- Lokasi -->
-                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
                             Lokasi
                         </div>
@@ -348,7 +348,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     <!-- Penandatangan Dokumen -->
                     @if($meeting->signer_name || $meeting->signer_title)
-                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
                             Penandatangan
                         </div>
@@ -360,7 +360,7 @@ new #[Layout('layouts.app')] class extends Component {
                     @endif
 
                     <!-- Dibuat Oleh -->
-                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
                             Dibuat Oleh
                         </div>
@@ -371,7 +371,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     <!-- Waktu Dibuat -->
-                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
                             Waktu Dibuat
                         </div>
@@ -405,7 +405,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </svg>
                     <span class="flex-1 leading-relaxed break-words">{{ $errorMessage }}</span>
                 </div>
-                <button type="button" wire:click="$set('errorMessage', '')" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1">
+                <button type="button" wire:click="$set('errorMessage', '')" aria-label="Tutup pesan galat" class="text-rose-400 hover:text-rose-600 cursor-pointer shrink-0 ml-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 rounded-lg">
                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>

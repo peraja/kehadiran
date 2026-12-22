@@ -12,7 +12,7 @@
     </div>
 
     <!-- Workspace Header Card -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 md:p-8 relative overflow-hidden mb-4 sm:mb-6">
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 sm:p-6 md:p-8 relative overflow-hidden mb-4 sm:mb-6">
         <!-- Decorative Blob -->
         <div class="absolute top-0 right-0 -mt-16 -mr-16 w-64 h-64 bg-gradient-to-br from-primary-50 to-sky-50 rounded-full blur-3xl opacity-70 pointer-events-none"></div>
         
@@ -20,7 +20,7 @@
     </div>
 
     <!-- Workspace Content Card -->
-    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-6 md:p-8 min-h-[400px]">
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 sm:p-6 md:p-8 min-h-[400px]">
         @unless(auth()->user()?->hasActiveRole('pimpinan'))
         <!-- Sub-Header Tabs (Pills) -->
         <nav class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-4 gap-2.5 pb-6 sm:pb-8 mb-6 sm:mb-8 border-b border-slate-100 relative z-10">
@@ -52,7 +52,7 @@
             @foreach($tabs as $key => $tab)
                 <a href="{{ route('meetings.'.$key, $meeting->id) }}"
                    wire:navigate.hover
-                   class="flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm w-full {{ $activeTab === $key ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300' }}">
+                   class="min-h-11 sm:min-h-10 flex items-center justify-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-sm w-full {{ $activeTab === $key ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-600 border border-slate-200/80 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300' }}">
                     {!! $tab['icon'] !!}
                     <span>{{ $tab['label'] }}</span>
                     @if($tab['count'] !== null)

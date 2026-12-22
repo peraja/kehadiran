@@ -120,7 +120,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->phone = $this->opd->phone ?? $this->phone;
         $this->email = $this->opd->email ?? $this->email;
 
-        session()->flash('message', 'Data OPD dan Penandatangan berhasil disinkronkan dari SIMPEG.');
+        session()->flash('message', 'Data OPD dan penandatangan disinkronkan dari SIMPEG.');
     }
 
     public function saveOpdInfo(): void
@@ -146,7 +146,7 @@ new #[Layout('layouts.app')] class extends Component {
             'email' => $this->email ? trim($this->email) : null,
         ]);
 
-        session()->flash('message', 'Profil OPD berhasil diperbarui.');
+        session()->flash('message', 'Profil OPD diperbarui.');
     }
 
     public function openAddSignerModal(): void
@@ -245,8 +245,8 @@ new #[Layout('layouts.app')] class extends Component {
             'signer_bidang' => 'nullable|string|max:255',
             'signer_eselon' => 'nullable|string|max:50',
         ], [
-            'signer_name.required' => 'Nama lengkap wajib diisi.',
-            'signer_title.required' => 'Jabatan wajib diisi.',
+            'signer_name.required' => 'Isi nama lengkap.',
+            'signer_title.required' => 'Isi jabatan.',
         ]);
 
         $normTitle = Opd::normalizePosition($this->opd->name ?? '', '', trim($this->signer_title));
@@ -265,7 +265,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'leader_eselon' => $this->signer_eselon ? trim($this->signer_eselon) : null,
             ]);
             $this->opd->refresh();
-            session()->flash('message', 'Data Kepala OPD berhasil diperbarui.');
+            session()->flash('message', 'Data Kepala OPD diperbarui.');
         } elseif ($this->editingSignerId) {
             $signer = OpdSigner::where('opd_id', $this->opd->id)->findOrFail($this->editingSignerId);
             $signer->update([
@@ -277,7 +277,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'bidang_name' => $this->signer_bidang ? trim($this->signer_bidang) : null,
                 'eselon' => $this->signer_eselon ? trim($this->signer_eselon) : null,
             ]);
-            session()->flash('message', 'Data Penandatangan berhasil diperbarui.');
+            session()->flash('message', 'Data penandatangan diperbarui.');
         } elseif ($this->editingManualPimpinanId) {
             $user = $this->findScopedManualPimpinan($this->editingManualPimpinanId);
             $user->update([
@@ -290,7 +290,7 @@ new #[Layout('layouts.app')] class extends Component {
                     ? ($this->signer_bidang ? trim($this->signer_bidang) : $user->unit_name)
                     : $user->unit_name,
             ]);
-            session()->flash('message', 'Data Penandatangan Tambahan berhasil diperbarui.');
+            session()->flash('message', 'Data penandatangan tambahan diperbarui.');
         }
 
         // Sinkronisasi NIK lintas tabel dibatasi ke OPD terkait agar Admin OPD tidak menimpa data unit lain.
@@ -331,7 +331,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         $signer = OpdSigner::where('opd_id', $this->opd->id)->findOrFail($id);
         $signer->delete();
-        session()->flash('message', 'Penandatangan berhasil dihapus.');
+        session()->flash('message', 'Penandatangan dihapus.');
     }
 
     public function with(): array
@@ -479,7 +479,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </thead>
                 <tbody class="divide-y divide-slate-100 bg-white text-sm">
                     <!-- Baris Utama: Kepala OPD -->
-                    <tr class="bg-primary-50/20 hover:bg-primary-50/40 transition-colors">
+                    <tr data-highlight class="bg-primary-50/20 hover:bg-primary-50/40 transition-colors">
                         <td data-label="Eselon" class="py-4 px-6 whitespace-nowrap">
                             @if($opd->leader_eselon)
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $this->eselonBadgeClass($opd->leader_eselon) }}">
@@ -499,16 +499,16 @@ new #[Layout('layouts.app')] class extends Component {
                                 NIP. {{ $opd->leader_nip ?: '-' }}
                             </div>
                         </td>
-                        <td data-label="Jabatan" class="py-4 px-6">
+                        <td data-label="Jabatan" data-stack class="py-4 px-6">
                             <div class="text-xs font-semibold text-slate-800">{{ $opd->leader_title ?: '-' }}</div>
                             @if($opd->leader_rank)
                             <div class="text-xs text-slate-500 font-medium mt-0.5">{{ $opd->leader_rank }}</div>
                             @endif
                         </td>
-                        <td data-label="Unit Kerja" class="py-4 px-6">
+                        <td data-label="Unit Kerja" data-stack class="py-4 px-6">
                             <span class="font-bold text-slate-800 text-xs block">{{ $opd->name }}</span>
                         </td>
-                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" data-actions class="py-4 px-6 text-center whitespace-nowrap">
                             <button type="button" 
                                 x-data="" 
                                 x-on:click="
@@ -524,7 +524,8 @@ new #[Layout('layouts.app')] class extends Component {
                                     $wire.signer_eselon = @js($opd->leader_eselon ?: 'II.a');
                                     $dispatch('open-modal', 'signer-form-modal');
                                 "
-                                class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer">
+                                aria-label="Edit kepala OPD {{ $opd->leader_name ?: $opd->name }}"
+                                class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                 </svg>
@@ -551,16 +552,16 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="font-bold text-slate-800">{{ $signer->name }}</div>
                             <div class="text-xs text-slate-400 font-mono mt-0.5">NIP. {{ $signer->nip ?: '-' }}</div>
                         </td>
-                        <td data-label="Jabatan" class="py-4 px-6">
+                        <td data-label="Jabatan" data-stack class="py-4 px-6">
                             <div class="text-xs font-semibold text-slate-800">{{ $signer->title }}</div>
                             @if($signer->rank)
                             <div class="text-xs text-slate-500 font-medium mt-0.5">{{ $signer->rank }}</div>
                             @endif
                         </td>
-                        <td data-label="Unit Kerja" class="py-4 px-6">
+                        <td data-label="Unit Kerja" data-stack class="py-4 px-6">
                             <span class="font-bold text-slate-800 text-xs block">{{ $signer->bidang_name ?: '-' }}</span>
                         </td>
-                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" data-actions class="py-4 px-6 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 <button type="button" 
                                     x-data="" 
@@ -577,14 +578,15 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.signer_eselon = @js($signer->eselon ?? 'III.a');
                                         $dispatch('open-modal', 'signer-form-modal');
                                     "
-                                    class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer" 
+                                    aria-label="Edit penandatangan {{ $signer->name }}"
+                                    class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                                     title="Edit">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                     </svg>
                                     <span>Edit</span>
                                 </button>
-                                <button type="button" wire:click="deleteSigner({{ $signer->id }})" wire:confirm="Hapus pejabat penandatangan ini?" aria-label="Hapus pejabat penandatangan" class="min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center p-2 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer" title="Hapus">
+                                <button type="button" wire:click="deleteSigner({{ $signer->id }})" wire:confirm="Hapus pejabat penandatangan ini?" aria-label="Hapus penandatangan {{ $signer->name }}" class="min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center p-2 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" title="Hapus">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
@@ -637,16 +639,16 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="font-bold text-slate-800">{{ $pu->name }}</div>
                             <div class="text-xs text-slate-400 font-mono mt-0.5">NIP. {{ $pu->nip ?: '-' }}</div>
                         </td>
-                        <td data-label="Jabatan" class="py-4 px-6">
+                        <td data-label="Jabatan" data-stack class="py-4 px-6">
                             <div class="text-xs font-semibold text-slate-800">{{ $pu->jabatan ?: '-' }}</div>
                             @if($pu->pangkat)
                             <div class="text-xs text-slate-500 font-medium mt-0.5">{{ $pu->pangkat }}</div>
                             @endif
                         </td>
-                        <td data-label="Unit Kerja" class="py-4 px-6">
+                        <td data-label="Unit Kerja" data-stack class="py-4 px-6">
                             <span class="font-bold text-slate-800 text-xs block">{{ $pu->unit_name ?: $opd->name }}</span>
                         </td>
-                        <td data-label="Aksi" class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Aksi" data-actions class="py-4 px-6 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-1.5">
                                 <button type="button" 
                                     x-data="" 
@@ -663,7 +665,8 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.signer_eselon = 'Non-Eselon';
                                         $dispatch('open-modal', 'signer-form-modal');
                                     "
-                                    class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer" 
+                                    aria-label="Edit penandatangan tambahan {{ $pu->name }}"
+                                    class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                                     title="Edit">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />

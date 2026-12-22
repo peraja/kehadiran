@@ -25,13 +25,13 @@ new #[Layout('layouts.app')] class extends Component {
         $this->validate([
             'skm_url' => ['required', 'url:http,https', 'max:500'],
         ], [
-            'skm_url.required' => 'Link SKM wajib diisi.',
-            'skm_url.url' => 'Link SKM harus diawali https:// atau http://.',
+            'skm_url.required' => 'Isi tautan SKM.',
+            'skm_url.url' => 'Tautan SKM harus diawali https:// atau http://.',
         ]);
 
         Setting::set('skm_url', trim($this->skm_url));
 
-        session()->flash('message', 'Pengaturan berhasil disimpan.');
+        session()->flash('message', 'Pengaturan tersimpan.');
     }
 }; ?>
 
@@ -69,7 +69,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             <div>
-                <label for="skm_url" class="block text-sm font-bold text-slate-700 mb-1">Link SKM</label>
+                <label for="skm_url" class="block text-sm font-bold text-slate-700 mb-1">Tautan SKM</label>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <x-text-input wire:model="skm_url" id="skm_url" type="url" class="flex-1 text-base sm:text-sm py-2.5 px-3 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors" placeholder="https://skm.go.id/share/instansi/..." required />
                     @if($skm_url)
@@ -77,7 +77,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                         </svg>
-                        Buka Link
+                        Buka Tautan
                     </a>
                     @endif
                 </div>
