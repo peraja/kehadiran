@@ -284,7 +284,7 @@ new class extends Component {
                         <span>Penandatangan: <span class="font-bold text-slate-700">{{ $signerNameDisplay }}</span></span>
                         @endif
                         @else
-                        <span>{{ $meeting->date->translatedFormat('d F Y') }}</span>
+                        <span>{{ $meeting->date->locale('id')->translatedFormat('d F Y') }}</span>
                         @if($meeting->start_time)
                         <span>&bull;</span>
                         <span>{{ $meeting->start_time->format('H:i') }} - {{ $meeting->end_time ? $meeting->end_time->format('H:i') : 'Selesai' }} WITA</span>
@@ -375,7 +375,7 @@ new class extends Component {
                         <div class="min-w-0 flex-1">
                             <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors break-words sm:truncate block">{{ $meeting->title }}</a>
                             <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1.5 font-medium">
-                                {{ $meeting->date->translatedFormat('d F Y') }}
+                                {{ $meeting->date->locale('id')->translatedFormat('d F Y') }}
                                 {{ $meeting->start_time->format('H:i') }} WITA
                             </div>
                         </div>
@@ -408,7 +408,7 @@ new class extends Component {
                                 {{ $meeting->title }}
                             </a>
                             <div class="text-xs font-medium text-slate-500 mt-1">
-                                {{ $meeting->date->translatedFormat('d F Y') }}
+                                {{ $meeting->date->locale('id')->translatedFormat('d F Y') }}
                             </div>
                         </div>
                         @if($canEditMinute)

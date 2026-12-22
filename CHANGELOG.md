@@ -4,6 +4,19 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.13] - 2026-12-22
+
+### Diperbaiki
+- **Layout tanggal dan waktu pada kartu tabel mobile (`meetings/index`, `history`, `audit-logs`)**:
+  - Membungkus nilai tanggal dan pill jam (serta waktu dan `diffForHumans()` pada `audit-logs`) ke dalam satu `<div>` agar bertumpuk atas-bawah di sebelah kanan label, tidak lagi terpecah menjadi 3 kolom sejajar.
+  - Mencegah tanda strip menggantung saat `start_time` kosong pada `meetings/index` dan `history`.
+- **Kerapian kartu dan toolbar Daftar Rapat mobile (`app.css`, `meetings/index`, `opd/index`)**:
+  - Memindahkan `@if($pRole === 'penandatangan')` keluar membungkus `<div>` agar tidak meninggalkan celah kosong `mb-1.5` di atas judul rapat non-penandatangan.
+  - Menambahkan `td[data-align="center"]` untuk meratakan baris `Status` (`meetings/index`, `opd/index`) dan `td[data-actions="full"]` agar tombol `Lihat` tampil selebar kartu (`min-h-11`) tanpa label `AKSI` redundan di `< md`.
+  - Menghapus `shadow-sm` bertumpuk pada chip metadata (`Penandatangan`, `OPD`, `Oleh`), mengizinkan nama OPD membungkus rapi di mobile, meringankan chip `Oleh` menjadi teks sekunder, mengecilkan padding toolbar mobile (`p-3.5 sm:p-6`), dan menyesuaikan ukuran pill filter (`text-xs sm:text-sm px-2 sm:px-3`) agar `Dijadwalkan` tidak mepet di layar 320px.
+- **Konsistensi format tanggal Bahasa Indonesia (`->locale('id')->translatedFormat(...)`)**:
+  - Melengkapi `->locale('id')` pada `meetings/index`, `history`, `dashboard-summary`, `overview`, `profile`, `exports/meeting-attendance`, `exports/meeting-documentation`, dan `exports/meeting-minutes`.
+
 ## [1.6.12] - 2026-12-22
 
 ### Diperbaiki

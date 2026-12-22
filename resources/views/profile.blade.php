@@ -116,7 +116,7 @@
                     Waktu Terdaftar
                 </div>
                 <div class="sm:w-3/4 text-slate-800 font-semibold text-sm">
-                    {{ $user->created_at ? $user->created_at->translatedFormat('d F Y, H:i') . ' WITA' : '-' }}
+                    {{ $user->created_at ? $user->created_at->locale('id')->translatedFormat('d F Y, H:i') . ' WITA' : '-' }}
                 </div>
             </div>
         </div>

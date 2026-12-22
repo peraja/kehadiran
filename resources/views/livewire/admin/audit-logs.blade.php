@@ -242,11 +242,13 @@ new #[Layout('layouts.app')] class extends Component {
                     <tr class="hover:bg-slate-50/80 transition-colors group">
                         <!-- Waktu -->
                         <td data-label="Waktu" class="py-4 px-6 text-left whitespace-nowrap">
-                            <div class="text-sm font-extrabold text-slate-900">
-                                {{ $log->created_at->locale('id')->translatedFormat('d M Y, H:i') }} WITA
-                            </div>
-                            <div class="text-xs text-slate-400 font-medium mt-0.5">
-                                {{ $log->created_at->diffForHumans() }}
+                            <div class="space-y-0.5 text-right md:text-left">
+                                <div class="text-sm font-extrabold text-slate-900">
+                                    {{ $log->created_at->locale('id')->translatedFormat('d M Y, H:i') }} WITA
+                                </div>
+                                <div class="text-xs text-slate-400 font-medium">
+                                    {{ $log->created_at->diffForHumans() }}
+                                </div>
                             </div>
                         </td>
 

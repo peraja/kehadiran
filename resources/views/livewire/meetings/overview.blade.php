@@ -332,7 +332,7 @@ new #[Layout('layouts.app')] class extends Component {
                             Tanggal & Waktu
                         </div>
                         <div class="sm:w-3/4 flex flex-wrap items-center gap-2">
-                            <span class="font-semibold text-slate-900">{{ $meeting->date ? $meeting->date->translatedFormat('l, d F Y') : '-' }}</span>
+                            <span class="font-semibold text-slate-900">{{ $meeting->date ? $meeting->date->locale('id')->translatedFormat('l, d F Y') : '-' }}</span>
                             <span class="text-slate-300">•</span>
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 font-mono">{{ $meeting->start_time ? $meeting->start_time->format('H:i') : '' }} - {{ $meeting->end_time ? $meeting->end_time->format('H:i') : 'Selesai' }} WITA</span>
                         </div>
@@ -375,7 +375,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
                             Waktu Dibuat
                         </div>
-                        <div class="sm:w-3/4 text-slate-700 font-semibold text-sm">{{ $meeting->created_at ? $meeting->created_at->translatedFormat('d F Y, H:i') . ' WITA' : '-' }}</div>
+                        <div class="sm:w-3/4 text-slate-700 font-semibold text-sm">{{ $meeting->created_at ? $meeting->created_at->locale('id')->translatedFormat('d F Y, H:i') . ' WITA' : '-' }}</div>
                     </div>
                 </div>
             </div>

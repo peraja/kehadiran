@@ -277,7 +277,7 @@
         <tr>
             <td class="label">Hari / Tanggal</td>
             <td class="colon">:</td>
-            <td>{{ $meeting->date ? $meeting->date->translatedFormat('l, d F Y') : '-' }}</td>
+            <td>{{ $meeting->date ? $meeting->date->locale('id')->translatedFormat('l, d F Y') : '-' }}</td>
         </tr>
         <tr>
             <td class="label">Waktu</td>
@@ -408,7 +408,7 @@
     ?>
 
     <div style="margin-top: 25px; float: right; width: 285px; text-align: left; font-size: 9.5pt; line-height: 1.45; page-break-inside: avoid;">
-        <p style="margin-bottom: 2px; font-size: 9.5pt; line-height: 1.45;">Sinjai, {{ $meeting->date ? $meeting->date->translatedFormat('d F Y') : date('d F Y') }}</p>
+        <p style="margin-bottom: 2px; font-size: 9.5pt; line-height: 1.45;">Sinjai, {{ $meeting->date ? $meeting->date->locale('id')->translatedFormat('d F Y') : date('d F Y') }}</p>
         <p style="font-weight: bold; margin-top: 0; margin-bottom: 6px; font-size: 9.5pt; line-height: 1.4;">
             Mengetahui,<br>
             {{ $signerTitle }}

@@ -454,7 +454,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </td>
 
                         <!-- Status -->
-                        <td data-label="Status" data-status class="py-4 px-6 text-center whitespace-nowrap">
+                        <td data-label="Status" data-status data-align="center" class="py-4 px-6 text-center whitespace-nowrap">
                             <button type="button" wire:click="toggleStatus({{ $opd->id }})" class="inline-flex items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-1 rounded-full transition-all active:scale-95">
                                 @if($opd->is_active)
                                 <span class="inline-flex items-center px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold hover:bg-emerald-100 transition-colors">

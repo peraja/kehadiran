@@ -95,6 +95,10 @@
         text-align: left !important;
     }
 
+    .mobile-card-table td[data-align="center"] {
+        align-items: center;
+    }
+
     .mobile-card-table td::before {
         content: attr(data-label);
         flex-shrink: 0;
@@ -133,6 +137,20 @@
 
     .mobile-card-table td[data-actions] > div {
         justify-content: flex-end;
+    }
+
+    .mobile-card-table td[data-actions="full"] {
+        display: block;
+        padding-bottom: 0 !important;
+    }
+
+    .mobile-card-table td[data-actions="full"]::before {
+        content: none;
+    }
+
+    .mobile-card-table td[data-actions="full"] > a,
+    .mobile-card-table td[data-actions="full"] > button {
+        width: 100%;
     }
 }
 

@@ -258,11 +258,13 @@ new #[Layout('layouts.app')] class extends Component {
 
                         <!-- Tanggal & Waktu -->
                         <td data-label="Tanggal" class="py-4 px-6 text-left whitespace-nowrap">
-                            <div class="font-bold text-slate-700 mb-1.5 text-sm">
-                                {{ $meeting->date->translatedFormat('d F Y') }}
-                            </div>
-                            <div class="text-xs text-slate-500 font-semibold flex items-center justify-end md:justify-start">
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 font-mono">{{ $meeting->start_time ? $meeting->start_time->format('H:i') : '' }} - {{ $meeting->end_time ? $meeting->end_time->format('H:i') : 'Selesai' }} WITA</span>
+                            <div class="space-y-1.5 text-right md:text-left">
+                                <div class="font-bold text-slate-700 text-sm">
+                                    {{ $meeting->date->locale('id')->translatedFormat('d F Y') }}
+                                </div>
+                                <div class="text-xs text-slate-500 font-semibold flex items-center justify-end md:justify-start">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 font-mono">{{ $meeting->start_time ? $meeting->start_time->format('H:i') . ' - ' : '' }}{{ $meeting->end_time ? $meeting->end_time->format('H:i') : 'Selesai' }} WITA</span>
+                                </div>
                             </div>
                         </td>
 
