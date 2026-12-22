@@ -197,11 +197,20 @@ new #[Layout('layouts.app')] class extends Component {
             foreach ($units as $unit) {
                 $cleaned = Opd::cleanAndFormatData($unit);
                 if (!empty($cleaned['name'])) {
-                    $opd = Opd::updateOrCreate(
-                        ['unit_id' => $cleaned['unit_id'] ?? null],
-                        $cleaned
-                    );
-                    if ($opd->unit_id && $opd->unit_id !== '7307') {
+                    $unitId = $cleaned['unit_id'] ?? null;
+                    $opd = $unitId
+                        ? Opd::where('unit_id', $unitId)->first()
+                        : Opd::where('name', $cleaned['name'])->first();
+
+                    if ($opd) {
+                        // Pertahankan status aktif/nonaktif manual OPD yang sudah ada
+                        unset($cleaned['is_active']);
+                        $opd->update($cleaned);
+                    } else {
+                        $opd = Opd::create($cleaned);
+                    }
+
+                    if ($opd->is_active && $opd->unit_id && $opd->unit_id !== '7307') {
                         $queue[] = [
                             'id' => $opd->id,
                             'unit_id' => $opd->unit_id,
@@ -295,7 +304,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<div x-data x-on:trigger-next-sync.window="setTimeout(() => { $wire.syncNextUnit() }, 300)" class="space-y-6 pb-10">
+<div x-data x-on:trigger-next-sync.window="setTimeout(() => { $wire.syncNextUnit() }, 300)" x-on:beforeunload.window="if ($wire.isSyncing) { $event.preventDefault(); $event.returnValue = ''; }" class="space-y-6 pb-10">
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm relative overflow-hidden">
         <div class="absolute right-0 top-0 -mt-10 -mr-10 w-40 h-40 bg-gradient-to-br from-primary-50 to-primary-100 rounded-full blur-3xl pointer-events-none opacity-60"></div>
@@ -670,6 +679,9 @@ new #[Layout('layouts.app')] class extends Component {
                     </h3>
                     <p class="text-xs font-semibold text-primary-600 truncate px-4">
                         {{ $syncCurrentName }}
+                    </p>
+                    <p class="text-xs font-medium text-slate-500 mt-1">
+                        Jangan tutup halaman sampai proses selesai.
                     </p>
                 </div>
 

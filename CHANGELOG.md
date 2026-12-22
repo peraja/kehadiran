@@ -4,6 +4,15 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.6] - 2026-12-22
+
+### Diperbaiki
+- **Sinkronisasi SIMPEG OPD (`opd/index.blade.php`, `app/Models/Opd.php`)**:
+  - Mempertahankan status `is_active` OPD yang sudah terdaftar saat sinkronisasi global, mencocokkan OPD tanpa `unit_id` berdasarkan nama agar tidak saling menimpa, serta melewati OPD nonaktif dari antrean sinkronisasi pegawai.
+  - Mengubah pembuatan akun `admin_opd` baru dari `password => bcrypt($nip)` menjadi `password => null` agar NIP tidak menjadi kata sandi login lokal.
+  - Melindungi `jabatan` dan `unit_name` definitif akun `admin_opd` serta pengguna umum agar tidak tertimpa jabatan Plt dari API SIMPEG.
+  - Menambahkan peringatan `beforeunload` dan catatan di modal progres sinkronisasi agar pengguna tidak menutup halaman selama proses berlangsung.
+
 ## [1.6.5] - 2026-12-22
 
 ### Diperbaiki

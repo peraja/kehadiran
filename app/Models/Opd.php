@@ -1032,6 +1032,9 @@ class Opd extends Model
                 $adminUser = User::where('nip', $nip)->first();
                 $normAdmin = self::normalizePosition($this->name, '', $adminOpdCandidate['jabatan_nama'] ?? '');
 
+                $rawAdminJabatan = trim((string) ($adminOpdCandidate['jabatan_nama'] ?? ''));
+                $isAdminPlt = str_starts_with(strtolower($rawAdminJabatan), 'plt') || ((string) ($adminOpdCandidate['jabatan_status_id'] ?? '1')) === '2';
+
                 if (!$adminUser) {
                     $adminUser = User::create([
                         'nip' => $nip,
@@ -1039,15 +1042,21 @@ class Opd extends Model
                         'unit_name' => $normAdmin['unit'],
                         'jabatan' => $normAdmin['jabatan'],
                         'pangkat' => $adminPangkat ?: null,
-                        'password' => bcrypt($nip),
+                        // Akun SSO SIMPEG tidak memakai password lokal agar NIP tidak menjadi kredensial login
+                        'password' => null,
                     ]);
                 } else {
-                    $adminUser->update([
+                    $adminUpdateData = [
                         'name' => trim($adminOpdCandidate['nama'] ?? $adminUser->name),
-                        'unit_name' => $normAdmin['unit'],
-                        'jabatan' => $normAdmin['jabatan'] ?: $adminUser->jabatan,
                         'pangkat' => $adminPangkat ?: $adminUser->pangkat,
-                    ]);
+                    ];
+
+                    if (!$isAdminPlt || empty($adminUser->jabatan) || str_starts_with(strtolower(trim((string) $adminUser->jabatan)), 'plt')) {
+                        $adminUpdateData['unit_name'] = $normAdmin['unit'];
+                        $adminUpdateData['jabatan'] = $normAdmin['jabatan'] ?: $adminUser->jabatan;
+                    }
+
+                    $adminUser->update($adminUpdateData);
                 }
 
                 if (!$adminUser->hasRole('admin')) {
@@ -1089,13 +1098,20 @@ class Opd extends Model
                     $normU = self::normalizePosition($this->name, '', $rawUJabatan);
                     $cleanUJabatan = preg_replace('/^(?:Plt\.|Pj\.|Pjs\.)\s*/i', '', $normU['jabatan']);
 
-                    $u->update([
-                        'unit_name' => $normU['unit'] ?: $this->name,
-                        'pangkat'   => $uPangkat ?: $u->pangkat,
-                        'jabatan'   => $cleanUJabatan ?: $u->jabatan,
-                        'name'      => $uName ?: $u->name,
-                        'nik'       => $uNik ?: $u->nik,
-                    ]);
+                    $isPltU = str_starts_with(strtolower($rawUJabatan), 'plt') || ((string) ($pData['jabatan_status_id'] ?? '1')) === '2';
+                    $uUpdateData = [
+                        'pangkat' => $uPangkat ?: $u->pangkat,
+                        'name'    => $uName ?: $u->name,
+                        'nik'     => $uNik ?: $u->nik,
+                    ];
+
+                    // Jangan timpa jabatan definitif user dengan jabatan Plt dari API
+                    if (!$isPltU || empty($u->jabatan) || str_starts_with(strtolower(trim((string) $u->jabatan)), 'plt')) {
+                        $uUpdateData['unit_name'] = $normU['unit'] ?: $this->name;
+                        $uUpdateData['jabatan'] = $cleanUJabatan ?: $u->jabatan;
+                    }
+
+                    $u->update($uUpdateData);
 
                     // Jika pengguna memiliki peran 'pimpinan' namun di OPD ini bukan Kepala OPD
                     // dan bukan penandatangan sub-bidang (misal mutasi menjadi pejabat fungsional/pelaksana),
