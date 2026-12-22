@@ -72,8 +72,33 @@ new #[Layout('layouts.app')] class extends Component {
         }
     }
 
+    protected function ensureAuthorized(): void
+    {
+        if (! auth()->user()?->hasActiveRole(['admin', 'admin_opd'])) {
+            abort(403, 'Akses khusus Admin OPD.');
+        }
+    }
+
+    protected function findScopedManualPimpinan(int $id): User
+    {
+        if (! $this->opd) {
+            abort(404, 'Data OPD tidak ditemukan.');
+        }
+
+        $query = User::role('pimpinan');
+
+        // Admin OPD hanya boleh mengelola penandatangan di unit kerjanya sendiri.
+        if (! auth()->user()->hasActiveRole('admin')) {
+            $query->where('unit_name', $this->opd->name);
+        }
+
+        return $query->findOrFail($id);
+    }
+
     public function syncFromSimpeg(): void
     {
+        $this->ensureAuthorized();
+
         if (!$this->opd) {
             session()->flash('error', 'Data OPD tidak ditemukan.');
             return;
@@ -100,6 +125,12 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function saveOpdInfo(): void
     {
+        $this->ensureAuthorized();
+
+        if (! $this->opd) {
+            abort(404, 'Data OPD tidak ditemukan.');
+        }
+
         $this->validate([
             'address' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:50',
@@ -118,23 +149,9 @@ new #[Layout('layouts.app')] class extends Component {
         session()->flash('message', 'Profil OPD berhasil diperbarui.');
     }
 
-    public function syncFromApi(): void
-    {
-        $this->isSyncing = true;
-        try {
-            $count = $this->opd->syncSignersFromApi();
-            $this->opd->refresh();
-            $this->name = $this->opd->name;
-            session()->flash('message', "Sinkronisasi berhasil! {$count} pejabat penandatangan berhasil diperbarui dari SIMPEG.");
-        } catch (\Exception $e) {
-            session()->flash('error', 'Gagal sinkronisasi dari SIMPEG: ' . $e->getMessage());
-        } finally {
-            $this->isSyncing = false;
-        }
-    }
-
     public function openAddSignerModal(): void
     {
+        $this->ensureAuthorized();
         $this->resetValidation();
         $this->isEditingLeader = false;
         $this->editingSignerId = null;
@@ -153,6 +170,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function openEditLeaderModal(): void
     {
+        $this->ensureAuthorized();
         $this->resetValidation();
         $this->isEditingLeader = true;
         $this->editingSignerId = null;
@@ -171,6 +189,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function openEditSignerModal(int $id): void
     {
+        $this->ensureAuthorized();
         $this->resetValidation();
         $this->isEditingLeader = false;
         $this->editingManualPimpinanId = null;
@@ -191,12 +210,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function openEditManualPimpinanModal(int $id): void
     {
+        $this->ensureAuthorized();
         $this->resetValidation();
         $this->isEditingLeader = false;
         $this->editingSignerId = null;
         $this->editingManualPimpinanId = $id;
 
-        $user = User::findOrFail($id);
+        $user = $this->findScopedManualPimpinan($id);
         $this->signer_name = $user->name;
         $this->signer_nip = $user->nip ?? '';
         $this->signer_nik = $user->nik ?? '';
@@ -210,6 +230,12 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function saveSigner(): void
     {
+        $this->ensureAuthorized();
+
+        if (! $this->opd) {
+            abort(404, 'Data OPD tidak ditemukan.');
+        }
+
         $this->validate([
             'signer_name' => 'required|string|max:255',
             'signer_title' => 'required|string|max:255',
@@ -253,30 +279,56 @@ new #[Layout('layouts.app')] class extends Component {
             ]);
             session()->flash('message', 'Data Penandatangan berhasil diperbarui.');
         } elseif ($this->editingManualPimpinanId) {
-            $user = User::findOrFail($this->editingManualPimpinanId);
+            $user = $this->findScopedManualPimpinan($this->editingManualPimpinanId);
             $user->update([
                 'name' => trim($this->signer_name),
                 'nip' => $nip,
                 'nik' => $nik,
                 'jabatan' => $finalTitle,
                 'pangkat' => $this->signer_rank ? trim($this->signer_rank) : null,
-                'unit_name' => $this->signer_bidang ? trim($this->signer_bidang) : $user->unit_name,
+                'unit_name' => auth()->user()->hasActiveRole('admin')
+                    ? ($this->signer_bidang ? trim($this->signer_bidang) : $user->unit_name)
+                    : $user->unit_name,
             ]);
             session()->flash('message', 'Data Penandatangan Tambahan berhasil diperbarui.');
         }
 
-        // Sinkronisasi otomatis NIK ke seluruh posisi penandatangan/pimpinan yang memiliki NIP sama (misal: Kepala Bidang & Plt. Sekretaris)
+        // Sinkronisasi NIK lintas tabel dibatasi ke OPD terkait agar Admin OPD tidak menimpa data unit lain.
         if (!empty($nip) && !empty($nik)) {
-            OpdSigner::where('nip', $nip)->update(['nik' => $nik]);
-            Opd::where('leader_nip', $nip)->update(['leader_nik' => $nik]);
-            User::where('nip', $nip)->update(['nik' => $nik]);
+            if (auth()->user()->hasActiveRole('admin')) {
+                OpdSigner::where('nip', $nip)->update(['nik' => $nik]);
+                Opd::where('leader_nip', $nip)->update(['leader_nik' => $nik]);
+                User::where('nip', $nip)->update(['nik' => $nik]);
+            } else {
+                OpdSigner::where('opd_id', $this->opd->id)->where('nip', $nip)->update(['nik' => $nik]);
+                Opd::where('id', $this->opd->id)->where('leader_nip', $nip)->update(['leader_nik' => $nik]);
+                User::where('unit_name', $this->opd->name)->where('nip', $nip)->update(['nik' => $nik]);
+            }
         }
 
         $this->dispatch('close-modal', 'signer-form-modal');
     }
 
+    public function eselonBadgeClass(string $eselon): string
+    {
+        // Periksa III.a/III.b lebih dulu agar tidak tertangkap substring 'II'.
+        return match (true) {
+            str_contains($eselon, 'III.a') => 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
+            str_contains($eselon, 'III.b') => 'bg-sky-50 text-sky-700 border-sky-200/80',
+            str_contains($eselon, 'II') => 'bg-purple-50 text-purple-700 border-purple-200/80',
+            str_contains($eselon, 'IV') => 'bg-amber-50 text-amber-700 border-amber-200/80',
+            default => 'bg-slate-100 text-slate-700 border-slate-200',
+        };
+    }
+
     public function deleteSigner(int $id): void
     {
+        $this->ensureAuthorized();
+
+        if (! $this->opd) {
+            abort(404, 'Data OPD tidak ditemukan.');
+        }
+
         $signer = OpdSigner::where('opd_id', $this->opd->id)->findOrFail($id);
         $signer->delete();
         session()->flash('message', 'Penandatangan berhasil dihapus.');
@@ -415,7 +467,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[680px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left w-28">Eselon</th>
@@ -430,16 +482,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <tr class="bg-primary-50/20 hover:bg-primary-50/40 transition-colors">
                         <td class="py-4 px-6 whitespace-nowrap">
                             @if($opd->leader_eselon)
-                            @php
-                            $badgeClass = match(true) {
-                            str_contains($opd->leader_eselon, 'II') => 'bg-purple-50 text-purple-700 border-purple-200/80',
-                            str_contains($opd->leader_eselon, 'III.a') => 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-                            str_contains($opd->leader_eselon, 'III.b') => 'bg-sky-50 text-sky-700 border-sky-200/80',
-                            str_contains($opd->leader_eselon, 'IV') => 'bg-amber-50 text-amber-700 border-amber-200/80',
-                            default => 'bg-slate-100 text-slate-700 border-slate-200'
-                            };
-                            @endphp
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $this->eselonBadgeClass($opd->leader_eselon) }}">
                                 {{ $opd->leader_eselon }}
                             </span>
                             @else
@@ -481,7 +524,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     $wire.signer_eselon = @js($opd->leader_eselon ?: 'II.a');
                                     $dispatch('open-modal', 'signer-form-modal');
                                 "
-                                class="inline-flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer">
+                                class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer">
                                 <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                 </svg>
@@ -495,16 +538,7 @@ new #[Layout('layouts.app')] class extends Component {
                     <tr class="hover:bg-slate-50/80 transition-colors">
                         <td class="py-4 px-6 whitespace-nowrap">
                             @if($signer->eselon)
-                            @php
-                            $badgeClass = match(true) {
-                            str_contains($signer->eselon, 'II') => 'bg-purple-50 text-purple-700 border-purple-200/80',
-                            str_contains($signer->eselon, 'III.a') => 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-                            str_contains($signer->eselon, 'III.b') => 'bg-sky-50 text-sky-700 border-sky-200/80',
-                            str_contains($signer->eselon, 'IV') => 'bg-amber-50 text-amber-700 border-amber-200/80',
-                            default => 'bg-slate-100 text-slate-700 border-slate-200'
-                            };
-                            @endphp
-                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeClass }}">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold border {{ $this->eselonBadgeClass($signer->eselon) }}">
                                 {{ $signer->eselon }}
                             </span>
                             @else
@@ -543,14 +577,14 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.signer_eselon = @js($signer->eselon ?? 'III.a');
                                         $dispatch('open-modal', 'signer-form-modal');
                                     "
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer" 
+                                    class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer" 
                                     title="Edit">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
                                     </svg>
                                     <span>Edit</span>
                                 </button>
-                                <button type="button" wire:click="deleteSigner({{ $signer->id }})" wire:confirm="Hapus pejabat penandatangan ini?" class="inline-flex items-center justify-center p-1.5 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer" title="Hapus">
+                                <button type="button" wire:click="deleteSigner({{ $signer->id }})" wire:confirm="Hapus pejabat penandatangan ini?" aria-label="Hapus pejabat penandatangan" class="min-h-10 min-w-10 sm:min-h-9 sm:min-w-9 inline-flex items-center justify-center p-2 bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer" title="Hapus">
                                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                                     </svg>
@@ -587,7 +621,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[680px]">
                 <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                     <tr class="text-[11px] font-extrabold uppercase tracking-wider">
                         <th class="py-4 px-6 text-left">Nama & NIP</th>
@@ -629,7 +663,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.signer_eselon = 'Non-Eselon';
                                         $dispatch('open-modal', 'signer-form-modal');
                                     "
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer" 
+                                    class="min-h-10 sm:min-h-9 inline-flex items-center gap-1 px-2.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95 cursor-pointer" 
                                     title="Edit">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
@@ -656,7 +690,7 @@ new #[Layout('layouts.app')] class extends Component {
                         {{ $isEditingLeader ? 'Edit Kepala OPD' : ($editingManualPimpinanId ? 'Edit Penandatangan Tambahan' : 'Edit Penandatangan') }}
                     </h2>
                 </div>
-                <button type="button" x-on:click="$dispatch('close-modal', 'signer-form-modal')" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close-modal', 'signer-form-modal')" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>

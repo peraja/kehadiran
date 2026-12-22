@@ -89,7 +89,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function notifyEmptyContent(): void
     {
-        $this->addError('content', 'Uraikan catatan rapat terlebih dahulu sebelum menggunakan Notulen AI.');
+        $this->addError('content', 'Tulis catatan rapat dulu sebelum memakai Notulen AI.');
     }
 
     public function processAi(GeminiAiService $aiService): void
@@ -112,7 +112,7 @@ new #[Layout('layouts.app')] class extends Component {
         $rawText = trim((string) $this->content);
 
         if (empty($rawText) || mb_strlen($rawText) < 5) {
-            $this->aiErrorMessage = 'Editor notulen masih kosong. Uraikan catatan rapat terlebih dahulu.';
+            $this->aiErrorMessage = 'Editor notulen kosong. Tulis catatan rapat dulu.';
             $this->dispatch('ai-done');
             return;
         }
@@ -222,7 +222,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE Minutes Error: ' . $e->getMessage());
-            $this->errorMessage = 'Gagal memproses TTE. Silakan coba beberapa saat lagi.';
+            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -246,6 +246,8 @@ new #[Layout('layouts.app')] class extends Component {
             'minutes_signed_by' => null,
             'minutes_signed_path' => null,
         ]);
+
+        \App\Services\AuditLogger::log('unlock_tte', "Buka revisi Notulen: {$this->meeting->title}", $user);
 
         $this->meeting->refresh();
         $this->alertKey = hrtime(true);
@@ -336,14 +338,14 @@ new #[Layout('layouts.app')] class extends Component {
 
                 @if($meeting->status === 'completed' && $minutes && !empty($minutes->content))
                     @if($meeting->minutes_signed_at)
-                    <a href="{{ route('meetings.export.minutes', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 hover:border-emerald-400 active:scale-95 text-emerald-800 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-2xs gap-2" title="Unduh Dokumen Notulen TTE">
+                    <a href="{{ route('meetings.export.minutes', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 hover:border-emerald-400 active:scale-95 text-emerald-800 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm gap-2" title="Unduh Dokumen Notulen TTE">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
                         <span>Download PDF</span>
                     </a>
                     @else
-                    <a href="{{ route('meetings.export.minutes', $meeting->id) }}" target="_blank" class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm gap-2" title="Lihat Pratinjau Notulen">
+                    <a href="{{ route('meetings.export.minutes', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm gap-2" title="Lihat Pratinjau Notulen">
                         <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -361,7 +363,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
-                <span class="font-semibold text-amber-900">Notulen dikunci — sudah TTE.</span>
+                <span class="font-semibold text-amber-900">Notulen dikunci karena sudah TTE.</span>
             </div>
             @if($canEdit)
             <button wire:click="unlockForRevision"
@@ -375,7 +377,7 @@ new #[Layout('layouts.app')] class extends Component {
             @endif
         </div>
 
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
             <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{{ trim($content) }}</div>
         </div>
 
@@ -384,7 +386,7 @@ new #[Layout('layouts.app')] class extends Component {
         <form wire:submit="saveMinutes" @keydown.window.prevent.ctrl.s="$wire.saveMinutes()" @keydown.window.prevent.cmd.s="$wire.saveMinutes()" class="space-y-4">
             <div class="relative">
                 <textarea wire:model="content" id="content" rows="18"
-                    class="block w-full p-4 sm:p-5 rounded-2xl border border-slate-300 font-normal leading-relaxed text-slate-800 text-sm shadow-xs transition-colors duration-150 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:outline-none resize-y min-h-[380px] bg-white"
+                    class="block w-full p-4 sm:p-5 rounded-2xl border border-slate-300 font-normal leading-relaxed text-slate-800 text-sm shadow-sm transition-colors duration-150 focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:outline-none resize-y min-h-[380px] bg-white"
                     placeholder="1. Pembukaan&#10;&#10;2. Pembahasan&#10;&#10;3. Kesimpulan&#10;&#10;(Uraikan catatan rapat dan klik Notulen AI untuk merapikan)"></textarea>
             </div>
             @error('content') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
@@ -411,7 +413,7 @@ new #[Layout('layouts.app')] class extends Component {
         @else
         <!-- Read-Only Mode (Pegawai / Non-Penyelenggara) -->
         @if(!empty($content))
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs p-5 sm:p-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
             <div class="text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">{{ trim($content) }}</div>
         </div>
         @else
@@ -438,7 +440,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-base font-extrabold text-slate-900">
                     Notulen AI
                 </h2>
-                <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" title="Tutup">
+                <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" aria-label="Tutup" class="p-2.5 sm:p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" title="Tutup">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -478,14 +480,14 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl max-h-[55vh] sm:max-h-[420px] overflow-y-auto text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans select-text">{{ trim($aiResult) }}</div>
 
                 <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
-                    <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer text-center">
+                    <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">
                         Batal
                     </button>
                     <button type="button" 
                             x-on:click="$dispatch('close-modal', 'ai-minutes-modal')"
                             wire:click="applyAiMinutes"
                             wire:loading.attr="disabled"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer">
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
@@ -504,7 +506,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     Tanda Tangan Elektronik
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" wire:click="closeSignModal" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -573,12 +575,14 @@ new #[Layout('layouts.app')] class extends Component {
                             autofocus />
                         <button type="button"
                             @click="showPassphrase = !showPassphrase"
-                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none cursor-pointer"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg cursor-pointer"
+                            :aria-label="showPassphrase ? 'Sembunyikan passphrase' : 'Lihat passphrase'"
+                            :aria-pressed="showPassphrase.toString()"
                             :title="showPassphrase ? 'Sembunyikan Passphrase' : 'Lihat Passphrase'">
-                            <svg x-show="showPassphrase" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg aria-hidden="true" x-show="showPassphrase" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
                             </svg>
-                            <svg x-show="!showPassphrase" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg aria-hidden="true" x-show="!showPassphrase" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                             </svg>

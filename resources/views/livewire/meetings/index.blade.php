@@ -517,8 +517,8 @@ new #[Layout('layouts.app')] class extends Component {
     @endif
 
     <!-- Main 2-Tab Navigation -->
-    <div class="border-b border-slate-200">
-        <nav class="-mb-px flex space-x-6 sm:space-x-8" aria-label="Tabs" x-data="{ activeTab: @entangle('roleFilter').live }">
+    <div class="border-b border-slate-200 overflow-x-auto">
+        <nav class="-mb-px flex gap-4 sm:gap-8 min-w-max" aria-label="Tabs" x-data="{ activeTab: @entangle('roleFilter').live }">
             @if(auth()->user()->hasActiveRole('pimpinan'))
             <!-- Tab 1: Pimpinan (Rapat Ditandatangani) -->
             <button type="button"
@@ -567,31 +567,31 @@ new #[Layout('layouts.app')] class extends Component {
 
         <!-- Toolbar -->
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
                 <!-- Status Filter Pills -->
-                <div class="lg:col-span-7 xl:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
+                <div class="xl:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
                     <button @click="currentFilter = ''"
-                        :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
+                        :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         Semua
                         <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                     </button>
                     <button @click="currentFilter = 'scheduled'"
-                        :class="currentFilter === 'scheduled' ? 'bg-slate-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
+                        :class="currentFilter === 'scheduled' ? 'bg-slate-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'scheduled' ? 'bg-slate-300' : 'bg-slate-400'" class="w-1.5 h-1.5 rounded-full"></span>
                         Dijadwalkan
                         <span :class="currentFilter === 'scheduled' ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['scheduled'] }}</span>
                     </button>
                     <button @click="currentFilter = 'ongoing'"
-                        :class="currentFilter === 'ongoing' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
+                        :class="currentFilter === 'ongoing' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'ongoing' ? 'bg-rose-200' : 'bg-rose-500'" class="w-1.5 h-1.5 rounded-full"></span>
                         Berlangsung
                         <span :class="currentFilter === 'ongoing' ? 'bg-rose-700 text-rose-100' : 'bg-rose-100 text-rose-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['ongoing'] }}</span>
                     </button>
                     <button @click="currentFilter = 'completed'"
-                        :class="currentFilter === 'completed' ? 'bg-primary-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
+                        :class="currentFilter === 'completed' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'completed' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                         Selesai
@@ -600,7 +600,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <!-- Search Field & Reset -->
-                <div class="lg:col-span-5 xl:col-span-4 grid {{ $statusFilter ? 'grid-cols-[1fr_auto]' : 'grid-cols-1' }} gap-2.5 w-full">
+                <div class="xl:col-span-4 grid {{ $statusFilter ? 'grid-cols-[1fr_auto]' : 'grid-cols-1' }} gap-2.5 w-full">
                     <div class="relative w-full">
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                             <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -608,7 +608,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </svg>
                         </div>
                         <input wire:model.live.debounce.300ms="search" type="text"
-                            class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-2xs transition-colors bg-white placeholder:text-slate-400"
+                            class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                             placeholder="Cari agenda atau lokasi...">
                         @if($search)
                         <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
@@ -621,7 +621,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if($statusFilter)
                     <button wire:click="resetFilters"
-                        class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-2xs cursor-pointer shrink-0"
+                        class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
                         title="Reset filter status">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -654,7 +654,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     $pRole = $meeting->userParticipationRole(auth()->user());
                                 @endphp
                                 @if($pRole === 'penandatangan')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-indigo-50 text-indigo-700 border border-indigo-200/80 shadow-sm">
                                         Penandatangan
                                     </span>
                                 @endif
@@ -671,12 +671,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 $creatorName = $meeting->creator?->name;
                             @endphp
                             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                <span class="inline-flex items-center text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[280px] sm:max-w-md truncate cursor-default shadow-2xs"
+                                <span class="inline-flex items-center text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[280px] sm:max-w-md truncate cursor-default shadow-sm"
                                     title="{{ $opdName }}">
                                     <span class="truncate">{{ $opdName }}</span>
                                 </span>
                                 @if($creatorName)
-                                <span class="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[220px] truncate cursor-default shadow-2xs"
+                                <span class="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[220px] truncate cursor-default shadow-sm"
                                     title="Dibuat oleh {{ $creatorName }}">
                                     <span class="text-slate-400 mr-1 font-normal">Oleh</span>
                                     <span class="truncate">{{ $creatorName }}</span>
@@ -864,9 +864,9 @@ new #[Layout('layouts.app')] class extends Component {
                         @php
                             $leaderTitle = $opd?->leader_title ?: ($opd ? 'Kepala ' . $opd->name : 'Kepala OPD');
                         @endphp
-                        <option value="kepala_opd">{{ $leaderTitle }}{{ $opd?->leader_name ? ' — ' . $opd->leader_name : '' }}</option>
+                        <option value="kepala_opd">{{ $leaderTitle }}{{ $opd?->leader_name ? ', ' . $opd->leader_name : '' }}</option>
                         @foreach($opdSigners as $s)
-                        <option value="{{ $s->id }}">{{ $s->title }} — {{ $s->name }}</option>
+                        <option value="{{ $s->id }}">{{ $s->title }}, {{ $s->name }}</option>
                         @endforeach
                     </x-select>
                     @error('selected_signer_id') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror

@@ -167,7 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE Single Error: ' . $e->getMessage());
-            $this->errorMessage = 'Gagal memproses TTE. Silakan coba beberapa saat lagi.';
+            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -193,7 +193,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">Dokumen Rapat</h3>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="divide-y divide-slate-100 text-sm">
                     <!-- 1. Presensi -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between py-4 sm:py-4.5 px-4 sm:px-6 gap-3 sm:gap-6 hover:bg-slate-50/50 transition-colors">
@@ -203,14 +203,14 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
                             @if($meeting->hasDocumentContent('attendance'))
                                 @if($meeting->attendance_signed_at)
-                                <a href="{{ route('meetings.export.attendance', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 hover:border-emerald-400 rounded-xl text-sm font-bold transition-all shadow-2xs cursor-pointer" title="Unduh Dokumen Presensi TTE">
+                                <a href="{{ route('meetings.export.attendance', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 hover:border-emerald-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Unduh Dokumen Presensi TTE">
                                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                     </svg>
                                     <span>Download PDF</span>
                                 </a>
                                 @else
-                                <a href="{{ route('meetings.export.attendance', $meeting->id) }}" target="_blank" class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Lihat Pratinjau Presensi">
+                                <a href="{{ route('meetings.export.attendance', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Lihat Pratinjau Presensi">
                                     <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
@@ -240,14 +240,14 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
                             @if($meeting->hasDocumentContent('photos'))
                                 @if($meeting->photos_signed_at)
-                                <a href="{{ route('meetings.export.photos', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 hover:border-emerald-400 rounded-xl text-sm font-bold transition-all shadow-2xs cursor-pointer" title="Unduh Dokumen Dokumentasi TTE">
+                                <a href="{{ route('meetings.export.photos', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 hover:border-emerald-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Unduh Dokumen Dokumentasi TTE">
                                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                     </svg>
                                     <span>Download PDF</span>
                                 </a>
                                 @else
-                                <a href="{{ route('meetings.export.photos', $meeting->id) }}" target="_blank" class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Lihat Pratinjau Dokumentasi">
+                                <a href="{{ route('meetings.export.photos', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Lihat Pratinjau Dokumentasi">
                                     <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
@@ -277,14 +277,14 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto shrink-0">
                             @if($meeting->hasDocumentContent('minutes'))
                                 @if($meeting->minutes_signed_at)
-                                <a href="{{ route('meetings.export.minutes', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 hover:border-emerald-400 rounded-xl text-sm font-bold transition-all shadow-2xs cursor-pointer" title="Unduh Dokumen Notulen TTE">
+                                <a href="{{ route('meetings.export.minutes', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-800 border border-emerald-300 hover:border-emerald-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Unduh Dokumen Notulen TTE">
                                     <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                     </svg>
                                     <span>Download PDF</span>
                                 </a>
                                 @else
-                                <a href="{{ route('meetings.export.minutes', $meeting->id) }}" target="_blank" class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Lihat Pratinjau Notulen">
+                                <a href="{{ route('meetings.export.minutes', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="only:col-span-2 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 hover:border-slate-400 rounded-xl text-sm font-bold transition-all shadow-sm cursor-pointer" title="Lihat Pratinjau Notulen">
                                     <svg class="w-4 h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
@@ -316,7 +316,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h3 class="text-lg font-extrabold text-slate-900 tracking-tight">Informasi Rapat</h3>
             </div>
 
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="divide-y divide-slate-100 text-sm">
                     <!-- Agenda -->
                     <div class="flex flex-col sm:flex-row sm:items-start py-4 px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">

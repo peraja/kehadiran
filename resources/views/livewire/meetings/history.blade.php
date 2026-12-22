@@ -152,7 +152,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </svg>
                     </div>
                     <input wire:model.live.debounce.300ms="search" type="text"
-                        class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-2xs transition-colors bg-white placeholder:text-slate-400"
+                        class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                         placeholder="Cari agenda atau lokasi...">
                     @if($search)
                     <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
@@ -167,7 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <!-- OPD Dropdown -->
                 <div class="relative sm:col-span-1 {{ $opdCol }} w-full">
                     <x-select wire:model.live="selected_opd_id"
-                        class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-3 pr-8 py-2 text-base sm:text-sm font-semibold text-slate-700 focus:border-primary-500 focus:ring-primary-500 shadow-2xs transition-colors cursor-pointer appearance-none truncate">
+                        class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-3 pr-8 py-2 text-base sm:text-sm font-semibold text-slate-700 focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors cursor-pointer appearance-none truncate">
                         <option value="">Semua OPD</option>
                         @foreach($allOpds as $opd)
                         <option value="{{ $opd->id }}">{{ $opd->name }}</option>
@@ -182,7 +182,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @endif
 
                 <!-- Date Range Container -->
-                <div class="{{ $isAdmin ? 'sm:col-span-1' : 'sm:col-span-2' }} {{ $dateCol }} grid grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-2xs overflow-hidden h-10 divide-x divide-slate-200 w-full">
+                <div class="{{ $isAdmin ? 'sm:col-span-1' : 'sm:col-span-2' }} {{ $dateCol }} grid grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden h-10 divide-x divide-slate-200 w-full">
                     <div class="flex items-center px-2.5 py-1 gap-1.5 min-w-0">
                         <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0">Dari</span>
                         <input wire:model.live="date_from" type="date"
@@ -199,7 +199,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <!-- Reset Button -->
                 <div class="sm:col-span-2 lg:col-span-1 flex items-center">
                     <button wire:click="resetFilters"
-                        class="h-10 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-2xs cursor-pointer"
+                        class="h-10 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer"
                         title="Reset semua filter">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -241,12 +241,12 @@ new #[Layout('layouts.app')] class extends Component {
                                 $creatorName = $meeting->creator?->name;
                             @endphp
                             <div class="mt-1.5 flex flex-wrap items-center gap-1.5">
-                                <span class="inline-flex items-center text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[280px] sm:max-w-md truncate cursor-default shadow-2xs"
+                                <span class="inline-flex items-center text-[11px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200/80 transition-colors border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[280px] sm:max-w-md truncate cursor-default shadow-sm"
                                     title="{{ $opdName }}">
                                     <span class="truncate">{{ $opdName }}</span>
                                 </span>
                                 @if($creatorName)
-                                <span class="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[220px] truncate cursor-default shadow-2xs"
+                                <span class="inline-flex items-center text-[11px] font-medium text-slate-600 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded-md max-w-[220px] truncate cursor-default shadow-sm"
                                     title="Dibuat oleh {{ $creatorName }}">
                                     <span class="text-slate-400 mr-1 font-normal">Oleh</span>
                                     <span class="truncate">{{ $creatorName }}</span>

@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Volt\Component;
+use App\Models\MeetingAttendance;
 use App\Models\Opd;
 use App\Models\OpdSigner;
 use App\Models\User;
@@ -57,8 +58,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->resetPage();
     }
 
+    protected function ensureAdmin(): void
+    {
+        if (! auth()->user()?->hasActiveRole('admin')) {
+            abort(403, 'Akses khusus Super Admin.');
+        }
+    }
+
     public function openAddModal()
     {
+        $this->ensureAdmin();
         $this->resetValidation();
         $this->reset(['userId', 'name', 'nip', 'nik', 'password', 'unit_name', 'jabatan', 'pangkat', 'apiSynced', 'apiStatusMessage']);
         $this->roles = ['pegawai'];
@@ -74,6 +83,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function openEditModal($id)
     {
+        $this->ensureAdmin();
         $this->resetValidation();
         $this->reset(['apiSynced', 'apiStatusMessage']);
         $user = User::findOrFail($id);
@@ -97,17 +107,18 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function checkNipFromApi()
     {
+        $this->ensureAdmin();
         $this->resetValidation('nip');
         $this->apiSynced = false;
         $this->apiStatusMessage = '';
 
         $nip = trim($this->nip);
         if (empty($nip)) {
-            $this->addError('nip', 'Silakan ketikkan NIP terlebih dahulu.');
+            $this->addError('nip', 'Isi NIP dulu.');
             return;
         }
 
-        $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+        $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
         $timeout = config('services.simpeg.timeout', 10);
 
         try {
@@ -157,6 +168,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function saveUser()
     {
+        $this->ensureAdmin();
+
         $rules = [
             'name' => 'required|string|max:255',
             'nip' => 'required|string|max:30|unique:users,nip,' . ($this->isEdit ? $this->userId : 'NULL') . ',id',
@@ -256,6 +269,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function deleteUser($id)
     {
+        $this->ensureAdmin();
+
         if ($id == auth()->id()) {
             session()->flash('error', 'Tidak dapat menghapus akun sendiri.');
             return;
@@ -365,36 +380,36 @@ new #[Layout('layouts.app')] class extends Component {
         <!-- Toolbar -->
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50 space-y-4">
             <!-- Filter Pills (Grid) -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 w-full" x-data="{ currentFilter: @entangle('roleFilter').live }">
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 w-full" x-data="{ currentFilter: @entangle('roleFilter').live }">
                 <button @click="currentFilter = ''" 
-                    :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
+                    :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     Semua
                     <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                 </button>
                 <button @click="currentFilter = 'admin'" 
-                    :class="currentFilter === 'admin' ? 'bg-purple-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700'"
+                    :class="currentFilter === 'admin' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-purple-300 hover:bg-purple-50 hover:text-purple-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'admin' ? 'bg-purple-200' : 'bg-purple-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Super Admin
                     <span :class="currentFilter === 'admin' ? 'bg-purple-700 text-purple-100' : 'bg-purple-100 text-purple-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['admin'] }}</span>
                 </button>
                 <button @click="currentFilter = 'pimpinan'" 
-                    :class="currentFilter === 'pimpinan' ? 'bg-indigo-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'"
+                    :class="currentFilter === 'pimpinan' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'pimpinan' ? 'bg-indigo-200' : 'bg-indigo-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Pimpinan
                     <span :class="currentFilter === 'pimpinan' ? 'bg-indigo-700 text-indigo-100' : 'bg-indigo-100 text-indigo-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['pimpinan'] }}</span>
                 </button>
                 <button @click="currentFilter = 'admin_opd'" 
-                    :class="currentFilter === 'admin_opd' ? 'bg-primary-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
+                    :class="currentFilter === 'admin_opd' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'admin_opd' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Admin OPD
                     <span :class="currentFilter === 'admin_opd' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['admin_opd'] }}</span>
                 </button>
                 <button @click="currentFilter = 'pegawai'" 
-                    :class="currentFilter === 'pegawai' ? 'bg-slate-700 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
+                    :class="currentFilter === 'pegawai' ? 'bg-slate-700 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'pegawai' ? 'bg-slate-300' : 'bg-slate-400'" class="w-1.5 h-1.5 rounded-full"></span>
                     Pegawai
@@ -411,10 +426,10 @@ new #[Layout('layouts.app')] class extends Component {
                         </svg>
                     </div>
                     <input wire:model.live.debounce.300ms="search" type="text"
-                        class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-2xs transition-colors bg-white placeholder:text-slate-400"
+                        class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                         placeholder="Cari nama, NIP, atau OPD...">
                     @if($search)
-                    <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
+                    <button wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
                         <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -424,7 +439,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 @if($roleFilter)
                 <button wire:click="resetFilters"
-                    class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-2xs cursor-pointer shrink-0"
+                    class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
                     title="Reset semua filter">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -507,13 +522,14 @@ new #[Layout('layouts.app')] class extends Component {
                                         $dispatch('open-modal', 'user-form-modal');
                                     "
                                     class="p-2 text-slate-400 hover:text-primary-700 hover:bg-primary-50 rounded-xl active:scale-95 transition-all cursor-pointer" 
+                                    aria-label="Edit pengguna {{ $u->name }}"
                                     title="Edit Pengguna">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                                     </svg>
                                 </button>
                                 @if($u->id !== auth()->id())
-                                <button wire:click="deleteUser({{ $u->id }})" wire:confirm="Hapus pengguna {{ $u->name }}?" class="p-2 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl active:scale-95 transition-all cursor-pointer" title="Hapus Pengguna">
+                                <button wire:click="deleteUser({{ $u->id }})" wire:confirm="Hapus pengguna {{ $u->name }}?" aria-label="Hapus pengguna {{ $u->name }}" class="p-2 text-slate-400 hover:text-rose-700 hover:bg-rose-50 rounded-xl active:scale-95 transition-all cursor-pointer" title="Hapus Pengguna">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                     </svg>
@@ -580,7 +596,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     {{ $isEdit ? 'Edit Pengguna' : 'Tambah Pengguna' }}
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -663,7 +679,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-xs font-medium text-emerald-600 truncate">{{ $unit_name }}</p>
                         @endif
                     </div>
-                    <span class="shrink-0 flex items-center justify-center w-7 h-7 bg-emerald-500 text-white rounded-xl shadow-xs" title="Terverifikasi SIMPEG">
+                    <span class="shrink-0 flex items-center justify-center w-7 h-7 bg-emerald-500 text-white rounded-xl shadow-sm" title="Terverifikasi SIMPEG">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                         </svg>
@@ -679,26 +695,26 @@ new #[Layout('layouts.app')] class extends Component {
                     <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
                         @if(auth()->user()->hasActiveRole('admin'))
                         <!-- Super Admin -->
-                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('admin', $roles) ? 'bg-purple-50 text-purple-900 border-purple-300 ring-2 ring-purple-500/20 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('admin', $roles) ? 'bg-purple-50 text-purple-900 border-purple-300 ring-2 ring-purple-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
                             <input type="checkbox" wire:model.live="roles" value="admin" class="w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-slate-300">
                             <span>Super Admin</span>
                         </label>
                         @endif
 
                         <!-- Pimpinan -->
-                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('pimpinan', $roles) ? 'bg-indigo-50 text-indigo-900 border-indigo-300 ring-2 ring-indigo-500/20 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('pimpinan', $roles) ? 'bg-indigo-50 text-indigo-900 border-indigo-300 ring-2 ring-indigo-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
                             <input type="checkbox" wire:model.live="roles" value="pimpinan" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300">
                             <span>Pimpinan</span>
                         </label>
 
                         <!-- Admin OPD -->
-                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('admin_opd', $roles) ? 'bg-emerald-50 text-emerald-900 border-emerald-300 ring-2 ring-emerald-500/20 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('admin_opd', $roles) ? 'bg-emerald-50 text-emerald-900 border-emerald-300 ring-2 ring-emerald-500/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
                             <input type="checkbox" wire:model.live="roles" value="admin_opd" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300">
                             <span>Admin OPD</span>
                         </label>
 
                         <!-- Pegawai -->
-                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('pegawai', $roles) ? 'bg-slate-100 text-slate-900 border-slate-300 ring-2 ring-slate-400/20 shadow-2xs' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 sm:px-3.5 rounded-xl border cursor-pointer select-none transition-all text-xs font-bold {{ in_array('pegawai', $roles) ? 'bg-slate-100 text-slate-900 border-slate-300 ring-2 ring-slate-400/20 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50' }}">
                             <input type="checkbox" wire:model.live="roles" value="pegawai" class="w-4 h-4 rounded text-slate-700 focus:ring-slate-500 border-slate-300">
                             <span>Pegawai</span>
                         </label>

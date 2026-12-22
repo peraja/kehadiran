@@ -94,7 +94,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $throttleKey = 'check-nip:' . $ip;
         if (RateLimiter::tooManyAttempts($throttleKey, 20)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            $this->addError('nip', "Terlalu banyak percobaan cek NIP. Silakan tunggu {$seconds} detik.");
+            $this->addError('nip', "Terlalu banyak percobaan cek NIP. Tunggu {$seconds} detik.");
             return;
         }
         RateLimiter::hit($throttleKey, 60);
@@ -114,7 +114,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $simpegFound = false;
 
         // 1. Check official SIMPEG API (for fresh profile, child unit & registration)
-        $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+        $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
         $timeout = (int) config('services.simpeg.timeout', 5);
 
         try {
@@ -251,7 +251,7 @@ new #[Layout('layouts.guest')] class extends Component {
         if (!$user) {
             $this->nip_checked = false;
             if (isset($pegawaiResponse) && ($pegawaiResponse->status() === 429 || $pegawaiResponse->serverError())) {
-                $this->addError('nip', 'Koneksi SIMPEG sedang sibuk. Silakan coba beberapa saat lagi.');
+                $this->addError('nip', 'SIMPEG sedang sibuk. Coba lagi sebentar.');
             } else {
                 $this->addError('nip', 'NIP tidak ditemukan.');
             }
@@ -271,7 +271,7 @@ new #[Layout('layouts.guest')] class extends Component {
             $this->employee_unit = $existingAttendance->guest_agency ?: ($displayUnit ?: ($user->unit_name ?: 'Pemkab Sinjai'));
             $this->employee_jabatan = $existingAttendance->guest_position ?: ($user->jabatan ?: 'Pegawai');
             $this->recorded_time = $existingAttendance->check_in ? $existingAttendance->check_in->format('H:i') . ' WITA' : now()->format('H:i') . ' WITA';
-            $this->message = 'Presensi sudah tercatat sebelumnya.';
+            $this->message = 'Presensi sudah tercatat.';
             return;
         }
 
@@ -288,7 +288,7 @@ new #[Layout('layouts.guest')] class extends Component {
         $throttleKey = 'checkin-submit:' . $ip . ':' . $this->meeting->id;
         if (RateLimiter::tooManyAttempts($throttleKey, 15)) {
             $seconds = RateLimiter::availableIn($throttleKey);
-            $this->addError('signature', "Terlalu banyak pengiriman presensi. Silakan tunggu {$seconds} detik.");
+            $this->addError('signature', "Terlalu banyak pengiriman presensi. Tunggu {$seconds} detik.");
             return;
         }
         RateLimiter::hit($throttleKey, 60);
@@ -299,21 +299,33 @@ new #[Layout('layouts.guest')] class extends Component {
 
         try {
             if (!empty($signatureData)) {
-                // If data contains '|', it's the raw coordinates format: width|height|pathData
                 if (str_contains($signatureData, '|')) {
                     $parts = explode('|', $signatureData, 3);
-                    if (count($parts) === 3) {
-                        $w = (int)$parts[0];
-                        $h = (int)$parts[1];
-                        $path = $parts[2];
-                        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '.$w.' '.$h.'"><path d="'.$path.'" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-                        $this->signature = 'data:image/svg+xml;base64,' . base64_encode($svg);
-                    } else {
-                        $this->signature = $signatureData;
+                    if (count($parts) !== 3) {
+                        $this->addError('signature', 'Format tanda tangan tidak valid.');
+                        return;
                     }
-                } else {
+
+                    $w = (int) $parts[0];
+                    $h = (int) $parts[1];
+                    $path = trim($parts[2]);
+
+                    // Batasi dimensi dan perintah path SVG agar tidak menyisipkan atribut atau tag berbahaya.
+                    if ($w <= 0 || $w > 4000 || $h <= 0 || $h > 4000 || $path === '' || ! preg_match('/^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/', $path)) {
+                        $this->addError('signature', 'Format tanda tangan tidak valid. Ulangi tanda tangan.');
+                        return;
+                    }
+
+                    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '.$w.' '.$h.'"><path d="'.$path.'" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+                    $this->signature = 'data:image/svg+xml;base64,' . base64_encode($svg);
+                } elseif (preg_match('/^data:image\/(png|jpeg);base64,[A-Za-z0-9+\/=]+$/', $signatureData)) {
                     $this->signature = $signatureData;
+                } else {
+                    $this->addError('signature', 'Format tanda tangan tidak valid. Ulangi tanda tangan.');
+                    return;
                 }
+            } else {
+                $this->signature = '';
             }
 
             if ($this->meeting->status !== 'ongoing') {
@@ -333,7 +345,7 @@ new #[Layout('layouts.guest')] class extends Component {
                 ]);
 
                 if (!$this->nip_checked) {
-                    $this->addError('nip', 'Silakan cek NIP terlebih dahulu.');
+                    $this->addError('nip', 'Cek NIP dulu sebelum mengirim presensi.');
                     return;
                 }
 
@@ -346,7 +358,7 @@ new #[Layout('layouts.guest')] class extends Component {
                         $this->employee_unit = $existingAttendance->user?->unit_name ?: 'Pemkab Sinjai';
                         $this->employee_jabatan = $existingAttendance->user?->jabatan ?: 'Pegawai';
                         $this->recorded_time = $existingAttendance->check_in ? $existingAttendance->check_in->format('H:i') . ' WITA' : $this->recorded_time;
-                        $this->message = 'Presensi sudah tercatat sebelumnya.';
+                        $this->message = 'Presensi sudah tercatat.';
                         return;
                     }
 
@@ -373,7 +385,7 @@ new #[Layout('layouts.guest')] class extends Component {
                         $this->employee_unit = $existingAttendance->guest_agency;
                         $this->employee_jabatan = $existingAttendance->guest_position ?: '';
                         $this->recorded_time = $existingAttendance->check_in ? $existingAttendance->check_in->format('H:i') . ' WITA' : $this->recorded_time;
-                        $this->message = 'Presensi sudah tercatat sebelumnya.';
+                        $this->message = 'Presensi sudah tercatat.';
                         return;
                     }
 
@@ -414,7 +426,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     $this->employee_unit = $existingGuest->guest_agency;
                     $this->employee_jabatan = $existingGuest->guest_position ?: '';
                     $this->recorded_time = $existingGuest->check_in ? $existingGuest->check_in->format('H:i') . ' WITA' : $this->recorded_time;
-                    $this->message = 'Presensi sudah tercatat sebelumnya.';
+                    $this->message = 'Presensi sudah tercatat.';
                     return;
                 }
 
@@ -460,7 +472,7 @@ new #[Layout('layouts.guest')] class extends Component {
             {{ $meeting->title }}
         </h2>
         <div class="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs sm:text-sm font-medium text-slate-500">
-            <span>{{ $meeting->date ? $meeting->date->translatedFormat('l, d F Y') : '-' }}</span>
+            <span>{{ $meeting->date ? $meeting->date->locale('id')->translatedFormat('l, d F Y') : '-' }}</span>
             <span class="hidden sm:inline text-slate-300">&bull;</span>
             <span class="break-words">{{ $meeting->location }}</span>
         </div>
@@ -571,7 +583,7 @@ new #[Layout('layouts.guest')] class extends Component {
                             @endif
                         @endif
                     </div>
-                    <span class="shrink-0 flex items-center justify-center w-7 h-7 bg-emerald-500 text-white rounded-xl shadow-xs" title="Terverifikasi SIMPEG">
+                    <span class="shrink-0 flex items-center justify-center w-7 h-7 bg-emerald-500 text-white rounded-xl shadow-sm" title="Terverifikasi SIMPEG">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
                         </svg>
@@ -586,7 +598,7 @@ new #[Layout('layouts.guest')] class extends Component {
                     </label>
                     <div class="space-y-2">
                         @foreach($available_roles as $idx => $role)
-                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer {{ $selected_role_index === $idx ? 'bg-white border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs' : 'bg-emerald-50/50 border-emerald-200/80 hover:bg-white' }}">
+                        <label class="flex items-start gap-2.5 p-2.5 rounded-xl border transition-all cursor-pointer {{ $selected_role_index === $idx ? 'bg-white border-emerald-500 ring-2 ring-emerald-500/20 shadow-sm' : 'bg-emerald-50/50 border-emerald-200/80 hover:bg-white' }}">
                             <input type="radio" name="selected_role" wire:click="selectRole({{ $idx }})" value="{{ $idx }}" {{ $selected_role_index === $idx ? 'checked' : '' }} class="mt-0.5 text-emerald-600 focus:ring-emerald-500 cursor-pointer">
                             <div class="flex-1 text-xs">
                                 <div class="font-extrabold text-slate-900 leading-tight">{{ $role['jabatan'] }}</div>
@@ -625,7 +637,7 @@ new #[Layout('layouts.guest')] class extends Component {
             <div>
                 <div class="flex items-center justify-between mb-3">
                     <label class="block text-sm font-extrabold text-slate-900">Tanda Tangan</label>
-                    <button type="button" @click="clearSignature" class="text-xs font-bold text-rose-600 hover:text-rose-700 active:scale-95 transition flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-xl cursor-pointer">
+                    <button type="button" @click="clearSignature" class="min-h-9 text-xs font-bold text-rose-600 hover:text-rose-700 active:scale-95 transition inline-flex items-center gap-1 bg-rose-50 px-3 py-1.5 rounded-xl cursor-pointer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
@@ -685,12 +697,12 @@ new #[Layout('layouts.guest')] class extends Component {
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Presensi Berhasil!</h3>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Presensi Tercatat</h3>
             @endif
         </div>
 
         @if($employee_name)
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-left divide-y divide-slate-100 shadow-2xs">
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-left divide-y divide-slate-100 shadow-sm">
             <div class="py-2.5 flex justify-between items-center gap-4">
                 <span class="text-slate-500 font-medium text-sm">Nama Lengkap</span>
                 <span class="font-bold text-slate-900 text-right">{{ $employee_name }}</span>
@@ -712,7 +724,7 @@ new #[Layout('layouts.guest')] class extends Component {
         <div class="p-5 bg-slate-50 border border-slate-200 rounded-2xl text-left space-y-3">
             <div>
                 <h4 class="text-sm font-bold text-slate-900">Survei Kepuasan Masyarakat (SKM)</h4>
-                <p class="text-xs text-slate-500 mt-0.5">Bantu kami meningkatkan kualitas layanan melalui survei singkat.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Isi survei untuk menilai layanan rapat kami.</p>
             </div>
 
             <a href="{{ $skmUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex justify-center items-center px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl font-bold text-sm transition-all shadow-sm w-full gap-2">
@@ -725,7 +737,7 @@ new #[Layout('layouts.guest')] class extends Component {
         @endif
 
         <div>
-            <a href="{{ route('meetings.check-in', $meeting->id) }}" wire:navigate class="inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 active:scale-95 text-slate-700 rounded-xl font-bold text-sm transition-all shadow-xs w-full gap-2">
+            <a href="{{ route('meetings.check-in', $meeting->id) }}" wire:navigate class="inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 active:scale-95 text-slate-700 rounded-xl font-bold text-sm transition-all shadow-sm w-full gap-2">
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                 </svg>
@@ -746,7 +758,7 @@ new #[Layout('layouts.guest')] class extends Component {
         </div>
 
         <div>
-            <a href="{{ url('/') }}" class="inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 active:scale-95 text-slate-700 rounded-xl font-bold text-sm transition-all shadow-xs w-full gap-2">
+            <a href="{{ url('/') }}" class="inline-flex justify-center items-center px-5 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 active:scale-95 text-slate-700 rounded-xl font-bold text-sm transition-all shadow-sm w-full gap-2">
                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>

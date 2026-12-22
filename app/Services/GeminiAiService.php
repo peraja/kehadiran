@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Meeting;
-use App\Models\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -72,16 +71,18 @@ class GeminiAiService
 
         foreach ($this->models as $modelName) {
             try {
-                $url = "{$this->baseUrl}/{$modelName}:generateContent?key={$key}";
-                $response = Http::timeout(10)->post($url, [
-                    'contents' => [
-                        [
-                            'parts' => [
-                                ['text' => 'Halo, ini uji koneksi API eRapat Pemkab Sinjai. Balas dengan: KONEKSI_BERHASIL']
+                $url = "{$this->baseUrl}/{$modelName}:generateContent";
+                $response = Http::timeout(10)
+                    ->withHeaders(['x-goog-api-key' => $key])
+                    ->post($url, [
+                        'contents' => [
+                            [
+                                'parts' => [
+                                    ['text' => 'Halo, ini uji koneksi API eRapat Pemkab Sinjai. Balas dengan: KONEKSI_BERHASIL']
+                                ]
                             ]
                         ]
-                    ]
-                ]);
+                    ]);
 
                 if ($response->successful()) {
                     return [
@@ -95,14 +96,14 @@ class GeminiAiService
                 $lastError = $errorData['error']['message'] ?? ('HTTP ' . $response->status());
                 Log::warning("Gemini testConnection model '{$modelName}' failed: {$lastError}. Trying fallback...");
             } catch (\Exception $e) {
-                $lastError = $e->getMessage();
-                Log::warning("Gemini testConnection model '{$modelName}' exception: {$lastError}. Trying fallback...");
+                $lastError = 'Koneksi gagal';
+                Log::warning("Gemini testConnection model '{$modelName}' exception.");
             }
         }
 
         return [
             'success' => false,
-            'message' => 'Gagal terhubung ke Gemini API: ' . $lastError,
+            'message' => 'Gagal terhubung ke Gemini API.',
         ];
     }
 
@@ -169,8 +170,10 @@ class GeminiAiService
 
         foreach ($this->models as $modelName) {
             try {
-                $url = "{$this->baseUrl}/{$modelName}:generateContent?key={$apiKey}";
-                $response = Http::timeout(25)->post($url, $payload);
+                $url = "{$this->baseUrl}/{$modelName}:generateContent";
+                $response = Http::timeout(25)
+                    ->withHeaders(['x-goog-api-key' => $apiKey])
+                    ->post($url, $payload);
 
                 if ($response->successful()) {
                     $data = $response->json();
@@ -212,7 +215,7 @@ class GeminiAiService
         $userFriendlyMessage = 'Gagal menyusun notulen AI. Silakan coba lagi.';
         if (str_contains($lastError, 'quota') || str_contains($lastError, 'RESOURCE_EXHAUSTED')) {
             $userFriendlyMessage = 'Kuota API Gemini telah habis. Silakan coba beberapa saat lagi.';
-        } elseif (str_contains($lastError, 'API key') || str_contains($lastError, 'INVALID_ARGUMENT')) {
+        } elseif (str_contains($lastError, 'API key') || str_contains($lastError, 'API_KEY_INVALID')) {
             $userFriendlyMessage = 'API Key Gemini tidak valid.';
         }
 

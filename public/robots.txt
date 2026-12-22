@@ -1,2 +1,13 @@
 User-agent: *
-Disallow:
+Disallow: /login
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /users
+Disallow: /opd
+Disallow: /settings
+Disallow: /audit-logs
+Disallow: /session/
+Disallow: /meetings/*/check-in
+Disallow: /meetings/*/upload-dokumentasi/
+Disallow: /meetings/*/verify/
+Allow: /

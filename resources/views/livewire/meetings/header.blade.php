@@ -187,7 +187,7 @@ new class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE All Error: ' . $e->getMessage());
-            $this->errorMessage = 'Gagal memproses TTE. Silakan coba beberapa saat lagi.';
+            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -462,7 +462,7 @@ new class extends Component {
 
         // Blokir semua perubahan jika ada dokumen yang sudah TTE
         if ($this->signerLocked) {
-            session()->flash('error', 'Rapat dikunci karena dokumen telah TTE. Buka revisi terlebih dahulu.');
+            session()->flash('error', 'Rapat dikunci karena dokumen sudah TTE. Buka revisi dulu.');
             $this->dispatch('close-modal', 'edit-meeting-modal');
             return;
         }
@@ -626,7 +626,7 @@ new class extends Component {
                     <span>Selesaikan</span>
                 </button>
 
-                <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'qr-presensi-modal')" class="col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'qr-presensi-modal')" class="col-span-1 sm:flex-none inline-flex justify-center items-center px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg class="w-5 h-5 text-primary-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                     </svg>
@@ -642,7 +642,7 @@ new class extends Component {
                 @endif
 
                 @if($showEditMeeting)
-                <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'edit-meeting-modal')" class="{{ $meeting->status === 'ongoing' ? 'col-span-1' : 'col-span-2' }} sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-4 sm:px-6 py-2.5 sm:py-3.5 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
+                <button x-data="" x-on:click.prevent="$dispatch('open-modal', 'edit-meeting-modal')" class="{{ $meeting->status === 'ongoing' ? 'col-span-1' : 'col-span-2' }} sm:col-span-1 sm:flex-none inline-flex justify-center items-center px-3 sm:px-6 py-2.5 sm:py-3.5 bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl sm:rounded-2xl font-extrabold text-sm sm:text-base transition-all shadow-sm gap-2 sm:gap-2.5 whitespace-nowrap cursor-pointer">
                     <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path>
                     </svg>
@@ -662,7 +662,7 @@ new class extends Component {
                     Edit Rapat
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button wire:click="deleteMeeting" wire:confirm="Hapus rapat ini beserta seluruh datanya?" class="inline-flex items-center px-3 py-1.5 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors">
+                    <button wire:click="deleteMeeting" wire:confirm="Hapus rapat ini beserta seluruh datanya?" class="min-h-10 inline-flex items-center px-3 py-2 bg-rose-50 text-rose-600 hover:bg-rose-100 rounded-xl text-xs font-bold transition-colors">
                         <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
@@ -679,7 +679,7 @@ new class extends Component {
             @if($this->signerLocked)
             <div class="flex items-center gap-2.5 p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 font-medium mb-5">
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span>Rapat dikunci — ada dokumen yang sudah TTE. Buka revisi untuk mengedit.</span>
+                <span>Rapat dikunci karena ada dokumen sudah TTE. Buka revisi untuk mengedit.</span>
             </div>
             @endif
 
@@ -789,9 +789,9 @@ new class extends Component {
                         @php
                             $leaderTitle = $opd?->leader_title ?: ($opd ? 'Kepala ' . $opd->name : 'Kepala OPD');
                         @endphp
-                        <option value="kepala_opd">{{ $leaderTitle }}{{ $opd?->leader_name ? ' — ' . $opd->leader_name : '' }}</option>
+                        <option value="kepala_opd">{{ $leaderTitle }}{{ $opd?->leader_name ? ', ' . $opd->leader_name : '' }}</option>
                         @foreach($opdSigners as $s)
-                        <option value="{{ $s->id }}">{{ $s->title }} — {{ $s->name }}</option>
+                        <option value="{{ $s->id }}">{{ $s->title }}, {{ $s->name }}</option>
                         @endforeach
                     </x-select>
                 </div>
@@ -860,7 +860,7 @@ new class extends Component {
                     <button type="button" @click="copyLink" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2">
                         <span x-text="copied ? 'Tersalin!' : 'Salin Link'"></span>
                     </button>
-                    <a href="{{ route('meetings.check-in', $meeting->id) }}" target="_blank" class="flex-1 inline-flex items-center justify-center py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
+                    <a href="{{ route('meetings.check-in', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white text-sm font-bold rounded-xl shadow-sm transition-all">
                         Buka Link &rarr;
                     </a>
                 </div>
@@ -873,7 +873,7 @@ new class extends Component {
                     </svg>
                 </div>
                 <p class="font-extrabold text-amber-900 text-lg">Presensi Belum Dibuka</p>
-                <p class="text-sm font-medium text-amber-800 mt-2">Silakan mulai rapat untuk membuka sesi presensi.</p>
+                <p class="text-sm font-medium text-amber-800 mt-2">Mulai rapat untuk membuka presensi.</p>
             </div>
             @else
             <div class="p-8 bg-slate-50 border border-slate-200 rounded-2xl text-center">

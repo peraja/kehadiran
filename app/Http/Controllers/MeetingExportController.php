@@ -37,7 +37,7 @@ class MeetingExportController extends Controller
         }
 
         if ($user->hasActiveRole('admin_opd')) {
-            if ($user->unit_name === $meeting->creator?->unit_name || $user->unit_name === $meeting->opd?->name) {
+            if (! empty($user->unit_name) && ($user->unit_name === $meeting->creator?->unit_name || $user->unit_name === $meeting->opd?->name)) {
                 return;
             }
         }
@@ -186,29 +186,42 @@ class MeetingExportController extends Controller
     {
         $type = strtolower($type);
 
-        switch ($type) {
-            case 'presensi':
-            case 'attendance':
-                if (!$meeting->attendance_signed_at) {
-                    abort(404, 'Dokumen presensi belum ditandatangani secara elektronik.');
-                }
-                return $this->serveDocument($meeting, 'Presensi', $meeting->attendance_signed_path, 'exports.meeting-attendance', true);
+        [$signedAt, $signedPath, $prefix, $missingMessage] = match ($type) {
+            'presensi', 'attendance' => [
+                $meeting->attendance_signed_at,
+                $meeting->attendance_signed_path,
+                'Presensi',
+                'Dokumen presensi belum ditandatangani secara elektronik.',
+            ],
+            'dokumentasi', 'photos' => [
+                $meeting->photos_signed_at,
+                $meeting->photos_signed_path,
+                'Dokumentasi',
+                'Dokumen dokumentasi belum ditandatangani secara elektronik.',
+            ],
+            'notulen', 'minutes' => [
+                $meeting->minutes_signed_at,
+                $meeting->minutes_signed_path,
+                'Notulen',
+                'Dokumen notulen rapat belum ditandatangani secara elektronik.',
+            ],
+            default => abort(404, 'Jenis dokumen tidak valid.'),
+        };
 
-            case 'dokumentasi':
-            case 'photos':
-                if (!$meeting->photos_signed_at) {
-                    abort(404, 'Dokumen dokumentasi belum ditandatangani secara elektronik.');
-                }
-                return $this->serveDocument($meeting, 'Dokumentasi', $meeting->photos_signed_path, 'exports.meeting-documentation', true);
-
-            case 'notulen':
-            case 'minutes':
-            default:
-                if (!$meeting->minutes_signed_at) {
-                    abort(404, 'Dokumen notulen rapat belum ditandatangani secara elektronik.');
-                }
-                return $this->serveDocument($meeting, 'Notulen', $meeting->minutes_signed_path, 'exports.meeting-minutes', true);
+        if (! $signedAt) {
+            abort(404, $missingMessage);
         }
+
+        // Jangan fallback ke PDF unsigned untuk endpoint verifikasi dokumen bertanda tangan.
+        if (! $signedPath || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($signedPath)) {
+            abort(404, 'Berkas PDF bertanda tangan elektronik tidak ditemukan.');
+        }
+
+        return response()->download(
+            \Illuminate\Support\Facades\Storage::disk('public')->path($signedPath),
+            $this->generateFileName($meeting, $prefix),
+            ['Content-Type' => 'application/pdf']
+        );
     }
 }
 

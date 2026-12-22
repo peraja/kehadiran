@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class BsreEsignService
@@ -26,6 +27,15 @@ class BsreEsignService
         $this->username = config('services.bsre.username', '');
         $this->password = config('services.bsre.password', '');
         $this->location = config('services.bsre.location', 'Kabupaten Sinjai');
+    }
+
+    protected function maskNik(string $nik): string
+    {
+        if (strlen($nik) <= 4) {
+            return '****';
+        }
+
+        return str_repeat('*', max(0, strlen($nik) - 4)) . substr($nik, -4);
     }
 
     /**
@@ -87,7 +97,7 @@ class BsreEsignService
                 }
 
             } catch (\Throwable $e) {
-                Log::warning("BSrE Check Status Error for NIK {$nik}: " . $e->getMessage());
+                Log::warning("BSrE Check Status Error for NIK {$this->maskNik($cleanNik)}: " . $e->getMessage());
             }
 
             // Fallback if BSrE server is unreachable
@@ -263,7 +273,7 @@ class BsreEsignService
                 'file' => [$pdfBase64],
             ];
 
-            Log::info("BSrE Sign Attempt: Meeting #{$meeting->id} ({$type}) by User {$user->name} [NIK: {$cleanNik}] to {$this->url}/sign/pdf");
+            Log::info("BSrE Sign Attempt: Meeting #{$meeting->id} ({$type}) by User #{$user->id} [NIK: {$this->maskNik($cleanNik)}]");
 
             $response = Http::timeout(30)
                 ->withBasicAuth($this->username, $this->password)
@@ -278,7 +288,7 @@ class BsreEsignService
                     $signedPdfContent = $response->body();
                 }
 
-                $filename = "signed_documents/{$type}_{$meeting->id}_" . time() . ".pdf";
+                $filename = "signed_documents/{$type}_{$meeting->id}_" . Str::random(24) . ".pdf";
                 Storage::disk('public')->put($filename, $signedPdfContent);
 
                 $this->updateMeetingSignedStatus($meeting, $user, $type, $filename);
@@ -294,7 +304,7 @@ class BsreEsignService
 
             // Handle API error response from BSrE
             $errorMessage = $this->parseBsreSigningError($response);
-            Log::warning("BSrE Sign Failed [HTTP {$response->status()}]: " . $response->body());
+            Log::warning("BSrE Sign Failed [HTTP {$response->status()}]: {$errorMessage}");
 
             return [
                 'success' => false,

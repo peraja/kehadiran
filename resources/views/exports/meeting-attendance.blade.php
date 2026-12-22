@@ -315,7 +315,7 @@
         </p>
 
         @if($signedAt && $qrCodeBase64)
-        <a href="{{ $qrData }}" target="_blank" style="text-decoration: none; color: inherit; display: inline-block; margin: 0 0 6px 0;">
+        <a href="{{ $qrData }}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit; display: inline-block; margin: 0 0 6px 0;">
             <div style="border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px 8px; background-color: #f8fafc; display: inline-block;">
                 <table style="border-collapse: collapse; border: none; font-family: 'Helvetica', 'Arial', sans-serif;">
                     <tr>

@@ -21,18 +21,21 @@
 
 <!-- Primary Meta Tags -->
 <title>{{ $finalTitle }}</title>
-<meta name="title" content="{{ $finalTitle }}">
 <meta name="description" content="{{ $finalDescription }}">
 <meta name="robots" content="{{ $finalRobots }}">
+<meta name="theme-color" content="#059669">
+<link rel="apple-touch-icon" href="{{ asset('img/logo.png') }}">
 <link rel="canonical" href="{{ $finalUrl }}">
 
 <!-- Open Graph / Facebook / WhatsApp -->
 <meta property="og:type" content="{{ $type }}">
+<meta property="og:locale" content="id_ID">
 <meta property="og:site_name" content="eRapat Pemkab Sinjai">
 <meta property="og:url" content="{{ $finalUrl }}">
 <meta property="og:title" content="{{ $finalTitle }}">
 <meta property="og:description" content="{{ $finalDescription }}">
 <meta property="og:image" content="{{ $finalImage }}">
+<meta property="og:image:alt" content="{{ $finalTitle }}">
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
@@ -40,3 +43,4 @@
 <meta name="twitter:title" content="{{ $finalTitle }}">
 <meta name="twitter:description" content="{{ $finalDescription }}">
 <meta name="twitter:image" content="{{ $finalImage }}">
+<meta name="twitter:image:alt" content="{{ $finalTitle }}">

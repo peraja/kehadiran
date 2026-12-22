@@ -80,7 +80,7 @@ new #[Layout('layouts.guest')] class extends Component {
         </div>
 
         <!-- Verification Detail Card -->
-        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-left divide-y divide-slate-100 text-xs sm:text-sm shadow-2xs">
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-4 text-left divide-y divide-slate-100 text-xs sm:text-sm shadow-sm">
             <div class="py-2.5 flex justify-between items-start gap-4">
                 <span class="text-slate-400 font-medium shrink-0 pt-0.5">Dokumen</span>
                 <div class="text-right min-w-0 max-w-[65%]">
@@ -101,7 +101,7 @@ new #[Layout('layouts.guest')] class extends Component {
             </div>
             <div class="py-2.5 flex justify-between items-center gap-4">
                 <span class="text-slate-400 font-medium shrink-0">Waktu TTE</span>
-                <span class="font-bold text-emerald-700 font-mono text-right">{{ $signedAt->translatedFormat('d F Y, H:i') }} WITA</span>
+                <span class="font-bold text-emerald-700 font-mono text-right">{{ $signedAt->locale('id')->translatedFormat('d F Y, H:i') }} WITA</span>
             </div>
             <div class="py-2.5 flex justify-between items-center gap-4">
                 <span class="text-slate-400 font-medium shrink-0">Sertifikat</span>
@@ -112,7 +112,7 @@ new #[Layout('layouts.guest')] class extends Component {
         <!-- Download Action Button -->
         <a href="{{ route('meetings.verify.download', ['meeting' => $meeting->id, 'type' => $type]) }}"
            download
-           class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-xs transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:scale-[0.99]">
+           class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-bold text-xs sm:text-sm rounded-xl shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 active:scale-[0.99]">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
@@ -131,7 +131,7 @@ new #[Layout('layouts.guest')] class extends Component {
                 Belum Ditandatangani
             </span>
             <h2 class="text-xl font-extrabold text-slate-900">{{ $docTitle }}</h2>
-            <p class="text-sm font-medium text-slate-500 mt-1">Dokumen untuk rapat "{{ $meeting->title }}" belum dibubuhi TTE.</p>
+            <p class="text-sm font-medium text-slate-500 mt-1">Pejabat belum menandatangani dokumen rapat "{{ $meeting->title }}" dengan TTE.</p>
         </div>
     </div>
     @endif

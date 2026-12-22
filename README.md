@@ -1,20 +1,20 @@
 # eRapat Pemerintah Kabupaten Sinjai
 
-Sistem administrasi rapat terpadu Pemerintah Kabupaten Sinjai berbasis Laravel untuk penjadwalan agenda, presensi QR, pembuatan notulen otomatis dengan Gemini AI, dan tanda tangan elektronik BSrE.
+Pemerintah Kabupaten Sinjai mengelola rapat lewat aplikasi Laravel ini. Pengguna menjadwalkan agenda, mencatat hadir lewat kode QR, menyusun notulen dengan Gemini AI, lalu mengesahkan PDF dengan tanda tangan elektronik BSrE.
 
 ## Fitur Utama
 
-- Login terintegrasi SIMPEG dengan multiperan untuk Super Admin, Admin OPD, Pimpinan, dan Pegawai
-- Penjadwalan agenda rapat, delegasi OPD pelaksana, dan penunjukan pejabat penandatangan
-- Presensi mandiri melalui pemindaian kode QR, input NIP, dan tanda tangan kanvas digital
-- Pembuatan notulen otomatis dengan Google Gemini AI, ekspor PDF kedinasan, dan TTE BSrE
+- Pengguna login lewat SIMPEG sesuai peran Super Admin, Admin OPD, Pimpinan, dan Pegawai.
+- Admin menjadwalkan agenda, mendelegasikan OPD pelaksana, dan menunjuk pejabat penandatangan.
+- Peserta mengisi presensi melalui kode QR, NIP, dan kanvas tanda tangan digital.
+- Notulis merapikan notulen dengan Google Gemini AI lalu mengekspor PDF untuk TTE BSrE.
 
 ## Prasyarat Sistem
 
 - PHP 8.3 atau lebih baru
 - Composer 2
 - Node.js 20 atau lebih baru dan npm
-- MySQL 8.0 atau MariaDB 10.6 atau SQLite
+- MySQL 8.0, MariaDB 10.6, atau SQLite
 
 ## Langkah Instalasi
 
@@ -27,12 +27,12 @@ php artisan migrate --seed
 ## Perintah Operasional Utama
 
 ```bash
-# Jalankan server pengembangan lokal dan Vite secara bersamaan
+# Jalankan server Laravel dan Vite
 composer dev
 
-# Jalankan pengujian otomatis
+# Jalankan pengujian PHPUnit
 composer test
 
-# Kompilasi aset produksi
+# Build aset produksi
 npm run build
 ```

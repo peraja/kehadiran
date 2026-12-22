@@ -12,22 +12,11 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'nip', 'nik', 'pangkat', 'jabatan', 'unit_name'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'nik'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
-
-    protected $fillable = [
-        'nip',
-        'nik',
-        'name',
-        'email',
-        'password',
-        'pangkat',
-        'jabatan',
-        'unit_name',
-    ];
 
     /**
      * Get the attributes that should be cast.

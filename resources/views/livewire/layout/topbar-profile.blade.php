@@ -34,15 +34,15 @@ new class extends Component
 
     <x-dropdown align="right" width="w-max min-w-[200px] max-w-[calc(100vw-2rem)] sm:min-w-[220px] sm:w-auto">
         <x-slot name="trigger">
-            <button type="button" class="flex items-center gap-2.5 p-1.5 sm:py-2 sm:px-3.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/80 outline-none focus:outline-none focus-visible:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 active:scale-[0.99] transition-all shadow-2xs select-none cursor-pointer" aria-label="Menu profil">
+            <button type="button" class="flex items-center gap-2.5 p-1.5 sm:py-2 sm:px-3.5 rounded-2xl bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/80 outline-none focus:outline-none focus-visible:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/25 active:scale-[0.99] transition-all shadow-sm select-none cursor-pointer" aria-label="Menu profil">
                 <!-- Avatar Icon (Selalu Tampil) -->
-                <div class="w-9 h-9 sm:w-9 sm:h-9 rounded-xl bg-primary-600 text-white font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">
+                <div class="w-9 h-9 sm:w-9 sm:h-9 rounded-xl bg-primary-600 text-white font-extrabold text-sm flex items-center justify-center shadow-sm shrink-0">
                     {{ strtoupper(substr($user->name, 0, 2)) }}
                 </div>
 
                 <!-- Nama & Role (Hanya tampil di tablet/desktop sm+) -->
                 <div class="hidden sm:block text-left pr-1 min-w-0">
-                    <div class="text-xs font-bold text-slate-900 truncate max-w-[160px] md:max-w-none leading-tight">{{ $user->name }}</div>
+                    <div class="text-xs font-bold text-slate-900 truncate max-w-[160px] md:max-w-[240px] lg:max-w-[280px] xl:max-w-none leading-tight">{{ $user->name }}</div>
                     <div class="text-[10px] font-semibold text-slate-500 leading-tight mt-0.5 flex items-center gap-1.5">
                         <span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[9px] font-bold border {{ $roleBadgeColors }} truncate">
                             {{ $roleLabel }}
@@ -60,7 +60,7 @@ new class extends Component
         <x-slot name="content">
             <!-- Header Nama & Role khusus di Mobile saat dropdown dibuka -->
             <div class="block sm:hidden px-4 py-3 border-b border-slate-100 bg-slate-50/70">
-                <div class="text-sm font-extrabold text-slate-900 leading-snug whitespace-nowrap">{{ $user->name }}</div>
+                <div class="text-sm font-extrabold text-slate-900 leading-snug break-words">{{ $user->name }}</div>
                 <div class="text-xs text-slate-500 font-semibold mt-1 flex items-center gap-1.5">
                     <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $roleBadgeColors }}">
                         {{ $roleLabel }}
@@ -90,13 +90,11 @@ new class extends Component
 
                 <form method="POST" action="{{ route('logout') }}" class="w-full">
                     @csrf
-                    <button type="submit" class="w-full text-start">
-                        <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="flex items-center gap-3 px-4 py-3 sm:py-2.5 text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 active:bg-rose-100 transition-colors">
-                            <svg class="w-5 h-5 sm:w-4 sm:h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                            </svg>
-                            <span>Logout</span>
-                        </x-dropdown-link>
+                    <button type="submit" class="w-full flex items-center gap-3 px-4 py-3 sm:py-2.5 text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 active:bg-rose-100 transition-colors text-left focus:outline-none focus-visible:bg-rose-50 cursor-pointer">
+                        <svg aria-hidden="true" class="w-5 h-5 sm:w-4 sm:h-4 text-rose-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        <span>Logout</span>
                     </button>
                 </form>
             </div>
@@ -111,7 +109,7 @@ new class extends Component
                 <h2 class="text-base font-extrabold text-slate-900">
                     Pilih Role
                 </h2>
-                <button type="button" x-on:click="show = false" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
+                <button type="button" x-on:click="show = false" aria-label="Tutup" class="p-2.5 sm:p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>

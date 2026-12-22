@@ -33,7 +33,7 @@ class LoginForm extends Form
         $nip = trim($this->nip);
         $password = $this->password;
 
-        $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+        $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
         $timeout = config('services.simpeg.timeout', 10);
 
         $apiConnectionError = false;

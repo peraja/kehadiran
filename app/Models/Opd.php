@@ -612,7 +612,7 @@ class Opd extends Model
             return true;
         }
 
-        $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+        $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
         $timeout = config('services.simpeg.timeout', 10);
 
         try {
@@ -658,7 +658,7 @@ class Opd extends Model
             return 0;
         }
 
-        $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+        $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
         $timeout = config('services.simpeg.timeout', 10);
 
         try {
@@ -757,7 +757,7 @@ class Opd extends Model
                             }
                             if (!$defJabatan) {
                                 try {
-                                    $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+                                    $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
                                     $pResp = \Illuminate\Support\Facades\Http::timeout(5)->get("{$baseUrl}/data_pegawai/", ['nip' => trim($p['nip'])]);
                                     if ($pResp->successful()) {
                                         $pJson = $pResp->json();
@@ -940,7 +940,7 @@ class Opd extends Model
                         }
                         if (!$defJabatan) {
                             try {
-                                $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+                                $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
                                 $pResp = \Illuminate\Support\Facades\Http::timeout(5)->get("{$baseUrl}/data_pegawai/", ['nip' => trim($p['nip'])]);
                                 if ($pResp->successful()) {
                                     $pJson = $pResp->json();

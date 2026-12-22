@@ -22,42 +22,57 @@ $maxWidth = [
 <div
     x-data="{
         show: @js($show),
+        previousActive: null,
         focusables() {
-            // All focusable element types...
-            let selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])'
-            return [...$el.querySelectorAll(selector)]
-                // All non-disabled elements...
-                .filter(el => ! el.hasAttribute('disabled'))
+            const root = this.$refs.dialog;
+            if (!root) return [];
+            const selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])';
+            return [...root.querySelectorAll(selector)].filter(el => ! el.hasAttribute('disabled') && el.offsetParent !== null);
         },
         firstFocusable() { return this.focusables()[0] },
         lastFocusable() { return this.focusables().slice(-1)[0] },
-        nextFocusable() { return this.focusables()[this.nextFocusableIndex()] || this.firstFocusable() },
-        prevFocusable() { return this.focusables()[this.prevFocusableIndex()] || this.lastFocusable() },
-        nextFocusableIndex() { return (this.focusables().indexOf(document.activeElement) + 1) % (this.focusables().length + 1) },
-        prevFocusableIndex() { return Math.max(0, this.focusables().indexOf(document.activeElement)) -1 },
+        nextFocusable() {
+            const list = this.focusables();
+            if (list.length === 0) return this.$refs.dialog;
+            const idx = list.indexOf(document.activeElement);
+            return list[(idx + 1) % list.length];
+        },
+        prevFocusable() {
+            const list = this.focusables();
+            if (list.length === 0) return this.$refs.dialog;
+            const idx = list.indexOf(document.activeElement);
+            return list[idx <= 0 ? list.length - 1 : idx - 1];
+        },
     }"
     x-init="$watch('show', value => {
         if (value) {
+            previousActive = document.activeElement;
             document.body.classList.add('overflow-hidden');
-            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus({ preventScroll: true }), 100)' : '' }}
+            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus({ preventScroll: true }), 100)' : 'setTimeout(() => $refs.dialog?.focus({ preventScroll: true }), 50)' }}
         } else {
             document.body.classList.remove('overflow-hidden');
+            if (previousActive && typeof previousActive.focus === 'function') {
+                setTimeout(() => previousActive?.focus({ preventScroll: true }), 20);
+            }
         }
     })"
     x-on:open-modal.window="($event.detail == '{{ $name }}' || (Array.isArray($event.detail) && $event.detail[0] == '{{ $name }}') || ($event.detail && $event.detail.name == '{{ $name }}')) ? show = true : null"
     x-on:close-modal.window="($event.detail == '{{ $name }}' || (Array.isArray($event.detail) && $event.detail[0] == '{{ $name }}') || ($event.detail && $event.detail.name == '{{ $name }}')) ? show = false : null"
     @if($dismissible)
     x-on:close.stop="show = false"
-    x-on:close.window="show = false"
-    x-on:keydown.escape.window="show = false"
+    x-on:close.window="if (show) show = false"
+    x-on:keydown.escape.window="if (show) show = false"
     @endif
-    x-on:keydown.tab.prevent="$event.shiftKey || nextFocusable().focus()"
-    x-on:keydown.shift.tab.prevent="prevFocusable().focus()"
 >
     <template x-teleport="body">
         <div
             x-show="show"
-            class="fixed inset-0 z-[150] overflow-hidden overscroll-contain"
+            x-ref="dialog"
+            tabindex="-1"
+            role="dialog"
+            aria-modal="true"
+            x-on:keydown.tab="if (show) { $event.preventDefault(); ($event.shiftKey ? prevFocusable() : nextFocusable())?.focus(); }"
+            class="fixed inset-0 z-[150] overflow-hidden overscroll-contain focus:outline-none"
             style="display: {{ $show ? 'block' : 'none' }};"
         >
             <!-- Modal Backdrop (Lightweight, GPU-friendly overlay) -->

@@ -157,7 +157,7 @@ new class extends Component {
     </div>
 
     <!-- Stat Cards -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+    <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5">
         <!-- Rapat Hari Ini -->
         <div class="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl shadow-sm border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-5 relative overflow-hidden group hover:border-primary-300 transition-colors">
             <div class="absolute right-0 top-0 w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-primary-50 to-primary-100 rounded-bl-full -mr-3 -mt-3 sm:-mr-4 sm:-mt-4 transition-transform group-hover:scale-110"></div>
@@ -362,7 +362,7 @@ new class extends Component {
 
     @unless($isPimpinan)
     <!-- Lists (Admin OPD & Super Admin & Pegawai) -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <!-- Rapat Mendatang -->
         <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
             <div class="px-5 py-4 sm:px-6 sm:py-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center shrink-0">

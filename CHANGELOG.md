@@ -4,6 +4,29 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.5] - 2026-12-22
+
+### Diperbaiki
+- **Keamanan & Otorisasi Livewire (`opd/settings`, `users/index`, `opd/index`, `check-in`, `MeetingExportController`, `Meeting`, `User`, `BsreEsignService`, `GeminiAiService`)**:
+  - Menutup celah IDOR dan overwrite `nik` lintas OPD pada `opd/settings.blade.php`, serta menambahkan cek peran di setiap action mutasi `opd/settings`, `users/index`, dan `opd/index`.
+  - Menambahkan validasi dimensi dan regex perintah path SVG pada `confirmCheckIn()` di `check-in.blade.php`, membatasi payload non-koordinat hanya `data:image/png|jpeg;base64,...`, serta mereset `$this->signature` bila `$signatureData` kosong.
+  - Menambahkan import `MeetingAttendance` yang hilang pada `users/index.blade.php` dan menghapus metode rusak `syncFromApi()` pada `opd/settings.blade.php`.
+  - Menutup celah `null === null` untuk `admin_opd`, mencegah fallback ke PDF unsigned pada `downloadSigned()`, memprioritaskan NIP di `Meeting::isSigner()`/`scopeForSigner()`, dan menambahkan `documentation_token` serta `nik` ke `$hidden`.
+  - Menyamarkan NIK dan menghapus logging body respons BSrE, memakai nama file acak (`Str::random(24)`) untuk PDF TTE, mengirim Gemini API key lewat header `x-goog-api-key`, mencatat `unlock_tte` ke `AuditLogger`, dan membatasi `skm_url` ke `url:http,https`.
+  - Mengubah seluruh fallback URL SIMPEG `http://` menjadi `https://`, menambahkan `Permissions-Policy` di `public/.htaccess`, memfilter rapat `cancelled` pada `welcome.blade.php`, serta memperbaiki `:key` menjadi `wire:key` pada `upload-dokumentasi.blade.php`.
+- **Aksesibilitas, Metadata & Integritas Build (`layouts/`, `modal`, `seo-meta`, `robots.txt`, `app.css`, `package.json`)**:
+  - Menghapus `maximum-scale=1` dari meta viewport, memperbaiki focus trap `modal.blade.php` pada elemen `x-teleport`, memisahkan tombol logout dari `<a>` di `topbar-profile.blade.php`, menambahkan `role="alert"` pada `input-error.blade.php`, dan menambahkan `aria-label`, `aria-expanded`, `aria-pressed`, serta `rel="noopener noreferrer"`.
+  - Menambahkan `@media (prefers-reduced-motion: reduce)` di `resources/css/app.css`, melengkapi meta `theme-color`, `apple-touch-icon`, `og:locale`, `og:image:alt`, dan membatasi rute auth/token/dashboard di `public/robots.txt`.
+  - Mengganti seluruh kelas Tailwind v4 (`shadow-2xs`, `shadow-xs`, `backdrop-blur-xs`) ke padanan v3 (`shadow-sm`, `backdrop-blur-sm`) di 23 berkas view, menghapus `@tailwindcss/vite` dari `package.json`, dan mengompilasi ulang aset `public/build/`.
+- **Responsivitas Mobile & Tablet (`opd/index`, `presensi`, `audit-logs`, `meetings/index`, `dashboard-summary`, `opd/settings`, `dokumentasi`, `topbar-profile`, `pagination`)**:
+  - Menyesuaikan grid filter pills, toolbar `xl:grid-cols-12`, stat cards `xl:grid-cols-4`, dan galeri foto `xl:grid-cols-4` agar tidak terjepit di tablet landscape `1024px`.
+  - Memperbaiki ukuran font input pencarian `presensi.blade.php` (`text-base sm:text-xs`), menumpuk rentang tanggal di mobile, menambahkan `overflow-x-auto` pada tab bar rapat, menambahkan `min-w-[680px]` pada tabel `opd/settings.blade.php`, dan memperbesar target sentuh tombol aksi mobile.
+
+### Diubah
+- **Penyederhanaan Kode & Perapian Teks (`navigation.blade.php`, `opd/settings.blade.php`, `README.md`, view aplikasi)**:
+  - Menyatukan daftar menu navigasi mobile dan desktop pada `navigation.blade.php` tanpa `{!! !!}`, mengekstrak `eselonBadgeClass()` dengan urutan pengecekan `III.a`/`III.b` sebelum `II`, dan menghapus duplikasi `protected $fillable` di `User.php`.
+  - Merapikan prosa `README.md`, halaman publik, dan pesan aplikasi dengan kalimat aktif dan ringkas tanpa tanda pisah em (`—`).
+
 ## [1.6.4] - 2026-12-16
 
 ### Diubah

@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <!-- Favicon -->
@@ -40,7 +40,7 @@
         <!-- Ambient Background Pattern -->
         <div class="fixed inset-0 z-[-1] bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:20px_20px] opacity-40"></div>
         <div class="fixed top-0 inset-x-0 h-[500px] bg-gradient-to-b from-primary-50 to-transparent -z-10"></div>
-        <div class="fixed top-0 right-0 w-[600px] h-[600px] bg-indigo-50/50 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/3 -z-10"></div>
+        <div class="fixed top-0 right-0 w-[500px] h-[500px] bg-indigo-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 -z-10"></div>
 
         <div class="min-h-full flex flex-col justify-center items-center py-8 px-3 sm:py-12 sm:px-6 lg:px-8">
             <div class="text-center group">

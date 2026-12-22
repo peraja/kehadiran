@@ -39,6 +39,10 @@ class Meeting extends Model
         'documentation_token',
     ];
 
+    protected $hidden = [
+        'documentation_token',
+    ];
+
     protected $casts = [
         'date' => 'date',
         'start_time' => 'datetime:H:i',
@@ -157,9 +161,14 @@ class Meeting extends Model
             // 1. Direct match: meeting has designated signer matching user NIP or name
             $q->where(function ($sq) use ($userNip, $userName) {
                 if (!empty($userNip)) {
-                    $sq->where('signer_nip', $userNip)
-                        ->orWhereRaw("REPLACE(REPLACE(signer_nip, ' ', ''), '-', '') = ?", [$userNip])
-                        ->orWhere('signer_name', $userName);
+                    $sq->where(function ($nipQ) use ($userNip) {
+                        $nipQ->where('signer_nip', $userNip)
+                            ->orWhereRaw("REPLACE(REPLACE(signer_nip, ' ', ''), '-', '') = ?", [$userNip]);
+                    })->orWhere(function ($nameFallbackQ) use ($userName) {
+                        $nameFallbackQ->where(function ($emptyQ) {
+                            $emptyQ->whereNull('signer_nip')->orWhere('signer_nip', '');
+                        })->where('signer_name', $userName);
+                    });
                 } else {
                     $sq->where('signer_name', $userName);
                 }
@@ -174,9 +183,14 @@ class Meeting extends Model
                 })
                 ->whereHas('opd', function ($oq) use ($userNip, $userName) {
                     if (!empty($userNip)) {
-                        $oq->where('leader_nip', $userNip)
-                            ->orWhereRaw("REPLACE(REPLACE(leader_nip, ' ', ''), '-', '') = ?", [$userNip])
-                            ->orWhere('leader_name', $userName);
+                        $oq->where(function ($nipQ) use ($userNip) {
+                            $nipQ->where('leader_nip', $userNip)
+                                ->orWhereRaw("REPLACE(REPLACE(leader_nip, ' ', ''), '-', '') = ?", [$userNip]);
+                        })->orWhere(function ($nameFallbackQ) use ($userName) {
+                            $nameFallbackQ->where(function ($emptyQ) {
+                                $emptyQ->whereNull('leader_nip')->orWhere('leader_nip', '');
+                            })->where('leader_name', $userName);
+                        });
                     } else {
                         $oq->where('leader_name', $userName);
                     }
@@ -249,10 +263,10 @@ class Meeting extends Model
         $userNip = preg_replace('/\D/', '', (string) $user->nip);
         $signerNip = preg_replace('/\D/', '', (string) $this->signer_nip);
 
-        // 1. If meeting has a specific designated signer
+        // 1. Jika rapat memiliki pejabat penandatangan tertentu, cocokkan NIP terlebih dahulu.
         if (!empty($signerNip) || !empty($this->signer_name)) {
-            if (!empty($userNip) && !empty($signerNip) && $userNip === $signerNip) {
-                return true;
+            if (!empty($signerNip)) {
+                return !empty($userNip) && $userNip === $signerNip;
             }
             if (!empty($user->name) && !empty($this->signer_name) && strcasecmp(trim($user->name), trim($this->signer_name)) === 0) {
                 return true;
@@ -260,12 +274,12 @@ class Meeting extends Model
             return false;
         }
 
-        // 2. Fallback: If meeting has no specific signer designated, allow Kepala OPD
+        // 2. Fallback: jika rapat belum menunjuk penandatangan khusus, cocokkan Kepala OPD.
         $opd = $this->opd;
         if ($opd) {
             $opdLeaderNip = preg_replace('/\D/', '', (string) $opd->leader_nip);
-            if (!empty($userNip) && !empty($opdLeaderNip) && $userNip === $opdLeaderNip) {
-                return true;
+            if (!empty($opdLeaderNip)) {
+                return !empty($userNip) && $userNip === $opdLeaderNip;
             }
             if (!empty($user->name) && !empty($opd->leader_name) && strcasecmp(trim($user->name), trim($opd->leader_name)) === 0) {
                 return true;
@@ -294,8 +308,12 @@ class Meeting extends Model
     {
         return match ($type) {
             'minutes' => !empty(trim((string)($this->minutes?->content ?? ''))),
-            'attendance' => $this->attendances()->count() > 0,
-            'photos', 'documentation' => $this->photos()->count() > 0,
+            'attendance' => $this->relationLoaded('attendances')
+                ? $this->attendances->isNotEmpty()
+                : $this->attendances()->exists(),
+            'photos', 'documentation' => $this->relationLoaded('photos')
+                ? $this->photos->isNotEmpty()
+                : $this->photos()->exists(),
             default => false,
         };
     }

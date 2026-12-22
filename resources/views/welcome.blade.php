@@ -3,14 +3,14 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Favicon -->
     <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
 
     <!-- Dynamic SEO & Open Graph Meta -->
     <x-seo-meta
         title="eRapat | Pemkab Sinjai"
-        description="Portal Rapat Elektronik Pemerintah Kabupaten Sinjai"
+        description="Jadwal rapat harian, presensi QR, notulen, dan verifikasi TTE Pemerintah Kabupaten Sinjai."
         robots="index, follow"
     />
 
@@ -22,16 +22,16 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="font-sans antialiased text-slate-900 min-h-screen flex flex-col justify-between relative selection:bg-primary-500 selection:text-white overflow-x-hidden">
+<body class="font-sans antialiased text-slate-900 min-h-[100dvh] flex flex-col justify-between relative selection:bg-primary-500 selection:text-white overflow-x-hidden">
 
     <!-- Ambient Background Pattern -->
     <div class="fixed inset-0 z-[-1] bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:24px_24px] opacity-70"></div>
     <div class="fixed top-0 inset-x-0 h-[650px] bg-gradient-to-b from-primary-50/70 via-indigo-50/30 to-transparent -z-10"></div>
-    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-primary-200/30 rounded-full blur-[140px] pointer-events-none -z-10"></div>
-    <div class="fixed bottom-0 right-0 w-[500px] h-[500px] bg-indigo-100/40 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[420px] bg-primary-200/30 rounded-full blur-3xl pointer-events-none -z-10"></div>
+    <div class="fixed bottom-0 right-0 w-[420px] h-[420px] bg-indigo-100/40 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
     <!-- Header / Nav -->
-    <header class="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-2xs">
+    <header class="w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center gap-3 group">
                 <img src="{{ asset('img/logo.png') }}" alt="Logo Pemkab Sinjai" width="44" height="44" fetchpriority="high" class="h-11 w-auto drop-shadow-sm transition-transform group-hover:scale-105">
@@ -78,7 +78,11 @@
 
             <!-- Today's Meetings Section -->
             @php
-            $todayMeetings = \App\Models\Meeting::with(['opd', 'creator'])->whereDate('date', today())->orderBy('start_time')->get();
+            $todayMeetings = \App\Models\Meeting::with(['opd', 'creator'])
+                ->whereDate('date', today())
+                ->where('status', '!=', 'cancelled')
+                ->orderBy('start_time')
+                ->get();
             @endphp
 
             @if($todayMeetings->count() > 0)
@@ -86,17 +90,17 @@
                 <!-- Header Widget -->
                 <div class="p-5 sm:p-6 pb-4 border-b border-slate-100 flex items-center justify-between gap-3 bg-slate-50/50">
                     <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0 shadow-sm">
                             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
                         </div>
                         <div>
                             <h2 class="font-extrabold text-slate-900 text-base leading-tight">Rapat Hari Ini</h2>
-                            <p class="text-xs font-medium text-slate-500 mt-0.5">{{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}</p>
+                            <p class="text-xs font-medium text-slate-500 mt-0.5">{{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}</p>
                         </div>
                     </div>
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 text-slate-700 rounded-full text-xs font-bold shadow-2xs">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-slate-200 text-slate-700 rounded-full text-xs font-bold shadow-sm">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                         <span>{{ $todayMeetings->count() }} Rapat</span>
                     </span>
@@ -107,7 +111,6 @@
                     @foreach($todayMeetings as $m)
                     @php
                         $opdName = $m->opd?->name ?? $m->creator?->unit_name ?? 'Pemerintah Kabupaten Sinjai';
-                        $isOngoing = $m->status === 'ongoing';
                     @endphp
                     <div class="p-5 sm:p-6 hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
                         <div class="min-w-0 flex-1 space-y-1.5">
@@ -139,18 +142,18 @@
             </div>
             @else
             <div class="bg-white/80 backdrop-blur-md rounded-3xl border border-slate-200 shadow-sm max-w-xl mx-auto overflow-hidden p-6 sm:p-7 text-center">
-                <div class="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 text-slate-600 border border-slate-200/70 rounded-full text-xs font-bold shadow-2xs mb-3.5">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-slate-100 text-slate-600 border border-slate-200/70 rounded-full text-xs font-bold shadow-sm mb-3.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                    {{ \Carbon\Carbon::now()->translatedFormat('l, d F Y') }}
+                    {{ \Carbon\Carbon::now()->locale('id')->translatedFormat('l, d F Y') }}
                 </div>
-                <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-2xs">
-                    <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mx-auto mb-2.5 shadow-sm">
+                    <svg aria-hidden="true" class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
                 </div>
-                <h3 class="font-extrabold text-slate-900 text-base">
+                <h2 class="font-extrabold text-slate-900 text-base">
                     Tidak Ada Rapat Hari Ini
-                </h3>
+                </h2>
                 @auth
                 @unless(auth()->user()->hasRole('pimpinan'))
                 <div class="mt-4">
@@ -168,11 +171,12 @@
         </div>
 
         <!-- Features Showcase Section -->
-        <div class="mt-12 sm:mt-16 max-w-5xl w-full relative z-10">
+        <section aria-labelledby="features-heading" class="mt-12 sm:mt-16 max-w-5xl w-full relative z-10">
+            <h2 id="features-heading" class="sr-only">Fitur Utama</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
                 <!-- 1. Presensi Digital -->
-                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all group">
-                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-2xs">
+                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                         </svg>
@@ -181,13 +185,13 @@
                         Presensi Digital
                     </h3>
                     <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                        Presensi via QR Code dan tanda tangan digital.
+                        Peserta memindai kode QR lalu menandatangani daftar hadir di layar.
                     </p>
                 </div>
 
                 <!-- 2. TTE BSrE -->
-                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all group">
-                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-2xs">
+                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                         </svg>
@@ -196,13 +200,13 @@
                         TTE BSrE - BSSN
                     </h3>
                     <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                        Pengesahan dokumen resmi tersertifikasi elektronik.
+                        Pejabat mengesahkan notulen, presensi, dan dokumentasi dengan BSrE.
                     </p>
                 </div>
 
                 <!-- 3. Notulen AI -->
-                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all group">
-                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-2xs">
+                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
                         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                         </svg>
@@ -211,14 +215,14 @@
                         Notulen AI
                     </h3>
                     <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                        Perapian dan ringkasan notulen otomatis.
+                        Notulis merapikan catatan rapat menjadi format notulen dengan AI.
                     </p>
                 </div>
 
                 <!-- 4. Ekspor Dokumen -->
-                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all group">
-                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-2xs">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="bg-white/80 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-sm">
+                        <svg aria-hidden="true" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
                     </div>
@@ -226,11 +230,11 @@
                         Ekspor Dokumen
                     </h3>
                     <p class="text-xs text-slate-500 leading-relaxed font-medium">
-                        Cetak PDF resmi dan unduh arsip dokumentasi.
+                        Unduh PDF notulen, daftar hadir, dan arsip foto.
                     </p>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 
     <!-- Footer -->

@@ -36,7 +36,7 @@ $iconColors = [
      x-transition:leave="transition ease-in duration-200"
      x-transition:leave-start="opacity-100 translate-y-0"
      x-transition:leave-end="opacity-0 -translate-y-1"
-     {{ $attributes->merge(['class' => "flex items-start gap-3 p-4 rounded-xl border {$styles} shadow-xs relative transition-all"]) }}
+     {{ $attributes->merge(['class' => "flex items-start gap-3 p-4 rounded-xl border {$styles} shadow-sm relative transition-all"]) }}
      role="alert">
     <div class="shrink-0 mt-0.5 {{ $iconColors }}">
         @if($type === 'success')

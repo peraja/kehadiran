@@ -34,7 +34,7 @@
                  x-transition:leave="ease-in duration-150"
                  x-transition:leave-start="opacity-100"
                  x-transition:leave-end="opacity-0"
-                 class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+                 class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
                  @click.prevent></div>
 
             <!-- Modal Panel Centering -->
@@ -49,7 +49,7 @@
                      class="relative w-full max-w-md transform overflow-hidden rounded-3xl bg-white p-6 sm:p-7 text-left shadow-2xl border border-slate-100 transition-all">
 
                     <div class="flex items-center gap-3.5 mb-4">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-xs">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 shadow-sm">
                             <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
@@ -59,7 +59,7 @@
                                 Peringatan Sesi Berakhir
                             </h3>
                             <p class="text-xs text-slate-500 font-semibold mt-0.5">
-                                Tidak ada aktivitas terdeteksi
+                                Tidak ada aktivitas
                             </p>
                         </div>
                     </div>
@@ -70,8 +70,8 @@
                         </p>
 
                         <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex items-center justify-between">
-                            <span class="text-xs font-bold text-amber-900">Logout otomatis dalam:</span>
-                            <span class="font-mono text-xl font-extrabold text-amber-700 bg-white px-3 py-1 rounded-xl shadow-2xs border border-amber-200"
+                            <span class="text-xs font-bold text-amber-900">Logout dalam:</span>
+                            <span class="font-mono text-xl font-extrabold text-amber-700 bg-white px-3 py-1 rounded-xl shadow-sm border border-amber-200"
                                   x-text="countdownText">
                             </span>
                         </div>
@@ -85,7 +85,7 @@
                         </button>
                         <button type="button"
                                 @click="stayLoggedIn()"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-xs transition-all active:scale-95 cursor-pointer">
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>

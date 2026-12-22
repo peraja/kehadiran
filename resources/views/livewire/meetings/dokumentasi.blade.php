@@ -127,7 +127,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('TTE Photos Error: ' . $e->getMessage());
-            $this->errorMessage = 'Gagal memproses TTE. Silakan coba beberapa saat lagi.';
+            $this->errorMessage = 'TTE gagal diproses. Coba lagi sebentar.';
             $this->passphrase = '';
         }
     }
@@ -194,7 +194,7 @@ new #[Layout('layouts.app')] class extends Component {
             'photos' => 'required',
             'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
         ], [
-            'photos.required' => 'Pilih foto terlebih dahulu.',
+            'photos.required' => 'Pilih foto dulu.',
             'photos.*.image' => 'File harus berupa gambar.',
             'photos.*.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
             'photos.*.max' => 'Ukuran foto maksimal 5 MB.',
@@ -308,14 +308,14 @@ new #[Layout('layouts.app')] class extends Component {
 
                 @if($meeting->status === 'completed')
                     @if($meeting->photos_signed_at)
-                    <a href="{{ route('meetings.export.photos', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 hover:border-emerald-400 active:scale-95 text-emerald-800 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-2xs gap-2" title="Unduh Dokumen Dokumentasi TTE">
+                    <a href="{{ route('meetings.export.photos', $meeting->id) }}" download class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 hover:border-emerald-400 active:scale-95 text-emerald-800 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm gap-2" title="Unduh Dokumen Dokumentasi TTE">
                         <svg class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                         </svg>
                         <span>Download PDF</span>
                     </a>
                     @else
-                    <a href="{{ route('meetings.export.photos', $meeting->id) }}" target="_blank" class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm gap-2" title="Lihat Pratinjau Dokumentasi">
+                    <a href="{{ route('meetings.export.photos', $meeting->id) }}" target="_blank" rel="noopener noreferrer" class="only:col-span-2 w-full sm:w-auto inline-flex justify-center items-center px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-300 hover:border-slate-400 active:scale-95 text-slate-700 rounded-xl font-bold text-xs sm:text-sm transition-all shadow-sm gap-2" title="Lihat Pratinjau Dokumentasi">
                         <svg class="w-4 h-4 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
@@ -332,7 +332,7 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 font-medium">
             <div class="flex items-center gap-2.5">
                 <svg class="w-4 h-4 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                <span class="font-semibold text-amber-900">Dokumentasi dikunci — sudah TTE.</span>
+                <span class="font-semibold text-amber-900">Dokumentasi dikunci karena sudah TTE.</span>
             </div>
             @if($canEdit)
             <button wire:click="unlockForRevision"
@@ -345,7 +345,7 @@ new #[Layout('layouts.app')] class extends Component {
         </div>
         @elseif($canEdit)
         <!-- Form Upload Foto (Khusus Penyelenggara / Admin - Belum TTE) -->
-        <div class="bg-slate-50/70 border border-slate-200/80 p-5 sm:p-6 rounded-2xl shadow-2xs space-y-5">
+        <div class="bg-slate-50/70 border border-slate-200/80 p-5 sm:p-6 rounded-2xl shadow-sm space-y-5">
             @if(! empty($meeting->documentation_token))
             @php
                 $publicUploadUrl = route('meetings.upload-dokumentasi', [
@@ -478,7 +478,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <input type="file" :key="$uploadKey" id="photos-input" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                             @change="handleFiles($event)"
                             :disabled="isProcessing"
-                            class="block w-full text-sm text-slate-500 file:mr-3 sm:file:mr-4 file:py-2.5 sm:file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-slate-700 hover:file:bg-slate-100 hover:file:text-slate-900 file:shadow-xs file:ring-1 file:ring-slate-300 file:transition-all focus:outline-none cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5">
+                            class="block w-full text-sm text-slate-500 file:mr-3 sm:file:mr-4 file:py-2.5 sm:file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-white file:text-slate-700 hover:file:bg-slate-100 hover:file:text-slate-900 file:shadow-sm file:ring-1 file:ring-slate-300 file:transition-all focus:outline-none cursor-pointer bg-white rounded-xl border border-slate-300 p-1.5">
                     </div>
                     <div x-show="isProcessing" x-cloak class="mt-2 text-xs font-semibold text-primary-700 bg-primary-50 border border-primary-200 px-3.5 py-2 rounded-xl flex items-center gap-2">
                         <svg class="animate-spin w-4 h-4 text-primary-600 shrink-0" fill="none" viewBox="0 0 24 24">
@@ -511,11 +511,11 @@ new #[Layout('layouts.app')] class extends Component {
                         <p class="text-xs font-bold text-slate-700">Pratinjau ({{ count($photos) }} foto):</p>
                         <button type="button" wire:click="$set('photos', [])" @click="resetInput()" class="text-[11px] font-bold text-rose-600 hover:text-rose-700">Batal Semua</button>
                     </div>
-                    <div class="p-3 bg-white border border-slate-200 rounded-xl flex gap-3 overflow-x-auto shadow-2xs">
+                    <div class="p-3 bg-white border border-slate-200 rounded-xl flex gap-3 overflow-x-auto shadow-sm">
                         @foreach($photos as $index => $photo)
                         <div class="relative group shrink-0">
                             @if(method_exists($photo, 'isPreviewable') && $photo->isPreviewable())
-                            <img src="{{ $photo->temporaryUrl() }}" class="h-20 w-24 object-cover rounded-xl border border-slate-200 shadow-2xs">
+                            <img src="{{ $photo->temporaryUrl() }}" class="h-20 w-24 object-cover rounded-xl border border-slate-200 shadow-sm">
                             @else
                             <div class="h-20 w-24 flex flex-col items-center justify-center bg-slate-100 rounded-xl border border-slate-200 text-slate-400 p-1 text-center">
                                 <svg class="w-6 h-6 mb-1 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -524,7 +524,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <span class="text-[10px] font-bold uppercase truncate max-w-full">{{ method_exists($photo, 'getClientOriginalExtension') ? $photo->getClientOriginalExtension() : 'FOTO' }}</span>
                             </div>
                             @endif
-                            <button type="button" wire:click="removeTempPhoto({{ $index }})" class="absolute -top-1.5 -right-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-full p-1 shadow-sm transition-transform active:scale-90" title="Hapus foto ini">
+                            <button type="button" wire:click="removeTempPhoto({{ $index }})" aria-label="Hapus foto ini" class="absolute -top-2 -right-2 w-8 h-8 sm:w-7 sm:h-7 flex items-center justify-center bg-rose-600 hover:bg-rose-700 text-white rounded-full shadow-sm transition-transform active:scale-90 cursor-pointer" title="Hapus foto ini">
                                 <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                                 </svg>
@@ -592,9 +592,9 @@ new #[Layout('layouts.app')] class extends Component {
                 @keydown.arrow-left.window="if (isOpen) prev()"
                 @keydown.arrow-right.window="if (isOpen) next()"
                 @keydown.escape.window="if (isOpen) close()">
-                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                     @forelse($meeting->photos as $index => $photo)
-                    <div data-photo-url="{{ asset('storage/' . $photo->file) }}" class="relative group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-4/3 shadow-2xs hover:shadow-md transition-shadow duration-300">
+                    <div data-photo-url="{{ asset('storage/' . $photo->file) }}" class="relative group rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 aspect-4/3 shadow-sm hover:shadow-md transition-shadow duration-300">
                         <img src="{{ asset('storage/' . $photo->file) }}"
                             alt="Foto Dokumentasi"
                             @click="open({{ $index }})"
@@ -617,7 +617,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
                     @empty
                     <div class="col-span-full py-16 text-center text-slate-500 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50">
-                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-2xs border border-slate-200 text-slate-400">
+                        <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-sm border border-slate-200 text-slate-400">
                             <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                             </svg>

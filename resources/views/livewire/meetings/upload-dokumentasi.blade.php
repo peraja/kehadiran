@@ -115,7 +115,7 @@ new #[Layout('layouts.guest')] class extends Component
     protected function photoValidationMessages(): array
     {
         return [
-            'photos.required' => 'Pilih foto terlebih dahulu.',
+            'photos.required' => 'Pilih foto dulu.',
             'photos.max' => 'Maksimal '.self::MAX_FILES_PER_BATCH.' foto sekali upload.',
             'photos.*.image' => 'Berkas harus berupa gambar.',
             'photos.*.mimes' => 'Format harus JPG, PNG, atau WEBP.',
@@ -264,7 +264,7 @@ new #[Layout('layouts.guest')] class extends Component
             </div>
             <h2 class="text-base font-extrabold text-amber-950">{{ $message }}</h2>
             <p class="text-xs text-amber-800">
-                Hubungi penyelenggara rapat jika perlu perubahan.
+                Hubungi panitia rapat bila perlu menambah foto.
             </p>
         </div>
     @elseif($status === 'success')
@@ -275,9 +275,9 @@ new #[Layout('layouts.guest')] class extends Component
                 </svg>
             </div>
             <div>
-                <h2 class="text-base font-extrabold text-emerald-950">Foto dokumentasi berhasil diupload</h2>
+                <h2 class="text-base font-extrabold text-emerald-950">Foto tersimpan</h2>
                 <p class="mt-1 text-xs font-medium text-emerald-800">
-                    {{ $uploadedCount }} foto tersimpan.
+                    {{ $uploadedCount }} foto masuk ke dokumentasi rapat.
                 </p>
             </div>
 
@@ -357,7 +357,7 @@ new #[Layout('layouts.guest')] class extends Component
                                 () => {
                                     this.isProcessing = false;
                                     this.statusText = '';
-                                    this.clientError = 'Upload foto gagal. Periksa koneksi lalu coba lagi.';
+                                    this.clientError = 'Upload gagal. Cek koneksi lalu coba lagi.';
                                     this.resetInput();
                                 }
                             );
@@ -379,7 +379,7 @@ new #[Layout('layouts.guest')] class extends Component
                 <label for="public-photos-input" class="block text-sm font-bold text-slate-700 mb-1.5">Pilih Foto</label>
                 <input
                     type="file"
-                    :key="$uploadKey"
+                    wire:key="public-photos-input-{{ $uploadKey }}"
                     id="public-photos-input"
                     multiple
                     accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
@@ -414,7 +414,7 @@ new #[Layout('layouts.guest')] class extends Component
                                 type="button"
                                 wire:click="removeTempPhoto({{ $idx }})"
                                 aria-label="Hapus pratinjau foto"
-                                class="absolute top-1.5 right-1.5 w-7 h-7 rounded-lg bg-slate-900/75 text-white flex items-center justify-center text-xs hover:bg-rose-600 transition cursor-pointer"
+                                class="absolute top-1.5 right-1.5 w-9 h-9 sm:w-7 sm:h-7 rounded-lg bg-slate-900/75 text-white flex items-center justify-center text-sm sm:text-xs hover:bg-rose-600 transition cursor-pointer"
                             >
                                 &times;
                             </button>

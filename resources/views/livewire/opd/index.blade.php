@@ -66,8 +66,16 @@ new #[Layout('layouts.app')] class extends Component {
         $this->resetValidation();
     }
 
+    protected function ensureAdmin(): void
+    {
+        if (! auth()->user()?->hasActiveRole('admin')) {
+            abort(403, 'Akses khusus Super Admin.');
+        }
+    }
+
     public function editOpd(int $id): void
     {
+        $this->ensureAdmin();
         $this->resetForm();
         $opd = Opd::findOrFail($id);
 
@@ -88,6 +96,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function saveOpd(): void
     {
+        $this->ensureAdmin();
+
         $rules = [
             'name' => 'required|string|max:255',
             'unit_id' => 'nullable|string|max:50|unique:opds,unit_id,' . ($this->opdId ?: 'NULL'),
@@ -133,6 +143,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function toggleStatus(int $id): void
     {
+        $this->ensureAdmin();
+
         $opd = Opd::findOrFail($id);
         $opd->update(['is_active' => !$opd->is_active]);
 
@@ -141,6 +153,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function deleteOpd(int $id): void
     {
+        $this->ensureAdmin();
+
         $opd = Opd::findOrFail($id);
         $opd->delete();
 
@@ -149,11 +163,13 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function startSync(): void
     {
+        $this->ensureAdmin();
+
         if ($this->isSyncing) {
             return;
         }
 
-        $baseUrl = config('services.simpeg.url', 'http://apps.sinjaikab.go.id/api/pegawai');
+        $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
         $timeout = config('services.simpeg.timeout', 15);
 
         try {
@@ -211,6 +227,8 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function syncNextUnit(): void
     {
+        $this->ensureAdmin();
+
         if (!$this->isSyncing || empty($this->syncQueue)) {
             $this->isSyncing = false;
             $this->syncQueue = [];
@@ -321,24 +339,24 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <!-- Toolbar -->
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
                 <!-- Filter Pills -->
-                <div class="lg:col-span-6 xl:col-span-7 grid grid-cols-3 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
+                <div class="xl:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
                     <button @click="currentFilter = ''"
-                        :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
-                        class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
+                        :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
+                        class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         Semua
                         <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                     </button>
                     <button @click="currentFilter = 'active'"
-                        :class="currentFilter === 'active' ? 'bg-primary-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
+                        :class="currentFilter === 'active' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'active' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                         Aktif
                         <span :class="currentFilter === 'active' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['active'] }}</span>
                     </button>
                     <button @click="currentFilter = 'inactive'"
-                        :class="currentFilter === 'inactive' ? 'bg-rose-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
+                        :class="currentFilter === 'inactive' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'inactive' ? 'bg-rose-200' : 'bg-rose-500'" class="w-1.5 h-1.5 rounded-full"></span>
                         Nonaktif
@@ -347,7 +365,7 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 <!-- Search Field & Reset -->
-                <div class="lg:col-span-6 xl:col-span-5 grid {{ $statusFilter ? 'grid-cols-[1fr_auto]' : 'grid-cols-1' }} gap-2.5 w-full">
+                <div class="xl:col-span-5 grid {{ $statusFilter ? 'grid-cols-[1fr_auto]' : 'grid-cols-1' }} gap-2.5 w-full">
                     <div class="relative w-full">
                         <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                             <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -355,10 +373,10 @@ new #[Layout('layouts.app')] class extends Component {
                             </svg>
                         </div>
                         <input wire:model.live.debounce.300ms="search" type="text"
-                            class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-2xs transition-colors bg-white placeholder:text-slate-400"
+                            class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                             placeholder="Cari nama OPD atau kode unit...">
                         @if($search)
-                        <button wire:click="$set('search', '')" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
+                        <button wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
                             <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
@@ -368,7 +386,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                     @if($statusFilter)
                     <button wire:click="resetFilters"
-                        class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-2xs cursor-pointer shrink-0"
+                        class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
                         title="Reset semua filter">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -462,13 +480,14 @@ new #[Layout('layouts.app')] class extends Component {
                                         $dispatch('open-modal', 'opd-form-modal');
                                     "
                                     class="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl active:scale-95 transition-all cursor-pointer" 
+                                    aria-label="Edit OPD {{ $opd->name }}"
                                     title="Edit OPD">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                     </svg>
                                 </button>
 
-                                <button wire:click="deleteOpd({{ $opd->id }})" wire:confirm="Hapus OPD {{ $opd->name }}?" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all" title="Hapus OPD">
+                                <button wire:click="deleteOpd({{ $opd->id }})" wire:confirm="Hapus OPD {{ $opd->name }}?" aria-label="Hapus OPD {{ $opd->name }}" class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all" title="Hapus OPD">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                     </svg>
@@ -521,7 +540,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-xl font-extrabold text-slate-900">
                     Edit OPD
                 </h2>
-                <button type="button" x-on:click="$dispatch('close')" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                <button type="button" x-on:click="$dispatch('close')" aria-label="Tutup" class="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
@@ -569,7 +588,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
 
                         <div class="pt-2">
-                            <label class=" cursor-pointer select-none">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                                 <input wire:model="is_active" type="checkbox" id="is_active" class="w-4 h-4 rounded-md border-slate-300 text-primary-600 focus:ring-primary-500 transition-colors">
                                 <span class="text-xs font-bold text-slate-700">Status OPD Aktif</span>
                             </label>
@@ -632,7 +651,7 @@ new #[Layout('layouts.app')] class extends Component {
     @if($isSyncing)
     <div class="fixed inset-0 z-[150] overflow-hidden" role="dialog" aria-modal="true">
         <!-- Modal Backdrop -->
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity animate-in fade-in duration-200"></div>
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity animate-in fade-in duration-200"></div>
 
         <!-- Centering & Viewport Boundary Wrapper -->
         <div class="fixed inset-0 z-10 flex items-center justify-center p-4 sm:p-6 text-center">
