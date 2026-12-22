@@ -4,6 +4,14 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.9] - 2026-12-22
+
+### Ditambahkan
+- **Normalisasi Nama dan Gelar SIMPEG (`app/Support/NameFormatter.php`, `Opd.php`, `LoginForm.php`, `check-in.blade.php`, `users/index.blade.php`)**:
+  - Menambahkan helper `NameFormatter::normalize()` untuk merapikan spasi, tanda baca, gelar depan, dan gelar belakang berstandar EYD tanpa mengubah kapitalisasi nama inti.
+  - Membedakan `dr.` (dokter) dan `Dr.` (doktor) dari kapitalisasi asal SIMPEG, memecah gelar majemuk yang menempel tanpa spasi/koma (`AP.MH`, `Ak.M.Si`, `S.Kep.Ns.M.M`, `SE.AK.`, `ST.M.Ikom.`), memisahkan gelar belakang tanpa koma (`SUARDI.SE`, `NUR FITRIANAH S.I.P`), serta menghapus titik menggantung di akhir nama inti dengan tetap menjaga inisial satu huruf (`MUH. ZULQADRI Z.`) dan singkatan (`ST.`, `A.`, `ABD.`).
+  - Menghubungkan `NameFormatter::normalize()` ke seluruh 4 titik ingesti data API SIMPEG (`Opd::syncSignersFromApi`, `LoginForm::authenticate`, `check-in.blade.php`, `users/index.blade.php`).
+
 ## [1.6.8] - 2026-12-22
 
 ### Diperbaiki

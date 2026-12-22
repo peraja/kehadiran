@@ -130,7 +130,7 @@ new #[Layout('layouts.app')] class extends Component {
             $pData = isset($pegawaiData['data']) ? $pegawaiData['data'] : (isset($pegawaiData[0]) ? $pegawaiData[0] : $pegawaiData);
 
             if ($pegawaiResponse->successful() && is_array($pData) && !empty($pData['nama'] ?? $pData['nama_pegawai'] ?? null)) {
-                $this->name = $pData['nama_pegawai'] ?? $pData['nama'] ?? $this->name;
+                $this->name = \App\Support\NameFormatter::normalize($pData['nama_pegawai'] ?? $pData['nama'] ?? '') ?: $this->name;
                 $rawJabatan = $pData['jabatan_nama'] ?? $pData['jabatan'] ?? $this->jabatan;
                 $this->pangkat = $pData['pangkat_nama'] ?? $this->pangkat;
 

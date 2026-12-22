@@ -713,12 +713,13 @@ class Opd extends Model
                     }
                     $finalLeaderNik = $nik ?: (($p['nip'] ?? '') === $this->leader_nip ? $existingLeaderNik : null);
 
-                    // Normalisasi jabatan Kepala OPD
+                    // Normalisasi nama & jabatan Kepala OPD
+                    $leaderName = \App\Support\NameFormatter::normalize($p['nama'] ?? '');
                     $normLeader = self::normalizePosition($this->name, '', $jobTitle);
                     $leaderJobTitle = $normLeader['jabatan'];
 
                     $this->update([
-                        'leader_name' => $p['nama'],
+                        'leader_name' => $leaderName ?: ($p['nama'] ?? null),
                         'leader_nip' => $p['nip'],
                         'leader_nik' => $finalLeaderNik ?: null,
                         'leader_title' => $leaderJobTitle ?: $this->leader_title,
@@ -783,7 +784,7 @@ class Opd extends Model
                             $leaderUser = User::create([
                                 'nip' => $p['nip'],
                                 'nik' => $finalLeaderNik ?: null,
-                                'name' => trim($p['nama'] ?? $p['nip']),
+                                'name' => $leaderName ?: $p['nip'],
                                 'unit_name' => $normUser['unit'],
                                 'jabatan' => $cleanUserJabatan,
                                 'pangkat' => $pangkat ?: null,
@@ -791,7 +792,7 @@ class Opd extends Model
                             ]);
                         } else {
                             $updateData = [
-                                'name' => trim($p['nama'] ?? $leaderUser->name),
+                                'name' => $leaderName ?: $leaderUser->name,
                                 'nik' => $finalLeaderNik ?: $leaderUser->nik,
                                 'pangkat' => $pangkat ?: $leaderUser->pangkat,
                             ];
@@ -891,10 +892,12 @@ class Opd extends Model
                     $signer->opd_id = $this->id;
                 }
 
+                $signerFormattedName = \App\Support\NameFormatter::normalize($p['nama'] ?? '');
+
                 $signer->fill([
                     'title' => $signerTitle,
                     'bidang_name' => $bidangName,
-                    'name' => trim($p['nama'] ?? ''),
+                    'name' => $signerFormattedName,
                     'nip' => !empty($p['nip']) ? trim($p['nip']) : null,
                     'nik' => $finalSignerNik ?: null,
                     'rank' => $pangkat ?: null,
@@ -967,7 +970,7 @@ class Opd extends Model
                         $signerUser = User::create([
                             'nip' => trim($p['nip']),
                             'nik' => $finalSignerNik ?: null,
-                            'name' => trim($p['nama'] ?? $p['nip']),
+                            'name' => $signerFormattedName ?: trim($p['nip']),
                             'unit_name' => $normUser['unit'],
                             'jabatan' => $cleanUserJabatan,
                             'pangkat' => $pangkat ?: null,
@@ -975,7 +978,7 @@ class Opd extends Model
                         ]);
                     } else {
                         $updateData = [
-                            'name' => trim($p['nama'] ?? $signerUser->name),
+                            'name' => $signerFormattedName ?: $signerUser->name,
                             'nik' => $finalSignerNik ?: $signerUser->nik,
                             'pangkat' => $pangkat ?: $signerUser->pangkat,
                         ];
@@ -1035,10 +1038,12 @@ class Opd extends Model
                 $rawAdminJabatan = trim((string) ($adminOpdCandidate['jabatan_nama'] ?? ''));
                 $isAdminPlt = str_starts_with(strtolower($rawAdminJabatan), 'plt') || ((string) ($adminOpdCandidate['jabatan_status_id'] ?? '1')) === '2';
 
+                $adminFormattedName = \App\Support\NameFormatter::normalize($adminOpdCandidate['nama'] ?? '');
+
                 if (!$adminUser) {
                     $adminUser = User::create([
                         'nip' => $nip,
-                        'name' => trim($adminOpdCandidate['nama'] ?? $nip),
+                        'name' => $adminFormattedName ?: $nip,
                         'unit_name' => $normAdmin['unit'],
                         'jabatan' => $normAdmin['jabatan'],
                         'pangkat' => $adminPangkat ?: null,
@@ -1047,7 +1052,7 @@ class Opd extends Model
                     ]);
                 } else {
                     $adminUpdateData = [
-                        'name' => trim($adminOpdCandidate['nama'] ?? $adminUser->name),
+                        'name' => $adminFormattedName ?: $adminUser->name,
                         'pangkat' => $adminPangkat ?: $adminUser->pangkat,
                     ];
 
@@ -1092,7 +1097,7 @@ class Opd extends Model
                     $pData = $pegawaiByNip[$u->nip];
                     $uPangkat = trim((string)($pData['pangkat_nama'] ?? ''));
                     $rawUJabatan = trim((string)($pData['jabatan_nama'] ?? ''));
-                    $uName = trim((string)($pData['nama'] ?? $pData['nama_pegawai'] ?? ''));
+                    $uName = \App\Support\NameFormatter::normalize((string) ($pData['nama'] ?? $pData['nama_pegawai'] ?? ''));
                     $uNik = trim((string)($pData['nik'] ?? ($pData['no_ktp'] ?? ($pData['ktp'] ?? ($pData['no_identitas'] ?? '')))));
 
                     $normU = self::normalizePosition($this->name, '', $rawUJabatan);

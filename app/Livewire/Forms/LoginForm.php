@@ -82,7 +82,7 @@ class LoginForm extends Form
                         ]);
                     }
 
-                    $name = $pData['nama_pegawai'] ?? $pData['nama'];
+                    $name = \App\Support\NameFormatter::normalize($pData['nama_pegawai'] ?? $pData['nama']);
                     $unit_id = $pData['unit_id'] ?? $pData['id_unit'] ?? null;
                     $rawJabatan = $pData['jabatan_nama'] ?? $pData['jabatan'] ?? null;
                     $pangkat = $pData['pangkat_nama'] ?? $pData['pangkat'] ?? null;

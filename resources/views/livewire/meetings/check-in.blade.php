@@ -126,7 +126,7 @@ new #[Layout('layouts.guest')] class extends Component {
 
             if ($pegawaiResponse->successful() && is_array($pData) && !empty($pData['nama'] ?? $pData['nama_pegawai'] ?? null)) {
                 $simpegFound = true;
-                $name = $pData['nama_pegawai'] ?? $pData['nama'] ?? $nip;
+                $name = \App\Support\NameFormatter::normalize($pData['nama_pegawai'] ?? $pData['nama'] ?? '') ?: $nip;
                 $unit_id = $pData['unit_id'] ?? $pData['id_unit'] ?? null;
                 $rawJabatan = $pData['jabatan_nama'] ?? $pData['jabatan'] ?? null;
                 $pangkat = $pData['pangkat_nama'] ?? $pData['pangkat'] ?? null;
