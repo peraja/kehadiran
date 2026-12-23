@@ -344,12 +344,7 @@ new #[Layout('layouts.app')] class extends Component {
             $signerNips   = $opdSigners->pluck('nip')->filter()->values();
             $leaderNip    = $targetOpd->leader_nip;
             $manualPimpinan = \App\Models\User::role('pimpinan')
-                ->where(function ($q) use ($targetOpd, $user) {
-                    $q->where('unit_name', $targetOpd->name);
-                    if ($user->unit_name) {
-                        $q->orWhere('unit_name', $user->unit_name);
-                    }
-                })
+                ->where('unit_name', $targetOpd->name)
                 ->get()
                 ->filter(function ($u) use ($signerNips, $leaderNip) {
                     return ($leaderNip ? $u->nip !== $leaderNip : true)

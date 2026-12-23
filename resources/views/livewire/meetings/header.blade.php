@@ -72,12 +72,7 @@ new class extends Component {
         $leaderNip  = $opd->leader_nip;
 
         $manualPimpinan = \App\Models\User::role('pimpinan')
-            ->where(function ($q) use ($opd) {
-                $q->where('unit_name', $opd->name);
-                if (auth()->user()->unit_name) {
-                    $q->orWhere('unit_name', auth()->user()->unit_name);
-                }
-            })
+            ->where('unit_name', $opd->name)
             ->get()
             ->filter(fn($u) => ($leaderNip ? $u->nip !== $leaderNip : true) && (empty($u->nip) || !$signerNips->contains($u->nip)))
             ->map(fn($u) => (object)[

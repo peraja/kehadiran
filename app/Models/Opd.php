@@ -184,16 +184,24 @@ class Opd extends Model
             $res = preg_replace('/^Sub\s*bagian/i', 'Sub Bagian', $m[1]);
         } elseif (preg_match('/^(?:Plt\.\s+|Pj\.\s+|Pjs\.\s+)?Kepala\s+(Seksi\s+.+)/i', $title, $m)) {
             $res = $m[1];
-        } elseif (preg_match('/^(?:Plt\.\s+|Pj\.\s+|Pjs\.\s+)?Kepala\s+(UPT\s+.+)/i', $title, $m)) {
-            $res = $m[1];
+        } elseif (preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(UPTD?\s+.+|Puskesmas\s+.+)/i', $title, $m)) {
+            $res = preg_match('/(puskesmas|laboratorium\s+kesehatan)/i', $m[1])
+                ? self::formatHealthUnitName($m[1])
+                : $m[1];
+        } elseif (preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Direktur\s+(.+)/i', $title, $m)) {
+            $res = preg_match('/(rsud|rs\s+pratama|bulupac|bulupan)/i', $m[1])
+                ? self::formatHealthUnitName($m[1])
+                : $m[1];
         } elseif (preg_match('/^(?:Plt\.\s+|Pj\.\s+|Pjs\.\s+)?Kepala\s+(Tata\s+Usaha\s+.+)/i', $title, $m)) {
             $res = $m[1];
-        } elseif (preg_match('/^(?:Plt\.\s+|Pj\.\s+|Pjs\.\s+)?Lurah\s+(.+)/i', $title, $m)) {
-            $res = 'Kelurahan ' . $m[1];
+        } elseif (preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Lurah\s+(.+)/i', $title, $m)) {
+            $kel = preg_replace('/\s+(?:kec\.?|kecamatan)\s+.*$/i', '', trim($m[1]));
+            $res = 'Kelurahan ' . self::formatJabatanTitleCase($kel);
         }
 
         // Pangkas sufiks nama dinas / badan / kabupaten yang redundan
         $res = preg_replace('/\s+(sekretariat\s+)?(dinas|badan|satpol|satuan\s+polisi|inspektorat)\s+.*$/i', '', $res);
+        $res = preg_replace('/\s+(?:kec\.?|kecamatan)\s+.*$/i', '', $res);
         $res = preg_replace('/\s+kab\.?\s*sinjai.*$/i', '', $res);
         $res = preg_replace('/\s+kabupaten\s*sinjai.*$/i', '', $res);
 
@@ -367,7 +375,10 @@ class Opd extends Model
         } elseif (preg_match('/^kepala\s+(uptd\s+)?(sd|sdn|smp|smpn|tk|paud|sekolah)\b/i', $clean)) {
             $jabatan = $prefix . 'Kepala Sekolah';
         } elseif (preg_match('/^direktur\b/i', $clean)) {
-            $jabatan = $prefix . 'Direktur';
+            // Pertahankan identitas RS Pratama agar tidak rancu dengan Direktur RSUD Sinjai
+            $jabatan = preg_match('/(bulupac|bulupan|pratama)/i', $clean)
+                ? $prefix . 'Direktur ' . self::formatHealthUnitName($clean)
+                : $prefix . 'Direktur';
         } else {
             // B. Bersihkan akhiran wilayah/induk pada jabatan dinas/badan/rsud/puskesmas/sekolah/kecamatan/kelurahan
             $clean = preg_replace('/\s+(sekretariat\s+)?(dinas|badan|satpol|satuan\s+polisi|inspektorat)\s+.*$/i', '', $clean);
@@ -695,8 +706,12 @@ class Opd extends Model
                 $jobTitle = trim($p['jabatan_nama'] ?? '');
                 $eselon = strtoupper(trim((string)($p['jabatan_jenis_eselon'] ?? '')));
 
-                $isHeadTitle = preg_match('/^(?:Plt\.\s+|Pj\.\s+|Pjs\.\s+)?(?:Kepala\s+(?:Dinas|Badan|Satuan|Kantor|Pelaksana|UPTD)|Camat|Inspektur|Sekretaris\s+(?:Daerah|DPRD|Dewan)|Direktur)\b/i', $jobTitle)
-                    || (in_array($eselon, ['II.A', 'II.B'], true) && !preg_match('/(?:Asisten|Staf\s+Ahli)/i', $jobTitle));
+                // Cegah kepala UPTD (Puskesmas/Labkesda/RS Pratama) terpilih sebagai kepala OPD induk bila urutan API berubah
+                $isSubUptdHead = (bool) preg_match('/(?:Puskesmas|Laboratorium\s+Kesehatan|Bulupac|Bulupan)/i', $jobTitle);
+                $isHeadTitle = !$isSubUptdHead && (
+                    preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?(?:Kepala\s+(?:Dinas|Badan|Satuan|Kantor|Pelaksana|UPTD)|Camat|Inspektur|Sekretaris\s+(?:Daerah|DPRD|Dewan)|Direktur)\b/i', $jobTitle)
+                    || (in_array($eselon, ['II.A', 'II.B'], true) && !preg_match('/(?:Asisten|Staf\s+Ahli)/i', $jobTitle))
+                );
 
                 if ($isHeadRole || $isHeadTitle) {
                     $pangkat = trim((string)($p['pangkat_nama'] ?? ''));
@@ -816,8 +831,16 @@ class Opd extends Model
 
             $allowedEselons = ['II.A', 'II.B', 'III.A', 'III.B'];
 
-            // Delete any existing signers below Eselon III.b for this OPD (kecuali yang berstatus Plt)
-            $this->signers()->whereNotIn('eselon', ['II.a', 'II.b', 'III.a', 'III.b'])->where('title', 'not like', '%Plt%')->where('title', 'not like', '%Pj%')->delete();
+            // Pertahankan pejabat eselon II-III, Plt/Pj, Kepala Puskesmas/Labkesda, Sekcam, dan Lurah.
+            $this->signers()
+                ->whereNotIn('eselon', ['II.a', 'II.b', 'III.a', 'III.b', 'II.A', 'II.B', 'III.A', 'III.B'])
+                ->where('title', 'not like', '%Plt%')
+                ->where('title', 'not like', '%Pj%')
+                ->where('title', 'not like', '%Puskesmas%')
+                ->where('title', 'not like', '%Laboratorium Kesehatan%')
+                ->where('title', 'not like', '%Sekretaris Kecamatan%')
+                ->where('title', 'not like', '%Lurah%')
+                ->delete();
 
             $syncedCount = 0;
             foreach ($pegawaiList as $p) {
@@ -828,18 +851,24 @@ class Opd extends Model
 
                 $eselon = trim((string)($p['jabatan_jenis_eselon'] ?? ($p['eselon'] ?? null)));
                 $isPlt = str_starts_with(strtolower($title), 'plt') || ($p['jabatan_status_id'] ?? null) == '2';
-                $isSignerPosition = preg_match('/^(?:Plt\.\s+|Pj\.\s+|Pjs\.\s+)?(?:Sekretaris|Kepala\s+(?:Bidang|Bagian)|(?:Bidang|Bagian)\b|Inspektur\s+Pembantu|Irban)\b/i', $title);
+                $isHealthUptdHead = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(?:UPTD?\s+)?(?:Puskesmas|Laboratorium\s+Kesehatan\s+Daerah)\b/i', $title);
+                $isSekcam = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Sekretaris\s+(?:Camat|Kecamatan)\b/i', $title);
+                $isLurah = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Lurah\b/i', $title);
+                $isSpecialSigner = $isHealthUptdHead || $isSekcam || $isLurah;
+                $isSignerPosition = preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?(?:Sekretaris|Kepala\s+(?:Bidang|Bagian)|(?:Bidang|Bagian)\b|Inspektur\s+Pembantu|Irban)\b/i', $title);
                 $isEselonValid = !empty($eselon) && in_array(strtoupper($eselon), $allowedEselons, true);
 
-                // Lolos jika eselon resmi II/III ATAU jika merupakan Plt pada posisi penandatangan eselon III
-                if (!$isEselonValid && !($isPlt && $isSignerPosition)) {
+                // Lolos jika eselon resmi II/III, Plt pada posisi penandatangan eselon III, atau Kepala Puskesmas/Labkesda/Sekcam/Lurah
+                if (!$isEselonValid && !($isPlt && $isSignerPosition) && !$isSpecialSigner) {
                     continue;
                 }
 
-                if (empty($eselon) || $eselon === '-' || !in_array(strtoupper($eselon), $allowedEselons, true)) {
-                    if (preg_match('/^(?:Plt\.\s+)?Sekretaris\b/i', $title) || preg_match('/^(?:Plt\.\s+)?(?:Kepala\s+)?Bagian\b/i', $title) || preg_match('/^(?:Plt\.\s+)?Inspektur\s+Pembantu\b/i', $title)) {
+                if ($isSpecialSigner && (empty($eselon) || $eselon === '-')) {
+                    $eselon = null;
+                } elseif (!$isSpecialSigner && (empty($eselon) || $eselon === '-' || !in_array(strtoupper($eselon), $allowedEselons, true))) {
+                    if (preg_match('/^(?:Plt\.?\s+)?Sekretaris\b/i', $title) || preg_match('/^(?:Plt\.?\s+)?(?:Kepala\s+)?Bagian\b/i', $title) || preg_match('/^(?:Plt\.?\s+)?Inspektur\s+Pembantu\b/i', $title)) {
                         $eselon = 'III.a';
-                    } elseif (preg_match('/^(?:Plt\.\s+)?(?:Kepala\s+)?Bidang\b/i', $title)) {
+                    } elseif (preg_match('/^(?:Plt\.?\s+)?(?:Kepala\s+)?Bidang\b/i', $title)) {
                         $eselon = 'III.b';
                     } else {
                         $eselon = $eselon ?: 'III.b';
@@ -855,9 +884,15 @@ class Opd extends Model
                 $pangkat = trim((string)($p['pangkat_nama'] ?? ''));
                 $signerNik = trim((string)($p['nik'] ?? ($p['no_ktp'] ?? ($p['ktp'] ?? ($p['no_identitas'] ?? '')))));
 
-                // Normalisasi jabatan Penandatangan
+                // Pertahankan nama Puskesmas/Labkesda/Kelurahan pada title signer karena PDF/dropdown menampilkan kolom title
                 $normSigner = self::normalizePosition($this->name, $bidangName, $title);
-                $signerTitle = $normSigner['jabatan'];
+                if ($isHealthUptdHead) {
+                    $signerTitle = ($normSigner['is_plt'] ? 'Plt. ' : '') . 'Kepala ' . self::formatHealthUnitName($title);
+                } elseif ($isLurah) {
+                    $signerTitle = ($normSigner['is_plt'] ? 'Plt. ' : '') . 'Lurah ' . trim(preg_replace('/^Kelurahan\s+/i', '', $bidangName));
+                } else {
+                    $signerTitle = $normSigner['jabatan'];
+                }
 
                 // Cari signer yang sudah ada berdasarkan NIP + Bidang/Title (memungkinkan pejabat merangkap Plt pada bidang berbeda)
                 $signer = null;
@@ -963,7 +998,7 @@ class Opd extends Model
                         $defJabatan = $isPltJob ? preg_replace('/^(?:Plt\.|Pj\.|Pjs\.)\s*/i', '', $title) : $title;
                     }
 
-                    $normUser = self::normalizePosition($defUnit, '', $defJabatan);
+                    $normUser = self::normalizePosition($defUnit, ($isHealthUptdHead || $isLurah) ? $bidangName : '', $defJabatan);
                     $cleanUserJabatan = preg_replace('/^(?:Plt\.|Pj\.|Pjs\.)\s*/i', '', $normUser['jabatan']);
 
                     if (!$signerUser) {
@@ -1100,7 +1135,8 @@ class Opd extends Model
                     $uName = \App\Support\NameFormatter::normalize((string) ($pData['nama'] ?? $pData['nama_pegawai'] ?? ''));
                     $uNik = trim((string)($pData['nik'] ?? ($pData['no_ktp'] ?? ($pData['ktp'] ?? ($pData['no_identitas'] ?? '')))));
 
-                    $normU = self::normalizePosition($this->name, '', $rawUJabatan);
+                    $isSubUnitHead = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?(?:Kepala\s+(?:UPTD?\s+)?(?:Puskesmas|Laboratorium\s+Kesehatan\s+Daerah)|Lurah)\b/i', $rawUJabatan);
+                    $normU = self::normalizePosition($this->name, $isSubUnitHead ? self::cleanBidangName($rawUJabatan) : '', $rawUJabatan);
                     $cleanUJabatan = preg_replace('/^(?:Plt\.|Pj\.|Pjs\.)\s*/i', '', $normU['jabatan']);
 
                     $isPltU = str_starts_with(strtolower($rawUJabatan), 'plt') || ((string) ($pData['jabatan_status_id'] ?? '1')) === '2';

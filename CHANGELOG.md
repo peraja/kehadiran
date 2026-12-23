@@ -4,6 +4,24 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.14] - 2026-12-23
+
+### Ditambahkan
+- **Cakupan penandatangan UPTD kesehatan, kecamatan, dan kelurahan (`app/Models/Opd.php`)**:
+  - Memasukkan Kepala UPTD Puskesmas (non-eselon, termasuk `Plt`/`Pj`/`Pjs`, `eselon` dibiarkan `null`), Kepala UPTD Laboratorium Kesehatan Daerah (`IV.a`), Sekretaris Kecamatan (`IV.a`), dan Lurah (`IV.a`, termasuk `Plt`/`Pj`/`Pjs`) ke tabel `opd_signers` saat sinkronisasi SIMPEG.
+  - Menyimpan nama unit pada kolom `title` penandatangan (`Kepala UPTD Puskesmas <Nama>`, `Kepala UPTD Laboratorium Kesehatan Daerah`, `Lurah <Nama>`, `Plt. Lurah <Nama>`) agar dropdown penandatangan dan PDF tanda tangan membedakan tiap pejabat, sementara `User.unit_name` tetap merujuk ke unit aslinya.
+
+### Diperbaiki
+- **Normalisasi jabatan Direktur, `Plt`, dan nama kelurahan (`app/Models/Opd.php`)**:
+  - Mempertahankan identitas `RS Pratama Bulupaccing` pada `Direktur UPTD RSUD Bulupancing` agar tidak terpotong menjadi `Direktur`.
+  - Mendukung awalan `Plt`, `Pj`, dan `Pjs` tanpa titik pada deteksi kepala OPD (`Plt Direktur Rumah Sakit Umum Daerah` menjadi `Plt. Direktur`) dan pembersihan nama bidang.
+  - Merapikan `cleanBidangName()` untuk menangani `UPTD`, `Puskesmas`, `Laboratorium Kesehatan`, `Direktur` faskes, serta memangkas sufiks `Kec`/`Kecamatan` dan merapikan kapitalisasi nama kelurahan (`Lurah samaenre` menjadi `Kelurahan Samaenre`).
+  - Memperbaiki loop pembersihan `opd_signers` agar mengenali eselon huruf besar (`II.A`–`III.B`) dan tidak menghapus Kepala Puskesmas, Kepala Labkesda, Sekretaris Kecamatan, maupun Lurah pada sinkronisasi berikutnya.
+  - Meneruskan `cleanBidangName()` pada loop pembaruan `$opdUsers` agar `User.unit_name` milik Kepala Puskesmas, Kepala Labkesda, dan Lurah tidak tertimpa balik menjadi nama dinas atau kecamatan induk.
+  - Mengecualikan jabatan `Puskesmas`, `Laboratorium Kesehatan`, dan `Bulupac`/`Bulupan` dari `$isHeadTitle` agar kepala UPTD tidak terpilih sebagai kepala OPD induk bila urutan respons API berubah.
+- **Filter `manualPimpinan` lintas OPD pada dropdown penandatangan (`meetings/header.blade.php`, `meetings/index.blade.php`)**:
+  - Menghapus `orWhere('unit_name', auth()->user()->unit_name)` agar admin dari OPD lain tidak melihat pimpinan manual unit asalnya saat membuka rapat milik OPD target.
+
 ## [1.6.13] - 2026-12-22
 
 ### Diperbaiki
