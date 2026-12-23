@@ -4,6 +4,24 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.16] - 2026-12-23
+
+### Ditambahkan
+- **Jabatan `Plt`/`Pj`/`Pjs` pada Master Pengguna (`resources/views/livewire/users/index.blade.php`)**:
+  - Menampilkan jabatan rangkap `Plt`/`Pj`/`Pjs` aktif dari `opd_signers` dan `opds` (`leader_title`) di bawah jabatan definitif dengan dua kueri batch per halaman (tanpa N+1).
+- **Komponen reusable `signer-options` (`resources/views/components/signer-options.blade.php`)**:
+  - Memisahkan opsi dropdown **Penandatangan Dokumen** menjadi format `Jabatan - Nama` tanpa bentrokan koma gelar akademik dan mengelompokkan otomatis ke `<optgroup>` `Pejabat Utama`, `UPTD`, serta `Kelurahan` bila ada.
+
+### Diperbaiki
+- **Dropdown Penandatangan Dokumen dan form rapat (`meetings/header.blade.php`, `meetings/index.blade.php`)**:
+  - Menambahkan `wire:key` per OPD, menonaktifkan dropdown penandatangan dengan opsi `"Pilih OPD terlebih dahulu"` di modal buat rapat saat admin belum memilih OPD, dan menyeragamkan placeholder `"Pilih OPD"`.
+  - Menambahkan `aria-label` pada seluruh dropdown jam dan menit (`Jam mulai`, `Menit mulai`, `Jam selesai`, `Menit selesai`).
+- **Dropdown jumlah baris presensi (`meetings/presensi.blade.php`)**:
+  - Menggunakan `text-base sm:text-xs` untuk mencegah auto-zoom iOS Safari dan menambahkan `aria-label="Jumlah data per halaman"`.
+- **Edit eselon dan jabatan penandatangan (`opd/settings.blade.php`)**:
+  - Mengubah fallback `signer_eselon` dari `'III.a'` menjadi `'Non-Eselon'` serta menyimpan `null` saat nilainya `'Non-Eselon'` atau kosong agar Kepala Puskesmas non-eselon tidak berubah menjadi `III.a` saat disimpan.
+  - Mempertahankan nama unit pada `title` signer (`Puskesmas`, `Labkesda`, `Lurah`) ketika diedit manual melalui `saveSigner()`.
+
 ## [1.6.15] - 2026-12-23
 
 ### Diubah

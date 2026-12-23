@@ -302,7 +302,7 @@ new #[Layout('layouts.app')] class extends Component {
             <!-- Per Page Selector -->
             <div class="flex items-center gap-2 self-end sm:self-auto text-xs text-slate-500 font-semibold">
                 <span>Tampilkan:</span>
-                <x-select wire:model.live="perPage" class="py-1.5 pl-3 pr-8 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:border-primary-500 focus:ring-primary-500 shadow-sm cursor-pointer">
+                <x-select wire:model.live="perPage" aria-label="Jumlah data per halaman" class="py-1.5 pl-3 pr-8 bg-white border border-slate-200 rounded-xl text-base sm:text-xs font-bold text-slate-700 focus:border-primary-500 focus:ring-primary-500 shadow-sm cursor-pointer">
                     <option value="10">10</option>
                     <option value="25">25</option>
                     <option value="50">50</option>

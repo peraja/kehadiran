@@ -203,7 +203,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->signer_title = $signer->title ?? '';
         $this->signer_rank = $signer->rank ?? '';
         $this->signer_bidang = $signer->bidang_name ?? '';
-        $this->signer_eselon = $signer->eselon ?? 'III.a';
+        $this->signer_eselon = $signer->eselon ?: 'Non-Eselon';
 
         $this->dispatch('open-modal', 'signer-form-modal');
     }
@@ -249,8 +249,24 @@ new #[Layout('layouts.app')] class extends Component {
             'signer_title.required' => 'Isi jabatan.',
         ]);
 
-        $normTitle = Opd::normalizePosition($this->opd->name ?? '', '', trim($this->signer_title));
-        $finalTitle = $normTitle['jabatan'] ?: trim($this->signer_title);
+        $rawTitle = trim($this->signer_title);
+        $normTitle = Opd::normalizePosition($this->opd->name ?? '', '', $rawTitle);
+        $finalTitle = $normTitle['jabatan'] ?: $rawTitle;
+
+        // Pertahankan nama unit pada title signer agar tidak terpotong saat diedit manual
+        if ($this->editingSignerId) {
+            $isHealthUptdHead = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(?:UPTD?\s+)?(?:Puskesmas|Laboratorium\s+Kesehatan\s+Daerah)\b/i', $rawTitle);
+            $isLurah = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Lurah\b/i', $rawTitle);
+            if ($isHealthUptdHead) {
+                $finalTitle = ($normTitle['is_plt'] ? 'Plt. ' : '') . 'Kepala ' . Opd::formatHealthUnitName($rawTitle);
+            } elseif ($isLurah) {
+                $bidang = Opd::cleanBidangName($rawTitle);
+                $finalTitle = ($normTitle['is_plt'] ? 'Plt. ' : '') . 'Lurah ' . trim(preg_replace('/^Kelurahan\s+/i', '', $bidang));
+            }
+        }
+
+        $eselonValue = trim($this->signer_eselon);
+        $finalEselon = ($eselonValue === '' || $eselonValue === 'Non-Eselon') ? null : $eselonValue;
 
         $nip = $this->signer_nip ? trim($this->signer_nip) : null;
         $nik = $this->signer_nik ? trim($this->signer_nik) : null;
@@ -275,7 +291,7 @@ new #[Layout('layouts.app')] class extends Component {
                 'title' => $finalTitle,
                 'rank' => $this->signer_rank ? trim($this->signer_rank) : null,
                 'bidang_name' => $this->signer_bidang ? trim($this->signer_bidang) : null,
-                'eselon' => $this->signer_eselon ? trim($this->signer_eselon) : null,
+                'eselon' => $finalEselon,
             ]);
             session()->flash('message', 'Data penandatangan diperbarui.');
         } elseif ($this->editingManualPimpinanId) {
@@ -575,7 +591,7 @@ new #[Layout('layouts.app')] class extends Component {
                                         $wire.signer_title = @js($signer->title ?? '');
                                         $wire.signer_rank = @js($signer->rank ?? '');
                                         $wire.signer_bidang = @js($signer->bidang_name ?? '');
-                                        $wire.signer_eselon = @js($signer->eselon ?? 'III.a');
+                                        $wire.signer_eselon = @js($signer->eselon ?: 'Non-Eselon');
                                         $dispatch('open-modal', 'signer-form-modal');
                                     "
                                     aria-label="Edit penandatangan {{ $signer->name }}"

@@ -312,6 +312,40 @@ new #[Layout('layouts.app')] class extends Component {
 
         $users = $query->orderBy('name', 'asc')->paginate(15);
 
+        $pageNips = $users->getCollection()->pluck('nip')->filter()->unique()->values();
+        $pltTitlesByNip = [];
+        if ($pageNips->isNotEmpty()) {
+            $pltSigners = OpdSigner::whereIn('nip', $pageNips)
+                ->where('is_active', true)
+                ->where(function ($q) {
+                    $q->where('title', 'like', 'Plt%')
+                        ->orWhere('title', 'like', 'Pj%')
+                        ->orWhere('title', 'like', 'Pjs%');
+                })
+                ->get(['nip', 'title']);
+
+            foreach ($pltSigners as $s) {
+                $pltTitlesByNip[$s->nip][] = $s->title;
+            }
+
+            $pltLeaders = Opd::whereIn('leader_nip', $pageNips)
+                ->where('is_active', true)
+                ->where(function ($q) {
+                    $q->where('leader_title', 'like', 'Plt%')
+                        ->orWhere('leader_title', 'like', 'Pj%')
+                        ->orWhere('leader_title', 'like', 'Pjs%');
+                })
+                ->get(['leader_nip', 'leader_title', 'name']);
+
+            foreach ($pltLeaders as $o) {
+                $pltTitlesByNip[$o->leader_nip][] = trim($o->leader_title . ' ' . $o->name);
+            }
+
+            foreach ($pltTitlesByNip as $nipKey => $titles) {
+                $pltTitlesByNip[$nipKey] = array_values(array_unique($titles));
+            }
+        }
+
         $counts = \Illuminate\Support\Facades\Cache::remember('user_role_counts', 120, function () {
             return [
                 'total' => User::count(),
@@ -322,7 +356,7 @@ new #[Layout('layouts.app')] class extends Component {
             ];
         });
 
-        return compact('users', 'counts');
+        return compact('users', 'counts', 'pltTitlesByNip');
     }
 }; ?>
 
@@ -500,6 +534,13 @@ new #[Layout('layouts.app')] class extends Component {
                                 <div class="text-slate-500 font-semibold text-xs">
                                     {{ $u->jabatan ?? '-' }}
                                 </div>
+                                @foreach($u->nip ? ($pltTitlesByNip[$u->nip] ?? []) : [] as $pltTitle)
+                                    @if($pltTitle !== $u->jabatan)
+                                        <div class="text-amber-700 font-semibold text-xs">
+                                            {{ $pltTitle }}
+                                        </div>
+                                    @endif
+                                @endforeach
                             </div>
                         </td>
 

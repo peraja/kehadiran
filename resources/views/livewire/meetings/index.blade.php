@@ -778,7 +778,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <label class="block text-sm font-bold text-slate-700 mb-1">Waktu Mulai</label>
                             <div class="flex items-center gap-1.5">
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="start_hour" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
+                                    <x-select wire:model="start_hour" aria-label="Jam mulai" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
                                         @for($h = 8; $h <= 16; $h++)
                                             @php $hStr = sprintf('%02d', $h); @endphp
                                             <option value="{{ $hStr }}">{{ $hStr }}</option>
@@ -787,7 +787,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="start_minute" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
+                                    <x-select wire:model="start_minute" aria-label="Menit mulai" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
                                         @foreach(['00', '15', '30', '45'] as $mOption)
                                             <option value="{{ $mOption }}">{{ $mOption }}</option>
                                         @endforeach
@@ -805,7 +805,7 @@ new #[Layout('layouts.app')] class extends Component {
                             <label class="block text-sm font-bold text-slate-700 mb-1">Waktu Selesai</label>
                             <div class="flex items-center gap-1.5">
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="end_hour" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
+                                    <x-select wire:model="end_hour" aria-label="Jam selesai" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
                                         @for($h = 8; $h <= 16; $h++)
                                             @php $hStr = sprintf('%02d', $h); @endphp
                                             <option value="{{ $hStr }}">{{ $hStr }}</option>
@@ -814,7 +814,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 </div>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="end_minute" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
+                                    <x-select wire:model="end_minute" aria-label="Menit selesai" class="w-full md:w-16 text-base sm:text-sm py-2.5 px-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:ring-primary-500 focus:border-primary-500 shadow-sm transition-colors cursor-pointer">
                                         @foreach(['00', '15', '30', '45'] as $mOption)
                                             <option value="{{ $mOption }}">{{ $mOption }}</option>
                                         @endforeach
@@ -855,14 +855,9 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="selected_signer_id" class="block text-sm font-bold text-slate-700 mb-1">
                         Penandatangan Dokumen
                     </label>
-                    <x-select wire:model="selected_signer_id" id="selected_signer_id" >
-                        @php
-                            $leaderTitle = $opd?->leader_title ?: ($opd ? 'Kepala ' . $opd->name : 'Kepala OPD');
-                        @endphp
-                        <option value="kepala_opd">{{ $leaderTitle }}{{ $opd?->leader_name ? ', ' . $opd->leader_name : '' }}</option>
-                        @foreach($opdSigners as $s)
-                        <option value="{{ $s->id }}">{{ $s->title }}, {{ $s->name }}</option>
-                        @endforeach
+                    <x-select wire:model="selected_signer_id" wire:key="create-signer-select-{{ $opd?->id ?? 'none' }}" id="selected_signer_id"
+                        :disabled="$isAdmin && empty($selected_opd_id)">
+                        <x-signer-options :opd="$opd" :signers="$opdSigners" :require-opd="$isAdmin && empty($selected_opd_id)" />
                     </x-select>
                     @error('selected_signer_id') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
                 </div>

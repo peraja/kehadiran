@@ -700,7 +700,7 @@ new class extends Component {
                             <label class="block text-sm font-bold text-slate-700 mb-1">Waktu Mulai</label>
                             <div class="flex items-center gap-1.5">
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="start_hour" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
+                                    <x-select wire:model="start_hour" aria-label="Jam mulai" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
                                         @for($h = 8; $h <= 16; $h++)
                                             @php $hStr = sprintf('%02d', $h); @endphp
                                             <option value="{{ $hStr }}">{{ $hStr }}</option>
@@ -712,7 +712,7 @@ new class extends Component {
                                 </div>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="start_minute" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
+                                    <x-select wire:model="start_minute" aria-label="Menit mulai" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
                                         @foreach(['00', '15', '30', '45'] as $mOption)
                                             <option value="{{ $mOption }}">{{ $mOption }}</option>
                                         @endforeach
@@ -730,7 +730,7 @@ new class extends Component {
                             <label class="block text-sm font-bold text-slate-700 mb-1">Waktu Selesai</label>
                             <div class="flex items-center gap-1.5">
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="end_hour" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
+                                    <x-select wire:model="end_hour" aria-label="Jam selesai" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
                                         @for($h = 8; $h <= 16; $h++)
                                             @php $hStr = sprintf('%02d', $h); @endphp
                                             <option value="{{ $hStr }}">{{ $hStr }}</option>
@@ -742,7 +742,7 @@ new class extends Component {
                                 </div>
                                 <span class="text-slate-400 font-bold text-sm">:</span>
                                 <div class="flex-1 md:flex-none">
-                                    <x-select wire:model="end_minute" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
+                                    <x-select wire:model="end_minute" aria-label="Menit selesai" :class="'w-full md:w-16 text-base sm:text-sm py-2.5 px-2 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors cursor-pointer ' . $lockedClass" :disabled="$locked">
                                         @foreach(['00', '15', '30', '45'] as $mOption)
                                             <option value="{{ $mOption }}">{{ $mOption }}</option>
                                         @endforeach
@@ -767,7 +767,7 @@ new class extends Component {
                 <div>
                     <label for="edit_selected_opd_id" class="block text-sm font-bold text-slate-700 mb-1">OPD</label>
                     <x-select wire:model.live="selected_opd_id" id="edit_selected_opd_id" :class="'w-full text-base sm:text-sm py-2.5 px-3 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors ' . $lockedClass" :disabled="$locked" :required="!$locked">
-                        <option value="">-- Pilih OPD --</option>
+                        <option value="">Pilih OPD</option>
                         @foreach($allOpds as $opdItem)
                         <option value="{{ $opdItem->id }}">{{ $opdItem->name }}</option>
                         @endforeach
@@ -778,16 +778,10 @@ new class extends Component {
                 <!-- Penandatangan Dokumen -->
                 <div>
                     <label for="edit_selected_signer_id" class="block text-sm font-bold text-slate-700 mb-1">Penandatangan Dokumen</label>
-                    <x-select wire:model.live="selected_signer_id" id="edit_selected_signer_id"
+                    <x-select wire:model.live="selected_signer_id" wire:key="edit-signer-select-{{ $opd?->id ?? 'none' }}" id="edit_selected_signer_id"
                         :class="'w-full text-base sm:text-sm py-2.5 px-3 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors ' . $lockedClass"
                         :disabled="($isAdmin && empty($selected_opd_id)) || $locked">
-                        @php
-                            $leaderTitle = $opd?->leader_title ?: ($opd ? 'Kepala ' . $opd->name : 'Kepala OPD');
-                        @endphp
-                        <option value="kepala_opd">{{ $leaderTitle }}{{ $opd?->leader_name ? ', ' . $opd->leader_name : '' }}</option>
-                        @foreach($opdSigners as $s)
-                        <option value="{{ $s->id }}">{{ $s->title }}, {{ $s->name }}</option>
-                        @endforeach
+                        <x-signer-options :opd="$opd" :signers="$opdSigners" :require-opd="$isAdmin && empty($selected_opd_id)" />
                     </x-select>
                 </div>
 
