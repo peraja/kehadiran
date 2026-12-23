@@ -4,6 +4,19 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.17] - 2026-12-23
+
+### Ditambahkan
+- **Cakupan umum Kepala UPT dan UPTD non-sekolah (`app/Models/Opd.php`, `signer-options.blade.php`, `opd/settings.blade.php`)**:
+  - Memperluas sinkronisasi `opd_signers` untuk seluruh Kepala UPT/UPTD non-sekolah (termasuk `Kepala UPT Radio Suara Bersatu dan TV Sinjai` di Diskominfo dan 15 Kepala UPT/UPTD di 8 OPD lain), sambil tetap mengecualikan satuan sekolah (`SD`, `SDN`, `SMP`, `SMPN`, `TK`, `PAUD`, `Sekolah`).
+  - Memasukkan seluruh pejabat `UPT`/`UPTD` ke `<optgroup label="UPTD">` pada dropdown **Penandatangan Dokumen** dan menjaga nama unit ketika diedit manual melalui `saveSigner()`.
+
+### Diperbaiki
+- **Normalisasi dan perlindungan kepala UPT/UPTD (`app/Models/Opd.php`)**:
+  - Menambahkan akronim `upt`, `bbi`, `tpi`, dan `tv` pada `formatJabatanTitleCase()` serta merapikan `cleanBidangName()` untuk UPT/UPTD non-kesehatan.
+  - Mengecualikan `\bUPTD?\b` dari `$isHeadTitle` agar kepala UPT/UPTD tidak terpilih sebagai kepala OPD induk bila urutan respons API berubah.
+  - Mengecualikan `%UPT %` dan `%UPTD %` dari kueri pembersihan `opd_signers` agar pejabat UPT/UPTD ber-eselon `IV.a`/`IV.b` tidak terhapus pada sinkronisasi berikutnya.
+
 ## [1.6.16] - 2026-12-23
 
 ### Ditambahkan

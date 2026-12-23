@@ -18,7 +18,7 @@
 
         foreach ($signers as $signer) {
             $title = trim((string) ($signer->title ?? ''));
-            if (preg_match('/(?:Puskesmas|Laboratorium\s+Kesehatan|RS\s+Pratama)/i', $title)) {
+            if (preg_match('/(?:\bUPTD?\b|Puskesmas|Laboratorium\s+Kesehatan|RS\s+Pratama)/i', $title)) {
                 $uptdSigners->push($signer);
             } elseif (preg_match('/\bLurah\b/i', $title)) {
                 $kelurahanSigners->push($signer);
