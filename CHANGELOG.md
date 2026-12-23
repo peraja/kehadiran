@@ -4,6 +4,13 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.15] - 2026-12-23
+
+### Diubah
+- **Pencarian Master OPD (`resources/views/livewire/opd/index.blade.php`)**:
+  - Memperluas filter pencarian agar mencakup `leader_name`, `leader_nip`, serta relasi `signers` (`name`, `nip`, `title`) selain kolom OPD eksisting.
+  - Memperbarui placeholder input pencarian menjadi `"Cari OPD, kode unit, atau nama/NIP..."`.
+
 ## [1.6.14] - 2026-12-23
 
 ### Ditambahkan

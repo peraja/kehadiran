@@ -269,12 +269,20 @@ new #[Layout('layouts.app')] class extends Component {
         $query = Opd::query();
 
         if (!empty($this->search)) {
-            $query->where(function ($q) {
-                $q->where('name', 'like', '%' . $this->search . '%')
-                    ->orWhere('unit_id', 'like', '%' . $this->search . '%')
-                    ->orWhere('address', 'like', '%' . $this->search . '%')
-                    ->orWhere('phone', 'like', '%' . $this->search . '%')
-                    ->orWhere('email', 'like', '%' . $this->search . '%');
+            $term = '%' . $this->search . '%';
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', $term)
+                    ->orWhere('unit_id', 'like', $term)
+                    ->orWhere('address', 'like', $term)
+                    ->orWhere('phone', 'like', $term)
+                    ->orWhere('email', 'like', $term)
+                    ->orWhere('leader_name', 'like', $term)
+                    ->orWhere('leader_nip', 'like', $term)
+                    ->orWhereHas('signers', function ($sq) use ($term) {
+                        $sq->where('name', 'like', $term)
+                            ->orWhere('nip', 'like', $term)
+                            ->orWhere('title', 'like', $term);
+                    });
             });
         }
 
@@ -383,7 +391,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </div>
                         <input wire:model.live.debounce.300ms="search" type="text"
                             class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
-                            placeholder="Cari nama OPD atau kode unit...">
+                            placeholder="Cari OPD, kode unit, atau nama/NIP...">
                         @if($search)
                         <button wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
                             <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
