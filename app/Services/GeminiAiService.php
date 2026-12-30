@@ -289,10 +289,12 @@ PANDUAN PENYUSUNAN:
    - Tulis 1–2 kalimat pengantar formal dari agenda, OPD penyelenggara, waktu/tempat bila relevan, dan unsur peserta. Hindari pengulangan nama OPD yang sama atau kalimat penegas ulang seperti "Agenda rapat ini difokuskan pada ...".
    - Jangan tulis jumlah peserta atau angka kehadiran.
 2. Bagian 2 (Pembahasan):
-   - Susun materi pokok, bahasan teknis, saran, dan masukan dari catatan ke dalam sub-poin huruf kecil (a., b., c., dst.) dengan kalimat aktif bila subjeknya jelas.
-   - Pakai sub-sub-poin bernomor kurung (1), 2), 3), dst.) hanya bila ada minimal 2 rincian. Jika hanya 1 rincian, gabungkan pada baris huruf kecilnya.
+   - Susun materi pokok, bahasan teknis, saran, dan masukan dari catatan dengan kalimat aktif bila subjeknya jelas.
+   - Pakai sub-poin huruf kecil (a., b., c., dst.) hanya bila ada minimal 2 butir; bila hanya 1 butir, tulis sebagai paragraf biasa tanpa huruf "a.".
+   - Pakai sub-sub-poin bernomor kurung (1), 2), 3), dst.) hanya bila ada minimal 2 rincian; bila hanya 1 rincian, gabungkan pada baris induknya.
 3. Bagian 3 (Kesimpulan):
-   - Rumuskan kesepakatan, arahan, atau tindak lanjut yang tertulis pada catatan ke dalam sub-poin huruf kecil (a., b., dst.).
+   - Rumuskan kesepakatan, arahan, atau tindak lanjut yang tertulis pada catatan.
+   - Pakai sub-poin huruf kecil (a., b., dst.) hanya bila ada minimal 2 butir; bila hanya 1 butir, tulis sebagai paragraf biasa tanpa huruf "a.".
    - Tulis kalimat efektif dan lugas. Hindari frasa bertele-tele seperti "berfokus pada peningkatan kapasitas" atau "dicatat sebagai bahan masukan dalam pengembangan".
 
 ATURAN FORMAT:
@@ -334,10 +336,17 @@ INSTRUCTION;
         $attendingUnits = [];
         $seenLower = [];
         foreach ($attendances as $att) {
-            $rawUnit = $att->user ? ($att->user->unit_name ?: '') : ($att->guest_agency ?: '');
-            $cleanUnit = mb_substr(preg_replace('/\s+/', ' ', trim((string) $rawUnit)), 0, 80);
+            // Prioritaskan snapshot unit saat presensi agar sub-unit (kelurahan/UPTD/sekolah) tidak tertutup unit induk
+            $rawUnit = trim((string) ($att->guest_agency ?: ''));
+            if ($rawUnit === '') {
+                $rawUnit = trim((string) ($att->user?->unit_name ?: ''));
+            }
+            $cleanUnit = mb_substr(preg_replace('/\s+/', ' ', $rawUnit), 0, 80);
             if ($cleanUnit === '') {
                 continue;
+            }
+            if (mb_strlen($cleanUnit) > 5 && $cleanUnit === mb_strtoupper($cleanUnit)) {
+                $cleanUnit = \App\Models\Opd::formatJabatanTitleCase($cleanUnit);
             }
             // Samakan kunci dedup tanpa awalan administratif agar "Kantor Desa X", "Pemdes X", dan "Desa X" tidak ganda
             $key = mb_strtolower(preg_replace('/^(?:kantor|pemerintah)\s+/i', '', $cleanUnit));

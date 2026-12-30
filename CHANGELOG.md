@@ -4,6 +4,14 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] - 2026-12-30
+
+### Diperbaiki
+- **Konteks unit kerja peserta dan butir tunggal Notulen AI (`app/Services/GeminiAiService.php`)**:
+  - Memprioritaskan snapshot `meeting_attendances.guest_agency` dibanding `user.unit_name` agar sub-unit peserta (seperti `Kantor Kelurahan Tassililu` dan `Kantor Kelurahan Balakia`) tidak tertutup nama kecamatan/OPD induk.
+  - Merapikan kapitalisasi nama instansi peserta berhuruf kapital penuh (`KANTOR DESA SAOTENGNGA` menjadi `Kantor Desa Saotengnga`) menggunakan `Opd::formatJabatanTitleCase()`.
+  - Mengarahkan bagian `2. Pembahasan` dan `3. Kesimpulan` menulis paragraf biasa tanpa huruf `"a."` bila hanya berisi 1 butir.
+
 ## [1.7.0] - 2026-12-30
 
 ### Ditambahkan
