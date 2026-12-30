@@ -206,7 +206,7 @@
         </div>
     </div>
 
-    <div class="doc-title">PRESENSI RAPAT</div>
+    <div class="doc-title">{{ \App\Models\Meeting::documentHeading('PRESENSI', $meeting->meeting_type) }}</div>
 
     <table class="info-table">
         <tr>

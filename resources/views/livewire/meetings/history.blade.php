@@ -11,6 +11,7 @@ new #[Layout('layouts.app')] class extends Component {
 
     public string $search = '';
     public string $selected_opd_id = '';
+    public string $typeFilter = '';
     public string $date_from = '';
     public string $date_to = '';
 
@@ -32,6 +33,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->resetPage();
     }
 
+    public function updatingTypeFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function updatingDateFrom(): void
     {
         $this->resetPage();
@@ -46,6 +52,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->search = '';
         $this->selected_opd_id = '';
+        $this->typeFilter = '';
         $this->date_from = '';
         $this->date_to = '';
         $this->resetPage();
@@ -75,6 +82,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->date_to) {
             $query->whereDate('date', '<=', $this->date_to);
+        }
+
+        if ($this->typeFilter) {
+            $query->where('meeting_type', $this->typeFilter);
         }
 
         if ($user->hasActiveRole('admin')) {
@@ -138,14 +149,11 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
             @php
                 $isAdmin = auth()->user()->hasActiveRole('admin');
-                $hasActiveFilters = $selected_opd_id || $date_from || $date_to;
-                $searchCol = $isAdmin ? ($hasActiveFilters ? 'lg:col-span-4' : 'lg:col-span-5') : ($hasActiveFilters ? 'lg:col-span-6' : 'lg:col-span-7');
-                $opdCol = 'lg:col-span-3';
-                $dateCol = $isAdmin ? 'lg:col-span-4' : 'lg:col-span-5';
+                $hasActiveFilters = $selected_opd_id || $typeFilter || $date_from || $date_to;
             @endphp
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 items-center">
                 <!-- Search Field -->
-                <div class="relative sm:col-span-2 {{ $searchCol }} w-full">
+                <div class="relative sm:col-span-2 {{ $isAdmin ? 'lg:col-span-3' : ($hasActiveFilters ? 'lg:col-span-4' : 'lg:col-span-5') }} w-full">
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
                         <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -166,7 +174,7 @@ new #[Layout('layouts.app')] class extends Component {
 
                 @if($isAdmin)
                 <!-- OPD Dropdown -->
-                <div class="relative sm:col-span-1 {{ $opdCol }} w-full">
+                <div class="relative sm:col-span-1 lg:col-span-3 w-full">
                     <x-select wire:model.live="selected_opd_id" aria-label="Filter OPD"
                         class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-3 pr-8 py-2 text-base sm:text-sm font-semibold text-slate-700 focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors cursor-pointer appearance-none truncate">
                         <option value="">Semua OPD</option>
@@ -182,8 +190,18 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
                 @endif
 
+                <!-- Jenis Rapat Dropdown -->
+                <div class="sm:col-span-1 {{ $isAdmin ? ($hasActiveFilters ? 'lg:col-span-2' : 'lg:col-span-2') : 'lg:col-span-3' }} w-full">
+                    <x-select wire:model.live="typeFilter" aria-label="Filter jenis rapat" class="h-10 py-2 text-base sm:text-sm font-semibold text-slate-700 border-slate-200 truncate">
+                        <option value="">Semua Jenis</option>
+                        @foreach(\App\Models\Meeting::TYPES as $typeKey => $typeLabel)
+                        <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
+
                 <!-- Date Range Container -->
-                <div class="{{ $isAdmin ? 'sm:col-span-1' : 'sm:col-span-2' }} {{ $dateCol }} grid grid-cols-1 sm:grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden min-h-10 sm:h-10 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 w-full">
+                <div class="{{ $isAdmin ? 'sm:col-span-2' : 'sm:col-span-1' }} {{ $isAdmin ? ($hasActiveFilters ? 'lg:col-span-3' : 'lg:col-span-4') : 'lg:col-span-4' }} grid grid-cols-1 sm:grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden min-h-10 sm:h-10 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 w-full">
                     <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
                         <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Dari</span>
                         <input wire:model.live="date_from" type="date" aria-label="Tanggal mulai"
@@ -228,6 +246,11 @@ new #[Layout('layouts.app')] class extends Component {
                     <tr class="hover:bg-slate-50/80 transition-colors group">
                         <!-- Agenda & Lokasi -->
                         <td data-primary class="py-4 px-6 text-left">
+                            @if($meeting->meeting_type)
+                            <div class="mb-1.5">
+                                <x-meeting-type-badge :type="$meeting->meeting_type" />
+                            </div>
+                            @endif
                             <div class="font-extrabold text-slate-900 block text-sm sm:text-base leading-snug">
                                 {{ $meeting->title }}
                             </div>

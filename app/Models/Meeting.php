@@ -13,10 +13,21 @@ class Meeting extends Model
 {
     use HasFactory;
 
+    public const TYPES = [
+        'rapat_koordinasi' => 'Rapat Koordinasi',
+        'rapat_internal' => 'Rapat Internal',
+        'bimbingan_teknis' => 'Bimbingan Teknis',
+        'sosialisasi' => 'Sosialisasi',
+        'monev' => 'Monitoring dan Evaluasi',
+        'rapat_teknis' => 'Rapat Teknis / Konsultasi',
+        'lainnya' => 'Lainnya',
+    ];
+
     protected $fillable = [
         'opd_id',
         'created_by',
         'title',
+        'meeting_type',
         'agenda',
         'date',
         'start_time',
@@ -51,6 +62,26 @@ class Meeting extends Model
         'attendance_signed_at' => 'datetime',
         'photos_signed_at' => 'datetime',
     ];
+
+    public static function typeLabel(?string $type): ?string
+    {
+        return $type ? (self::TYPES[$type] ?? null) : null;
+    }
+
+    public static function documentHeading(string $prefix, ?string $type): string
+    {
+        $suffix = match ($type) {
+            'rapat_koordinasi' => 'RAPAT KOORDINASI',
+            'rapat_internal' => 'RAPAT INTERNAL',
+            'bimbingan_teknis' => 'BIMBINGAN TEKNIS',
+            'sosialisasi' => 'SOSIALISASI',
+            'monev' => 'MONITORING DAN EVALUASI',
+            'rapat_teknis' => 'RAPAT TEKNIS',
+            default => 'RAPAT',
+        };
+
+        return strtoupper(trim($prefix)) . ' ' . $suffix;
+    }
 
     public function minutesSigner(): BelongsTo
     {

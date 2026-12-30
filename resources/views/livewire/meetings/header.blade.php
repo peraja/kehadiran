@@ -10,7 +10,7 @@ use Livewire\Attributes\On;
 
 new class extends Component {
     public Meeting $meeting;
-    public $title, $date, $start_time, $end_time, $location;
+    public $title, $meeting_type = '', $date, $start_time, $end_time, $location;
     public $start_hour = '09', $start_minute = '00';
     public $end_hour = '11', $end_minute = '00';
     public $signer_title, $signer_name, $signer_nip, $signer_rank;
@@ -190,6 +190,7 @@ new class extends Component {
     public function loadMeetingData()
     {
         $this->title = $this->meeting->title;
+        $this->meeting_type = (string) ($this->meeting->meeting_type ?? '');
         $this->date = $this->meeting->date ? $this->meeting->date->format('Y-m-d') : '';
         
         $startTime = $this->meeting->start_time ? $this->meeting->start_time->format('H:i') : '09:00';
@@ -313,6 +314,7 @@ new class extends Component {
     {
         return [
             'title' => 'required|string|max:255',
+            'meeting_type' => [$this->meeting->meeting_type ? 'required' : 'nullable', \Illuminate\Validation\Rule::in(array_keys(Meeting::TYPES))],
             'date' => 'required|date',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
@@ -328,6 +330,8 @@ new class extends Component {
     {
         return [
             'title.required' => 'Isi agenda.',
+            'meeting_type.required' => 'Pilih jenis rapat.',
+            'meeting_type.in' => 'Jenis rapat tidak valid.',
             'date.required' => 'Pilih tanggal.',
             'start_time.required' => 'Pilih waktu mulai.',
             'end_time.required' => 'Pilih waktu selesai.',
@@ -494,6 +498,7 @@ new class extends Component {
 
         $validated = $this->validate();
         $validated['agenda'] = $validated['title'];
+        $validated['meeting_type'] = $validated['meeting_type'] ?: null;
 
         if (auth()->user()->hasActiveRole('admin')) {
             $validated['opd_id'] = $this->selected_opd_id ?: null;
@@ -566,6 +571,7 @@ new class extends Component {
         <div class="space-y-1.5 sm:space-y-2 flex-1 min-w-0">
             <div class="flex flex-wrap items-center gap-2">
                 <x-meeting-status-badge :meeting="$meeting" />
+                <x-meeting-type-badge :type="$meeting->meeting_type" />
             </div>
 
             <h1 class="font-extrabold text-xl sm:text-2xl md:text-3xl text-slate-900 tracking-tight leading-snug break-words">{{ trim($meeting->title) }}</h1>
@@ -684,6 +690,17 @@ new class extends Component {
                     <label for="edit_title" class="block text-sm font-bold text-slate-700 mb-1">Agenda</label>
                     <x-text-input wire:model="title" id="edit_title" type="text" :class="'w-full text-base sm:text-sm py-2.5 px-3 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors ' . $lockedClass" placeholder="Contoh: Rapat Koordinasi SPBE" :disabled="$locked" :required="!$locked" />
                     @error('title') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
+                </div>
+
+                <div>
+                    <label for="edit_meeting_type" class="block text-sm font-bold text-slate-700 mb-1">Jenis Rapat</label>
+                    <x-select wire:model="meeting_type" id="edit_meeting_type" :class="'w-full text-base sm:text-sm py-2.5 px-3 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors ' . $lockedClass" :disabled="$locked" :required="!$locked && !empty($meeting->meeting_type)">
+                        <option value="">{{ empty($meeting->meeting_type) ? 'Pilih Jenis Rapat (opsional untuk rapat lama)' : 'Pilih Jenis Rapat' }}</option>
+                        @foreach(\App\Models\Meeting::TYPES as $typeKey => $typeLabel)
+                        <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </x-select>
+                    @error('meeting_type') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-4">

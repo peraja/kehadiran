@@ -331,6 +331,18 @@ new #[Layout('layouts.app')] class extends Component {
                         <div class="sm:w-3/4 text-slate-900 font-extrabold text-base leading-relaxed break-words">{{ trim($meeting->title) }}</div>
                     </div>
 
+                    @if($meeting->meeting_type)
+                    <!-- Jenis Rapat -->
+                    <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
+                        <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">
+                            Jenis Rapat
+                        </div>
+                        <div class="sm:w-3/4">
+                            <x-meeting-type-badge :type="$meeting->meeting_type" />
+                        </div>
+                    </div>
+                    @endif
+
                     <!-- Tanggal & Waktu -->
                     <div class="flex flex-col sm:flex-row sm:items-center py-4 px-4 sm:px-6 gap-2 sm:gap-6 hover:bg-slate-50/50 transition-colors">
                         <div class="sm:w-1/4 text-slate-500 font-bold text-sm shrink-0">

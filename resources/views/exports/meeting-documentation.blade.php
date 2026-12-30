@@ -222,7 +222,7 @@
         </div>
     </div>
 
-    <div class="doc-title">DOKUMENTASI RAPAT</div>
+    <div class="doc-title">{{ \App\Models\Meeting::documentHeading('DOKUMENTASI', $meeting->meeting_type) }}</div>
 
     <table class="info-table">
         <tr>

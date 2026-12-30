@@ -4,6 +4,22 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-30
+
+### Ditambahkan
+- **Fitur Jenis Rapat (`meetings.meeting_type`)**:
+  - Menambahkan migrasi `2026_12_30_084200_add_meeting_type_to_meetings_table.php` (`string(50)`, `nullable`, `index`, setelah `title`) tanpa mengubah 36 data rapat lama.
+  - Menambahkan konstanta `Meeting::TYPES` (7 opsi baku sesuai standar pemerintahan dan data nyata: `Rapat Koordinasi`, `Rapat Internal`, `Bimbingan Teknis`, `Sosialisasi`, `Monitoring dan Evaluasi`, `Rapat Teknis / Konsultasi`, `Lainnya`), helper `Meeting::typeLabel()`, serta `Meeting::documentHeading()` pada `app/Models/Meeting.php`.
+  - Menambahkan komponen reusable `resources/views/components/meeting-type-badge.blade.php` (murni tampilan, warna *toned-down* `sky`/`emerald`/`amber`/`slate`, tidak dirender saat `null`).
+  - Menambahkan dropdown **Jenis Rapat** wajib pada modal Buat Rapat (`meetings/index.blade.php`) dan dropdown yang ikut terkunci pasca-TTE pada modal Edit Rapat (`meetings/header.blade.php`; `nullable` untuk rapat lama).
+  - Menambahkan badge jenis rapat di **Daftar Rapat**, **Riwayat Rapat**, **Header & Ringkasan Rapat**, serta 4 daftar rapat di **Dashboard**, dan memasang filter `typeFilter` pada toolbar **Daftar Rapat** serta **Riwayat Rapat**.
+- **Konteks jenis kegiatan di Notulen AI (`app/Services/GeminiAiService.php`)**:
+  - Menyisipkan `Jenis Kegiatan` dan `Fokus Penyusunan` singkat sesuai jenis rapat ke `[KONTEKS RAPAT]` dengan tetap menjaga format 3 bagian PDF dan tanpa jumlah peserta.
+
+### Diubah
+- **Judul PDF dinamis (`exports/meeting-minutes.blade.php`, `meeting-attendance.blade.php`, `meeting-documentation.blade.php`)**:
+  - Mengganti judul statis `.doc-title` menggunakan `Meeting::documentHeading()` (contoh: `NOTULEN BIMBINGAN TEKNIS`, `PRESENSI SOSIALISASI`, `DOKUMENTASI MONITORING DAN EVALUASI`, `NOTULEN RAPAT TEKNIS`; rapat lama `null`/`lainnya` tetap `RAPAT`).
+
 ## [1.6.20] - 2026-12-30
 
 ### Diperbaiki

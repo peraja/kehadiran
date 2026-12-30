@@ -10,10 +10,11 @@ new #[Layout('layouts.app')] class extends Component {
 
     public $search = '';
     public $statusFilter = '';
+    public $typeFilter = '';
     public $roleFilter = 'penyelenggara'; // 'penyelenggara' (Tab 1) | 'peserta' (Tab 2)
 
     // Form fields
-    public $title, $date, $start_time, $end_time, $location;
+    public $title, $meeting_type = '', $date, $start_time, $end_time, $location;
     public $start_hour = '09', $start_minute = '00';
     public $end_hour = '11', $end_minute = '00';
     public $selected_opd_id = '';
@@ -45,6 +46,11 @@ new #[Layout('layouts.app')] class extends Component {
         $this->resetPage();
     }
 
+    public function updatingTypeFilter()
+    {
+        $this->resetPage();
+    }
+
     public function updatingRoleFilter()
     {
         $this->resetPage();
@@ -59,6 +65,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $this->search = '';
         $this->statusFilter = '';
+        $this->typeFilter = '';
         $this->resetPage();
     }
 
@@ -66,6 +73,7 @@ new #[Layout('layouts.app')] class extends Component {
     {
         $rules = [
             'title' => 'required|string|max:255',
+            'meeting_type' => ['required', \Illuminate\Validation\Rule::in(array_keys(Meeting::TYPES))],
             'date' => 'required|date',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
@@ -84,6 +92,8 @@ new #[Layout('layouts.app')] class extends Component {
     {
         return [
             'title.required' => 'Isi agenda.',
+            'meeting_type.required' => 'Pilih jenis rapat.',
+            'meeting_type.in' => 'Jenis rapat tidak valid.',
             'date.required' => 'Pilih tanggal.',
             'start_time.required' => 'Pilih waktu mulai.',
             'end_time.required' => 'Pilih waktu selesai.',
@@ -101,7 +111,7 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
         $this->resetValidation();
-        $this->reset(['title', 'date', 'location', 'selected_opd_id']);
+        $this->reset(['title', 'meeting_type', 'date', 'location', 'selected_opd_id']);
         $this->start_hour = '09';
         $this->start_minute = '00';
         $this->end_hour = '11';
@@ -223,7 +233,7 @@ new #[Layout('layouts.app')] class extends Component {
 
         \App\Services\AuditLogger::log('create_meeting', "Buat rapat: {$meeting->title}");
 
-        $this->reset(['title', 'date', 'start_time', 'end_time', 'location', 'selected_opd_id', 'search', 'statusFilter']);
+        $this->reset(['title', 'meeting_type', 'date', 'start_time', 'end_time', 'location', 'selected_opd_id', 'search', 'statusFilter', 'typeFilter']);
         $this->selected_signer_id = 'kepala_opd';
         $this->resetPage();
         $this->dispatch('close-modal', 'add-meeting-modal');
@@ -241,6 +251,10 @@ new #[Layout('layouts.app')] class extends Component {
 
         if ($this->statusFilter) {
             $query->where('status', $this->statusFilter);
+        }
+
+        if ($this->typeFilter) {
+            $query->where('meeting_type', $this->typeFilter);
         }
 
         if ($user->hasActiveRole('pimpinan')) {
@@ -561,71 +575,81 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
 
         <!-- Toolbar -->
-        <div class="p-3.5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
-            <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
-                <!-- Status Filter Pills -->
-                <div class="xl:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
-                    <button type="button" @click="currentFilter = ''"
-                        :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
-                        class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
-                        Semua
-                        <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
+        <div class="p-3.5 sm:p-6 border-b border-slate-100 bg-slate-50/50 space-y-3">
+            <!-- Status Filter Pills -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
+                <button type="button" @click="currentFilter = ''"
+                    :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    Semua
+                    <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
+                </button>
+                <button type="button" @click="currentFilter = 'scheduled'"
+                    :class="currentFilter === 'scheduled' ? 'bg-slate-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    <span :class="currentFilter === 'scheduled' ? 'bg-slate-300' : 'bg-slate-400'" class="w-1.5 h-1.5 rounded-full"></span>
+                    Dijadwalkan
+                    <span :class="currentFilter === 'scheduled' ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['scheduled'] }}</span>
+                </button>
+                <button type="button" @click="currentFilter = 'ongoing'"
+                    :class="currentFilter === 'ongoing' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    <span :class="currentFilter === 'ongoing' ? 'bg-rose-200' : 'bg-rose-500'" class="w-1.5 h-1.5 rounded-full"></span>
+                    Berlangsung
+                    <span :class="currentFilter === 'ongoing' ? 'bg-rose-700 text-rose-100' : 'bg-rose-100 text-rose-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['ongoing'] }}</span>
+                </button>
+                <button type="button" @click="currentFilter = 'completed'"
+                    :class="currentFilter === 'completed' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    <span :class="currentFilter === 'completed' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
+                    Selesai
+                    <span :class="currentFilter === 'completed' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['completed'] }}</span>
+                </button>
+            </div>
+
+            <!-- Search, Jenis Rapat & Reset -->
+            @php $hasActiveFilters = $statusFilter || $typeFilter; @endphp
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+                <div class="relative {{ $hasActiveFilters ? 'sm:col-span-6 xl:col-span-7' : 'sm:col-span-7 xl:col-span-8' }} w-full">
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </div>
+                    <input wire:model.live.debounce.300ms="search" type="text"
+                        aria-label="Cari agenda atau lokasi rapat"
+                        class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
+                        placeholder="Cari agenda atau lokasi...">
+                    @if($search)
+                    <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg" title="Hapus pencarian">
+                        <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
                     </button>
-                    <button type="button" @click="currentFilter = 'scheduled'"
-                        :class="currentFilter === 'scheduled' ? 'bg-slate-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
-                        class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
-                        <span :class="currentFilter === 'scheduled' ? 'bg-slate-300' : 'bg-slate-400'" class="w-1.5 h-1.5 rounded-full"></span>
-                        Dijadwalkan
-                        <span :class="currentFilter === 'scheduled' ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['scheduled'] }}</span>
-                    </button>
-                    <button type="button" @click="currentFilter = 'ongoing'"
-                        :class="currentFilter === 'ongoing' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
-                        class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
-                        <span :class="currentFilter === 'ongoing' ? 'bg-rose-200' : 'bg-rose-500'" class="w-1.5 h-1.5 rounded-full"></span>
-                        Berlangsung
-                        <span :class="currentFilter === 'ongoing' ? 'bg-rose-700 text-rose-100' : 'bg-rose-100 text-rose-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['ongoing'] }}</span>
-                    </button>
-                    <button type="button" @click="currentFilter = 'completed'"
-                        :class="currentFilter === 'completed' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
-                        class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
-                        <span :class="currentFilter === 'completed' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
-                        Selesai
-                        <span :class="currentFilter === 'completed' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['completed'] }}</span>
-                    </button>
+                    @endif
                 </div>
 
-                <!-- Search Field & Reset -->
-                <div class="xl:col-span-4 grid {{ $statusFilter ? 'grid-cols-[1fr_auto]' : 'grid-cols-1' }} gap-2.5 w-full">
-                    <div class="relative w-full">
-                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                            <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </div>
-                        <input wire:model.live.debounce.300ms="search" type="text"
-                            aria-label="Cari agenda atau lokasi rapat"
-                            class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
-                            placeholder="Cari agenda atau lokasi...">
-                        @if($search)
-                        <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg" title="Hapus pencarian">
-                            <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                            </svg>
-                        </button>
-                        @endif
-                    </div>
+                <div class="{{ $hasActiveFilters ? 'sm:col-span-4' : 'sm:col-span-5 xl:col-span-4' }} w-full">
+                    <x-select wire:model.live="typeFilter" aria-label="Filter jenis rapat" class="h-10 py-2 text-base sm:text-sm font-semibold text-slate-700 border-slate-200">
+                        <option value="">Semua Jenis Rapat</option>
+                        @foreach(\App\Models\Meeting::TYPES as $typeKey => $typeLabel)
+                        <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </x-select>
+                </div>
 
-                    @if($statusFilter)
+                @if($hasActiveFilters)
+                <div class="sm:col-span-2 xl:col-span-1 flex items-center">
                     <button type="button" wire:click="resetFilters"
-                        class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
-                        title="Reset filter status">
+                        class="h-10 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
+                        title="Reset semua filter">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
                         <span>Reset</span>
                     </button>
-                    @endif
                 </div>
+                @endif
             </div>
         </div>
 
@@ -648,11 +672,14 @@ new #[Layout('layouts.app')] class extends Component {
                             @php
                                 $pRole = $meeting->userParticipationRole(auth()->user());
                             @endphp
-                            @if($pRole === 'penandatangan')
+                            @if($pRole === 'penandatangan' || $meeting->meeting_type)
                             <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                                <x-meeting-type-badge :type="$meeting->meeting_type" />
+                                @if($pRole === 'penandatangan')
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold tracking-wide uppercase bg-sky-50 text-sky-700 border border-sky-200/80">
                                     Penandatangan
                                 </span>
+                                @endif
                             </div>
                             @endif
                             <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-slate-900 group-hover:text-primary-600 block text-base leading-tight mb-1.5 transition-colors">
@@ -762,6 +789,18 @@ new #[Layout('layouts.app')] class extends Component {
                     <label for="title" class="block text-sm font-bold text-slate-700 mb-1">Agenda</label>
                     <x-text-input wire:model="title" id="title" type="text"  placeholder="Contoh: Rapat Koordinasi Evaluasi SPBE Triwulan II" />
                     @error('title') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
+                </div>
+
+                <!-- Jenis Rapat -->
+                <div>
+                    <label for="meeting_type" class="block text-sm font-bold text-slate-700 mb-1">Jenis Rapat</label>
+                    <x-select wire:model="meeting_type" id="meeting_type" required>
+                        <option value="">Pilih Jenis Rapat</option>
+                        @foreach(\App\Models\Meeting::TYPES as $typeKey => $typeLabel)
+                        <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </x-select>
+                    @error('meeting_type') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-4">

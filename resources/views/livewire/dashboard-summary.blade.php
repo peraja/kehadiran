@@ -227,6 +227,7 @@ new class extends Component {
                         {{ $meeting->title }}
                     </a>
                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1.5 font-medium">
+                        <x-meeting-type-badge :type="$meeting->meeting_type" />
                         @if($isAdmin)
                         <span class="font-bold text-slate-700">{{ $meeting->opd?->name ?? $meeting->creator?->unit_name ?? 'Pemerintah Kabupaten Sinjai' }}</span>
                         <span>&bull;</span>
@@ -274,6 +275,7 @@ new class extends Component {
                         {{ $meeting->title }}
                     </a>
                     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1.5 font-medium">
+                        <x-meeting-type-badge :type="$meeting->meeting_type" />
                         @php
                             $signerNameDisplay = $meeting->signer_name ?: ($meeting->opd?->leader_name ?? null);
                         @endphp
@@ -374,7 +376,8 @@ new class extends Component {
                     <div class="p-5 sm:p-6 hover:bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors group">
                         <div class="min-w-0 flex-1">
                             <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors break-words sm:truncate block">{{ $meeting->title }}</a>
-                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-1.5 font-medium">
+                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1.5 font-medium">
+                                <x-meeting-type-badge :type="$meeting->meeting_type" />
                                 {{ $meeting->date->locale('id')->translatedFormat('d F Y') }}
                                 {{ $meeting->start_time->format('H:i') }} WITA
                             </div>
@@ -407,8 +410,9 @@ new class extends Component {
                             <a href="{{ route('meetings.notulen', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 hover:text-primary-600 break-words sm:truncate block transition-colors">
                                 {{ $meeting->title }}
                             </a>
-                            <div class="text-xs font-medium text-slate-500 mt-1">
-                                {{ $meeting->date->locale('id')->translatedFormat('d F Y') }}
+                            <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 mt-1">
+                                <x-meeting-type-badge :type="$meeting->meeting_type" />
+                                <span>{{ $meeting->date->locale('id')->translatedFormat('d F Y') }}</span>
                             </div>
                         </div>
                         @if($canEditMinute)

@@ -360,15 +360,36 @@ INSTRUCTION;
             ? implode(', ', $attendingUnits)
             : 'Unsur Perangkat Daerah terkait';
 
+        $typeLabel = Meeting::typeLabel($meeting->meeting_type);
+        $typeGuidance = $this->typeGuidance($meeting->meeting_type);
+        $typeContextLine = $typeLabel ? "- Jenis Kegiatan           : {$typeLabel}\n" : '';
+        $guidanceLine = $typeGuidance ? "\n- Fokus Penyusunan         : {$typeGuidance}" : '';
+
         return <<<CONTEXT
 DATA & KONTEKS RAPAT:
 - Agenda / Topik Rapat     : {$meeting->title}
-- Penyelenggara / OPD      : {$opdName}
+{$typeContextLine}- Penyelenggara / OPD      : {$opdName}
 - Waktu Pelaksanaan        : {$dateFormatted}, Pukul {$timeFormatted}
 - Tempat / Lokasi          : {$meeting->location}
 - Pengesah Dokumen         : {$signerName} ({$signerTitle})
-- Unsur / Instansi Peserta : {$attendeesSummary}
+- Unsur / Instansi Peserta : {$attendeesSummary}{$guidanceLine}
 CONTEXT;
+    }
+
+    /**
+     * Short writing focus per meeting type while keeping the 3-section minutes format.
+     */
+    protected function typeGuidance(?string $type): ?string
+    {
+        return match ($type) {
+            'rapat_koordinasi' => 'Tekankan isu lintas OPD, penyelarasan langkah, dan kesepakatan bersama.',
+            'rapat_internal' => 'Tekankan pembahasan tugas internal, pembagian peran, dan tindak lanjut unit.',
+            'bimbingan_teknis' => 'Tekankan materi teknis, praktik/demonstrasi, serta kendala atau usulan peserta.',
+            'sosialisasi' => 'Tekankan pokok kebijakan/aplikasi yang diperkenalkan dan tanggapan peserta.',
+            'monev' => 'Tekankan capaian, temuan/kendala, dan langkah perbaikan yang disepakati.',
+            'rapat_teknis' => 'Tekankan pokok masalah teknis, hasil konsultasi, dan rekomendasi penyelesaian.',
+            default => null,
+        };
     }
 
     /**

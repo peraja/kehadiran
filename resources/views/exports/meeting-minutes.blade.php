@@ -269,7 +269,7 @@
         </div>
     </div>
 
-    <div class="doc-title">NOTULEN RAPAT</div>
+    <div class="doc-title">{{ \App\Models\Meeting::documentHeading('NOTULEN', $meeting->meeting_type) }}</div>
 
     <table class="info-table">
         <tr>
