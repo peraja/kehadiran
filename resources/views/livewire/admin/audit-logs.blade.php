@@ -137,34 +137,34 @@ new #[Layout('layouts.app')] class extends Component {
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50 space-y-4">
             <!-- Filter Pills (Grid) -->
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2 w-full" x-data="{ currentFilter: @entangle('actionFilter').live }">
-                <button @click="currentFilter = ''"
+                <button type="button" @click="currentFilter = ''"
                     :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     Semua
                     <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                 </button>
-                <button @click="currentFilter = 'auth'"
+                <button type="button" @click="currentFilter = 'auth'"
                     :class="currentFilter === 'auth' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'auth' ? 'bg-emerald-200' : 'bg-emerald-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Otentikasi
                     <span :class="currentFilter === 'auth' ? 'bg-emerald-700 text-emerald-100' : 'bg-emerald-100 text-emerald-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['auth'] }}</span>
                 </button>
-                <button @click="currentFilter = 'meeting'"
+                <button type="button" @click="currentFilter = 'meeting'"
                     :class="currentFilter === 'meeting' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'meeting' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Rapat
                     <span :class="currentFilter === 'meeting' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['meeting'] }}</span>
                 </button>
-                <button @click="currentFilter = 'tte'"
+                <button type="button" @click="currentFilter = 'tte'"
                     :class="currentFilter === 'tte' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'tte' ? 'bg-sky-200' : 'bg-sky-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     TTE
                     <span :class="currentFilter === 'tte' ? 'bg-sky-700 text-sky-100' : 'bg-sky-100 text-sky-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['tte'] }}</span>
                 </button>
-                <button @click="currentFilter = 'user'"
+                <button type="button" @click="currentFilter = 'user'"
                     :class="currentFilter === 'user' ? 'bg-amber-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-amber-300 hover:bg-amber-50 hover:text-amber-700'"
                     class="inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                     <span :class="currentFilter === 'user' ? 'bg-amber-200' : 'bg-amber-500'" class="w-1.5 h-1.5 rounded-full"></span>
@@ -184,10 +184,11 @@ new #[Layout('layouts.app')] class extends Component {
                         </svg>
                     </div>
                     <input wire:model.live.debounce.300ms="search" type="text"
+                        aria-label="Cari nama, NIP, atau aktivitas"
                         class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                         placeholder="Cari nama, NIP, atau aktivitas...">
                     @if($search)
-                    <button wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
+                    <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
                         <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -199,12 +200,12 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="{{ $hasActiveFilters ? 'xl:col-span-5' : 'xl:col-span-6' }} grid grid-cols-1 sm:grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden min-h-10 sm:h-10 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 w-full">
                     <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
                         <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Dari</span>
-                        <input wire:model.live="date_from" type="date"
+                        <input wire:model.live="date_from" type="date" aria-label="Tanggal mulai"
                             class="border-0 p-0 text-base sm:text-xs font-semibold text-slate-700 focus:ring-0 bg-transparent cursor-pointer w-full min-w-0" />
                     </div>
                     <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
                         <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Sampai</span>
-                        <input wire:model.live="date_to" type="date"
+                        <input wire:model.live="date_to" type="date" aria-label="Tanggal selesai"
                             class="border-0 p-0 text-base sm:text-xs font-semibold text-slate-700 focus:ring-0 bg-transparent cursor-pointer w-full min-w-0" />
                     </div>
                 </div>
@@ -212,7 +213,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if($hasActiveFilters)
                 <!-- Reset Button -->
                 <div class="xl:col-span-1 flex items-center">
-                    <button wire:click="resetFilters"
+                    <button type="button" wire:click="resetFilters"
                         class="h-10 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer"
                         title="Reset semua filter">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

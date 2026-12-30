@@ -53,8 +53,12 @@ new #[Layout('layouts.app')] class extends Component {
             });
         }
 
+        $this->meeting->loadCount(['attendances', 'photos']);
+
         return [
             'attendances' => $query->paginate($this->perPage),
+            'attendancesCount' => $this->meeting->attendances_count,
+            'photosCount' => $this->meeting->photos_count,
         ];
     }
 
@@ -214,7 +218,7 @@ new #[Layout('layouts.app')] class extends Component {
     }
 }; ?>
 
-<x-meeting-layout :meeting="$meeting" activeTab="presensi">
+<x-meeting-layout :meeting="$meeting" activeTab="presensi" :attendances-count="$attendancesCount" :photos-count="$photosCount">
     @if($successMessage || session()->has('message'))
     <x-alert type="success" class="mb-5" :wire:key="'presensi-alert-'.$alertKey">
         {{ $successMessage ?? session('message') }}
@@ -291,7 +295,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
                 </div>
-                <input wire:model.live.debounce.300ms="search" type="text" placeholder="Cari nama, NIP, atau unit..." class="w-full pl-10 pr-8 py-2 bg-white border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 rounded-xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-400 transition-all shadow-sm" />
+                <input wire:model.live.debounce.300ms="search" type="text" aria-label="Cari nama, NIP, atau unit peserta" placeholder="Cari nama, NIP, atau unit..." class="w-full pl-10 pr-8 py-2 bg-white border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 rounded-xl text-base sm:text-xs font-semibold text-slate-800 placeholder-slate-400 transition-all shadow-sm" />
                 @if($search)
                 <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg">
                     <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>

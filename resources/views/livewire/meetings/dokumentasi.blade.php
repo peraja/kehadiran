@@ -276,11 +276,16 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function with(): array
     {
-        return [];
+        $this->meeting->loadCount(['attendances', 'photos']);
+
+        return [
+            'attendancesCount' => $this->meeting->attendances_count,
+            'photosCount' => $this->meeting->photos_count,
+        ];
     }
 }; ?>
 
-<x-meeting-layout :meeting="$meeting" activeTab="dokumentasi">
+<x-meeting-layout :meeting="$meeting" activeTab="dokumentasi" :attendances-count="$attendancesCount" :photos-count="$photosCount">
     @if($successMessage || session()->has('message'))
     <x-alert type="success" class="mb-5" :wire:key="'dok-alert-'.$alertKey">
         {{ $successMessage ?? session('message') }}

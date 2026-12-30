@@ -152,6 +152,7 @@ new #[Layout('layouts.app')] class extends Component {
                         </svg>
                     </div>
                     <input wire:model.live.debounce.300ms="search" type="text"
+                        aria-label="Cari agenda atau lokasi rapat"
                         class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                         placeholder="Cari agenda atau lokasi...">
                     @if($search)
@@ -166,7 +167,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if($isAdmin)
                 <!-- OPD Dropdown -->
                 <div class="relative sm:col-span-1 {{ $opdCol }} w-full">
-                    <x-select wire:model.live="selected_opd_id"
+                    <x-select wire:model.live="selected_opd_id" aria-label="Filter OPD"
                         class="w-full h-10 rounded-xl border border-slate-200 bg-white pl-3 pr-8 py-2 text-base sm:text-sm font-semibold text-slate-700 focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors cursor-pointer appearance-none truncate">
                         <option value="">Semua OPD</option>
                         @foreach($allOpds as $opd)
@@ -185,12 +186,12 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="{{ $isAdmin ? 'sm:col-span-1' : 'sm:col-span-2' }} {{ $dateCol }} grid grid-cols-1 sm:grid-cols-2 items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden min-h-10 sm:h-10 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 w-full">
                     <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
                         <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Dari</span>
-                        <input wire:model.live="date_from" type="date"
+                        <input wire:model.live="date_from" type="date" aria-label="Tanggal mulai"
                             class="border-0 p-0 text-base sm:text-xs font-semibold text-slate-700 focus:ring-0 bg-transparent cursor-pointer w-full min-w-0" />
                     </div>
                     <div class="flex items-center px-3 py-2 sm:px-2.5 sm:py-1 gap-2 sm:gap-1.5 min-w-0">
                         <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-400 shrink-0 w-12 sm:w-auto">Sampai</span>
-                        <input wire:model.live="date_to" type="date"
+                        <input wire:model.live="date_to" type="date" aria-label="Tanggal selesai"
                             class="border-0 p-0 text-base sm:text-xs font-semibold text-slate-700 focus:ring-0 bg-transparent cursor-pointer w-full min-w-0" />
                     </div>
                 </div>
@@ -198,7 +199,7 @@ new #[Layout('layouts.app')] class extends Component {
                 @if($hasActiveFilters)
                 <!-- Reset Button -->
                 <div class="sm:col-span-2 lg:col-span-1 flex items-center">
-                    <button wire:click="resetFilters"
+                    <button type="button" wire:click="resetFilters"
                         class="h-10 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer"
                         title="Reset semua filter">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -283,9 +284,9 @@ new #[Layout('layouts.app')] class extends Component {
                             <div class="flex items-center justify-center gap-1.5 flex-wrap">
                                 <!-- 1. Presensi -->
                                 <a href="{{ route('meetings.export.attendance', ['meeting' => $meeting->id, 'action' => 'download']) }}" download
-                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-bold transition-all shadow-sm active:scale-95"
                                     title="Download Presensi">
-                                    <svg class="w-3.5 h-3.5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <svg class="w-3.5 h-3.5 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                                     </svg>
                                     <span>Presensi</span>

@@ -4,6 +4,31 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.18] - 2026-12-30
+
+### Diubah
+- **Konfigurasi dan prompt Notulen AI (`config/services.php`, `app/Services/GeminiAiService.php`, `meetings/notulen.blade.php`)**:
+  - Memindahkan daftar model Gemini ke `services.gemini.models` (env `GEMINI_MODELS`) dengan fallback lintas generasi: `gemini-3.5-flash-lite`, `gemini-3.5-flash`, `gemini-2.5-flash-lite`, `gemini-3.8-flash`.
+  - Menghapus jumlah peserta dari konteks prompt dan melarang model menuliskan jumlah peserta atau angka kehadiran di hasil notulen.
+  - Memangkas timeout per model menjadi `15 dtk`, menaikkan `maxOutputTokens` ke `6144`, menghentikan fallback saat `HTTP 400` atau `API_KEY_INVALID`, dan memeriksa `finishReason` (`MAX_TOKENS`, `SAFETY`, `RECITATION`, `PROHIBITED_CONTENT`, `BLOCKLIST`).
+  - Memperbarui pesan error konfigurasi API Key dan menampilkan nama model aktual pada footer hasil Notulen AI, serta merapikan prosa instruksi dan pesan sistem (`stop-slop`).
+- **Ekstraksi helper judul penandatangan (`app/Models/Opd.php`, `opd/settings.blade.php`)**:
+  - Memusatkan logika nama unit `UPT`/`UPTD`/`Puskesmas`/`Labkesda`/`Lurah`/`RS Pratama` ke `Opd::resolveSignerTitle()` dan menghapus duplikasi regex di `opd/settings.blade.php`.
+- **Komponen tab rapat murni tampilan (`components/meeting-layout.blade.php`, `overview`, `presensi`, `dokumentasi`, `notulen`)**:
+  - Memindahkan kueri `->count()` dari komponen `meeting-layout` ke `loadCount(['attendances', 'photos'])` pada masing-masing halaman pemanggil.
+
+### Diperbaiki
+- **Konteks tanggal, atribusi pengesah, dan sanitasi output Notulen AI (`app/Services/GeminiAiService.php`)**:
+  - Menambahkan `->locale('id')` pada tanggal konteks, mengubah label `Pimpinan / Pengesah` menjadi `Pengesah Dokumen`, menghapus kueri `count()` ganda, dan mendeduplikasi `guest_agency` (maks 20 unit, 80 karakter per unit).
+  - Menambahkan pengamanan prompt injection, aturan anti-karang fakta, dukungan sub-sub-poin `1), 2)`, serta penghapusan Markdown inline (`**`, `__`, `*`) dan titik dua heading di `cleanMarkdownOutput()` agar tidak tercetak literal pada PDF.
+- **Deteksi kegagalan sinkronisasi SIMPEG (`app/Models/Opd.php`, `opd/index.blade.php`, `opd/settings.blade.php`)**:
+  - Mengembalikan `-1` dari `syncSignersFromApi()` saat `unit_id` kosong, respons API gagal, atau exception; menampilkan alert error daftar unit gagal alih-alih pesan sukses palsu.
+- **Theming dan aksesibilitas hasil audit (`history`, `check-in`, `audit-logs`, `opd/index`, `users/index`, `presensi`, `meetings/index`)**:
+  - Mengganti 3 kelas off-palette `blue-*` menjadi `sky-*` (`history.blade.php`, `check-in.blade.php`) dan mengompilasi ulang aset `public/build`.
+  - Menambahkan `aria-label` pada seluruh input pencarian, tanggal, dan select filter OPD riwayat rapat, serta menambahkan `type="button"` pada tombol non-submit.
+- **Kueri ganda template PDF (`exports/meeting-attendance.blade.php`, `meeting-documentation.blade.php`, `meeting-minutes.blade.php`)**:
+  - Menghapus lookup ulang `$signerRank` di blok tanda tangan bawah pada PDF presensi dan dokumentasi, serta menjaga `User::where('nip', ...)`/`where('name', ...)` saat nilai kosong.
+
 ## [1.6.17] - 2026-12-23
 
 ### Ditambahkan

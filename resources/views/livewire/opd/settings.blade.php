@@ -113,12 +113,17 @@ new #[Layout('layouts.app')] class extends Component {
             return;
         }
 
-        $this->opd->syncSignersFromApi();
+        $synced = $this->opd->syncSignersFromApi();
         $this->opd->refresh();
 
         $this->address = $this->opd->address ?? $this->address;
         $this->phone = $this->opd->phone ?? $this->phone;
         $this->email = $this->opd->email ?? $this->email;
+
+        if ($synced < 0) {
+            session()->flash('error', 'Gagal menghubungi API SIMPEG. Penandatangan tetap memakai data sebelumnya.');
+            return;
+        }
 
         session()->flash('message', 'Data OPD dan penandatangan disinkronkan dari SIMPEG.');
     }
@@ -250,23 +255,11 @@ new #[Layout('layouts.app')] class extends Component {
         ]);
 
         $rawTitle = trim($this->signer_title);
-        $normTitle = Opd::normalizePosition($this->opd->name ?? '', '', $rawTitle);
-        $finalTitle = $normTitle['jabatan'] ?: $rawTitle;
-
-        // Pertahankan nama unit pada title signer agar tidak terpotong saat diedit manual
         if ($this->editingSignerId) {
-            $isHealthUptdHead = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(?:UPTD?\s+)?(?:Puskesmas|Laboratorium\s+Kesehatan\s+Daerah)\b/i', $rawTitle);
-            $isUptdHead = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(?:UPTD?\s+|Puskesmas\s+)/i', $rawTitle)
-                && !preg_match('/\b(?:SD|SDN|SMP|SMPN|TK|PAUD|Sekolah)\b/i', $rawTitle);
-            $isLurah = (bool) preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Lurah\b/i', $rawTitle);
-            if ($isHealthUptdHead) {
-                $finalTitle = ($normTitle['is_plt'] ? 'Plt. ' : '') . 'Kepala ' . Opd::formatHealthUnitName($rawTitle);
-            } elseif ($isUptdHead) {
-                $finalTitle = ($normTitle['is_plt'] ? 'Plt. ' : '') . 'Kepala ' . Opd::cleanBidangName($rawTitle);
-            } elseif ($isLurah) {
-                $bidang = Opd::cleanBidangName($rawTitle);
-                $finalTitle = ($normTitle['is_plt'] ? 'Plt. ' : '') . 'Lurah ' . trim(preg_replace('/^Kelurahan\s+/i', '', $bidang));
-            }
+            $finalTitle = Opd::resolveSignerTitle($rawTitle, $this->opd->name ?? '');
+        } else {
+            $normTitle = Opd::normalizePosition($this->opd->name ?? '', '', $rawTitle);
+            $finalTitle = $normTitle['jabatan'] ?: $rawTitle;
         }
 
         $eselonValue = trim($this->signer_eselon);

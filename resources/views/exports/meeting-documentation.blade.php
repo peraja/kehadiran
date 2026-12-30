@@ -197,7 +197,10 @@
         $signerTitle = $meeting->signer_title ?: ($opd?->leader_title ?: ('Kepala ' . $unitName));
         $signerName = $meeting->signer_name ?: ($opd?->leader_name ?: '..................................................');
         $signerNip = $meeting->signer_nip ?: ($opd?->leader_nip ?: '..................................................');
-        $signerRank = $meeting->signer_rank ?: (\App\Models\User::where('nip', $meeting->signer_nip)->value('pangkat') ?: (\App\Models\User::where('name', $meeting->signer_name)->value('pangkat') ?: ($opd?->leader_rank ?: null)));
+        $signerRank = $meeting->signer_rank
+            ?: ($meeting->signer_nip ? \App\Models\User::where('nip', $meeting->signer_nip)->value('pangkat') : null)
+            ?: ($meeting->signer_name ? \App\Models\User::where('name', $meeting->signer_name)->value('pangkat') : null)
+            ?: ($opd?->leader_rank ?: null);
         $signedAt = $meeting->photos_signed_at;
 
         $timeFormatted = $meeting->start_time && $meeting->end_time
@@ -297,11 +300,6 @@
     @endif
 
     <?php
-    $signerTitle = $meeting->signer_title ?: ($opd?->leader_title ?: ('Kepala ' . $unitName));
-    $signerName = $meeting->signer_name ?: ($opd?->leader_name ?: '..................................................');
-    $signerNip = $meeting->signer_nip ?: ($opd?->leader_nip ?: '..................................................');
-    $signerRank = $meeting->signer_rank ?: (\App\Models\User::where('nip', $meeting->signer_nip)->value('pangkat') ?: (\App\Models\User::where('name', $meeting->signer_name)->value('pangkat') ?: ($opd?->leader_rank ?: null)));
-    $signedAt = $meeting->photos_signed_at;
     $qrCodeBase64 = '';
     if ($signedAt) {
         $qrData = route('meetings.verify.tte', ['meeting' => $meeting->id, 'type' => 'dokumentasi']);

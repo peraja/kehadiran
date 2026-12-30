@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->aiModel = $aiService->getModel();
 
         if (!$aiService->isConfigured()) {
-            $this->aiErrorMessage = 'Atur API Key Gemini di Pengaturan Admin.';
+            $this->aiErrorMessage = 'Server belum memiliki API Key Gemini.';
             $this->dispatch('ai-done');
             return;
         }
@@ -282,13 +282,17 @@ new #[Layout('layouts.app')] class extends Component {
 
     public function with(): array
     {
+        $this->meeting->loadCount(['attendances', 'photos']);
+
         return [
             'minutes' => $this->minutes,
+            'attendancesCount' => $this->meeting->attendances_count,
+            'photosCount' => $this->meeting->photos_count,
         ];
     }
 }; ?>
 
-<x-meeting-layout :meeting="$meeting" activeTab="notulen">
+<x-meeting-layout :meeting="$meeting" activeTab="notulen" :attendances-count="$attendancesCount" :photos-count="$photosCount">
     @if($successMessage || session()->has('message'))
     <x-alert type="success" class="mb-5" :wire:key="'notulen-alert-'.$alertKey">
         {{ $successMessage ?? session('message') }}
@@ -479,20 +483,23 @@ new #[Layout('layouts.app')] class extends Component {
                 @if($aiResult)
                 <div class="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl max-h-[55vh] sm:max-h-[420px] overflow-y-auto text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans select-text">{{ trim($aiResult) }}</div>
 
-                <div class="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-3 border-t border-slate-100">
-                    <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">
-                        Batal
-                    </button>
-                    <button type="button" 
-                            x-on:click="$dispatch('close-modal', 'ai-minutes-modal')"
-                            wire:click="applyAiMinutes"
-                            wire:loading.attr="disabled"
-                            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                        </svg>
-                        <span>Terapkan</span>
-                    </button>
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+                    <span class="text-xs text-slate-400 font-mono text-center sm:text-left">{{ $aiModel }}</span>
+                    <div class="flex flex-col-reverse sm:flex-row gap-2.5 w-full sm:w-auto">
+                        <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">
+                            Batal
+                        </button>
+                        <button type="button"
+                                x-on:click="$dispatch('close-modal', 'ai-minutes-modal')"
+                                wire:click="applyAiMinutes"
+                                wire:loading.attr="disabled"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Terapkan</span>
+                        </button>
+                    </div>
                 </div>
                 @endif
             </div>

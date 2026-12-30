@@ -209,6 +209,32 @@ class Opd extends Model
     }
 
     /**
+     * Resolve display title for opd_signers while preserving UPT/UPTD/Puskesmas/Labkesda/Kelurahan names.
+     */
+    public static function resolveSignerTitle(string $rawTitle, ?string $opdName = null, ?string $bidangName = null): string
+    {
+        $title = trim($rawTitle);
+        $resolvedBidang = $bidangName !== null ? $bidangName : self::cleanBidangName($title);
+        $norm = self::normalizePosition($opdName ?? '', $resolvedBidang, $title);
+        $prefix = $norm['is_plt'] ? 'Plt. ' : '';
+
+        if (preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(?:UPTD?\s+)?(?:Puskesmas|Laboratorium\s+Kesehatan\s+Daerah)\b/i', $title)) {
+            return $prefix . 'Kepala ' . self::formatHealthUnitName($title);
+        }
+
+        if (preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Kepala\s+(?:UPTD?\s+|Puskesmas\s+)/i', $title)
+            && !preg_match('/\b(?:SD|SDN|SMP|SMPN|TK|PAUD|Sekolah)\b/i', $title)) {
+            return $prefix . 'Kepala ' . $resolvedBidang;
+        }
+
+        if (preg_match('/^(?:Plt\.?\s+|Pj\.?\s+|Pjs\.?\s+)?Lurah\b/i', $title)) {
+            return $prefix . 'Lurah ' . trim(preg_replace('/^Kelurahan\s+/i', '', $resolvedBidang));
+        }
+
+        return $norm['jabatan'] ?: $title;
+    }
+
+    /**
      * Centralized Position and Unit Normalization
      */
     public static function normalizePosition(?string $parentUnit, ?string $childUnit, ?string $rawJabatan): array
@@ -666,7 +692,7 @@ class Opd extends Model
         }
 
         if (empty($this->unit_id)) {
-            return 0;
+            return -1;
         }
 
         $baseUrl = config('services.simpeg.url', 'https://apps.sinjaikab.go.id/api/pegawai');
@@ -695,8 +721,8 @@ class Opd extends Model
                 }
             }
 
-            if (!$pegawaiList || !is_array($pegawaiList)) {
-                return 0;
+            if (!is_array($pegawaiList)) {
+                return -1;
             }
 
             // Sync Kepala OPD (check peran_khusus === 'KEPALA' or detect head title patterns)
@@ -889,16 +915,7 @@ class Opd extends Model
                 $signerNik = trim((string)($p['nik'] ?? ($p['no_ktp'] ?? ($p['ktp'] ?? ($p['no_identitas'] ?? '')))));
 
                 // Pertahankan nama UPT/UPTD/Puskesmas/Labkesda/Kelurahan pada title signer karena PDF/dropdown menampilkan kolom title
-                $normSigner = self::normalizePosition($this->name, $bidangName, $title);
-                if ($isHealthUptdHead) {
-                    $signerTitle = ($normSigner['is_plt'] ? 'Plt. ' : '') . 'Kepala ' . self::formatHealthUnitName($title);
-                } elseif ($isUptdHead) {
-                    $signerTitle = ($normSigner['is_plt'] ? 'Plt. ' : '') . 'Kepala ' . $bidangName;
-                } elseif ($isLurah) {
-                    $signerTitle = ($normSigner['is_plt'] ? 'Plt. ' : '') . 'Lurah ' . trim(preg_replace('/^Kelurahan\s+/i', '', $bidangName));
-                } else {
-                    $signerTitle = $normSigner['jabatan'];
-                }
+                $signerTitle = self::resolveSignerTitle($title, $this->name, $bidangName);
 
                 // Cari signer yang sudah ada berdasarkan NIP + Bidang/Title (memungkinkan pejabat merangkap Plt pada bidang berbeda)
                 $signer = null;
@@ -1180,7 +1197,7 @@ class Opd extends Model
             return $syncedCount;
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Error syncing signers: ' . $e->getMessage());
-            return 0;
+            return -1;
         }
     }
 }

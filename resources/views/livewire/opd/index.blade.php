@@ -34,6 +34,7 @@ new #[Layout('layouts.app')] class extends Component {
     public int $syncCurrent = 0;
     public string $syncCurrentName = '';
     public array $syncQueue = [];
+    public array $syncFailedUnits = [];
 
     public function mount(): void
     {
@@ -221,6 +222,7 @@ new #[Layout('layouts.app')] class extends Component {
             }
 
             $this->syncQueue = $queue;
+            $this->syncFailedUnits = [];
             $this->syncTotal = count($queue);
             $this->syncCurrent = 0;
             $this->syncCurrentName = 'Menyiapkan...';
@@ -242,7 +244,7 @@ new #[Layout('layouts.app')] class extends Component {
             $this->isSyncing = false;
             $this->syncQueue = [];
             $this->dispatch('close-modal', 'sync-progress-modal');
-            session()->flash('message', 'Data OPD disinkronkan.');
+            $this->flashSyncSummary();
             return;
         }
 
@@ -251,8 +253,8 @@ new #[Layout('layouts.app')] class extends Component {
         $this->syncCurrent++;
 
         $opd = Opd::find($item['id']);
-        if ($opd) {
-            $opd->syncSignersFromApi();
+        if ($opd && $opd->syncSignersFromApi() < 0) {
+            $this->syncFailedUnits[] = $opd->name;
         }
 
         if (!empty($this->syncQueue)) {
@@ -260,8 +262,20 @@ new #[Layout('layouts.app')] class extends Component {
         } else {
             $this->isSyncing = false;
             $this->dispatch('close-modal', 'sync-progress-modal');
-            session()->flash('message', 'Data OPD disinkronkan.');
+            $this->flashSyncSummary();
         }
+    }
+
+    protected function flashSyncSummary(): void
+    {
+        if (!empty($this->syncFailedUnits)) {
+            $preview = implode(', ', array_slice($this->syncFailedUnits, 0, 5));
+            $more = count($this->syncFailedUnits) > 5 ? ' dan ' . (count($this->syncFailedUnits) - 5) . ' unit lain' : '';
+            session()->flash('error', 'Sinkronisasi gagal pada ' . count($this->syncFailedUnits) . ' unit: ' . $preview . $more . '.');
+            return;
+        }
+
+        session()->flash('message', 'Data OPD disinkronkan.');
     }
 
     public function with(): array
@@ -359,20 +373,20 @@ new #[Layout('layouts.app')] class extends Component {
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
                 <!-- Filter Pills -->
                 <div class="xl:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
-                    <button @click="currentFilter = ''"
+                    <button type="button" @click="currentFilter = ''"
                         :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
                         class="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 h-10 px-3 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         Semua
                         <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                     </button>
-                    <button @click="currentFilter = 'active'"
+                    <button type="button" @click="currentFilter = 'active'"
                         :class="currentFilter === 'active' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'active' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                         Aktif
                         <span :class="currentFilter === 'active' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['active'] }}</span>
                     </button>
-                    <button @click="currentFilter = 'inactive'"
+                    <button type="button" @click="currentFilter = 'inactive'"
                         :class="currentFilter === 'inactive' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
                         class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-4 rounded-xl text-sm font-bold transition-all cursor-pointer">
                         <span :class="currentFilter === 'inactive' ? 'bg-rose-200' : 'bg-rose-500'" class="w-1.5 h-1.5 rounded-full"></span>
@@ -390,10 +404,11 @@ new #[Layout('layouts.app')] class extends Component {
                             </svg>
                         </div>
                         <input wire:model.live.debounce.300ms="search" type="text"
+                            aria-label="Cari OPD, kode unit, atau nama dan NIP"
                             class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                             placeholder="Cari OPD, kode unit, atau nama/NIP...">
                         @if($search)
-                        <button wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
+                        <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors" title="Hapus pencarian">
                             <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                             </svg>
@@ -402,7 +417,7 @@ new #[Layout('layouts.app')] class extends Component {
                     </div>
 
                     @if($statusFilter)
-                    <button wire:click="resetFilters"
+                    <button type="button" wire:click="resetFilters"
                         class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
                         title="Reset semua filter">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -481,7 +496,7 @@ new #[Layout('layouts.app')] class extends Component {
                         <!-- Actions -->
                         <td data-label="Aksi" data-actions class="py-4 px-6 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-1">
-                                <button x-data="" 
+                                <button type="button" x-data=""
                                     x-on:click="
                                         $wire.opdId = {{ $opd->id }};
                                         $wire.unit_id = @js((string)($opd->unit_id ?? ''));
@@ -504,7 +519,7 @@ new #[Layout('layouts.app')] class extends Component {
                                     </svg>
                                 </button>
 
-                                <button wire:click="deleteOpd({{ $opd->id }})" wire:confirm="Hapus OPD {{ $opd->name }}?" aria-label="Hapus OPD {{ $opd->name }}" class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" title="Hapus OPD">
+                                <button type="button" wire:click="deleteOpd({{ $opd->id }})" wire:confirm="Hapus OPD {{ $opd->name }}?" aria-label="Hapus OPD {{ $opd->name }}" class="inline-flex items-center justify-center p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500" title="Hapus OPD">
                                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                     </svg>

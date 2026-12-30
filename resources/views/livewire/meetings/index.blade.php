@@ -603,6 +603,7 @@ new #[Layout('layouts.app')] class extends Component {
                             </svg>
                         </div>
                         <input wire:model.live.debounce.300ms="search" type="text"
+                            aria-label="Cari agenda atau lokasi rapat"
                             class="block w-full h-10 rounded-xl border border-slate-200 pl-9 pr-9 py-2 text-base sm:text-sm focus:border-primary-500 focus:ring-primary-500 shadow-sm transition-colors bg-white placeholder:text-slate-400"
                             placeholder="Cari agenda atau lokasi...">
                         @if($search)
