@@ -290,9 +290,10 @@ PANDUAN PENYUSUNAN:
    - Jangan tulis jumlah peserta atau angka kehadiran.
 2. Bagian 2 (Pembahasan):
    - Susun materi pokok, bahasan teknis, saran, dan masukan dari catatan ke dalam sub-poin huruf kecil (a., b., c., dst.).
-   - Pakai sub-sub-poin bernomor kurung (1), 2), 3), dst.) untuk rincian bertingkat.
+   - Pakai sub-sub-poin bernomor kurung (1), 2), 3), dst.) hanya bila ada minimal 2 rincian. Jika hanya 1 rincian, gabungkan pada baris huruf kecilnya.
 3. Bagian 3 (Kesimpulan):
    - Rumuskan kesepakatan, arahan, atau tindak lanjut yang tertulis pada catatan ke dalam sub-poin huruf kecil (a., b., dst.).
+   - Tulis kalimat efektif dan lugas. Hindari frasa bertele-tele seperti "berfokus pada peningkatan kapasitas" atau "dicatat sebagai bahan masukan dalam pengembangan".
 
 ATURAN FORMAT:
 - Tulis judul bagian tanpa titik dua atau penebalan:
@@ -338,7 +339,14 @@ INSTRUCTION;
             if ($cleanUnit === '') {
                 continue;
             }
-            $key = mb_strtolower($cleanUnit);
+            // Samakan kunci dedup tanpa awalan administratif agar "Kantor Desa X", "Pemdes X", dan "Desa X" tidak ganda
+            $key = mb_strtolower(preg_replace('/^(?:kantor|pemerintah)\s+/i', '', $cleanUnit));
+            $key = preg_replace('/^pemdes\s+/i', 'desa ', $key);
+            $key = preg_replace('/[^a-z0-9]+/u', ' ', $key);
+            $key = trim($key);
+            if ($key === '') {
+                $key = mb_strtolower($cleanUnit);
+            }
             if (! isset($seenLower[$key])) {
                 $seenLower[$key] = true;
                 $attendingUnits[] = $cleanUnit;

@@ -4,6 +4,13 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.19] - 2026-12-30
+
+### Diperbaiki
+- **Deduplikasi instansi peserta dan ketajaman output Notulen AI (`app/Services/GeminiAiService.php`)**:
+  - Menormalisasi kunci deduplikasi `guest_agency`/`unit_name` dengan mengabaikan awalan `Kantor`/`Pemerintah`, menyamakan `Pemdes` dengan `desa`, dan menghapus tanda baca agar varian seperti `Kantor Desa Saotengnga` dan `Desa Saotengnga` tidak tercetak ganda di Pembukaan.
+  - Membatasi sub-sub-poin `1), 2)` hanya untuk minimal 2 rincian dan mengarahkan Kesimpulan memakai kalimat lugas tanpa frasa bertele-tele.
+
 ## [1.6.18] - 2026-12-30
 
 ### Diubah
