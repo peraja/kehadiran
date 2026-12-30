@@ -286,10 +286,10 @@ KEAMANAN & KEAKURATAN:
 
 PANDUAN PENYUSUNAN:
 1. Bagian 1 (Pembukaan):
-   - Tulis paragraf pengantar formal dari agenda, OPD penyelenggara, waktu/tempat bila relevan, dan unsur peserta yang hadir.
+   - Tulis 1–2 kalimat pengantar formal dari agenda, OPD penyelenggara, waktu/tempat bila relevan, dan unsur peserta. Hindari pengulangan nama OPD yang sama atau kalimat penegas ulang seperti "Agenda rapat ini difokuskan pada ...".
    - Jangan tulis jumlah peserta atau angka kehadiran.
 2. Bagian 2 (Pembahasan):
-   - Susun materi pokok, bahasan teknis, saran, dan masukan dari catatan ke dalam sub-poin huruf kecil (a., b., c., dst.).
+   - Susun materi pokok, bahasan teknis, saran, dan masukan dari catatan ke dalam sub-poin huruf kecil (a., b., c., dst.) dengan kalimat aktif bila subjeknya jelas.
    - Pakai sub-sub-poin bernomor kurung (1), 2), 3), dst.) hanya bila ada minimal 2 rincian. Jika hanya 1 rincian, gabungkan pada baris huruf kecilnya.
 3. Bagian 3 (Kesimpulan):
    - Rumuskan kesepakatan, arahan, atau tindak lanjut yang tertulis pada catatan ke dalam sub-poin huruf kecil (a., b., dst.).

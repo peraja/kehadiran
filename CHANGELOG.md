@@ -4,6 +4,13 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.20] - 2026-12-30
+
+### Diperbaiki
+- **Kerapian kalimat Pembukaan dan Pembahasan Notulen AI (`app/Services/GeminiAiService.php`)**:
+  - Membatasi Pembukaan menjadi 1–2 kalimat tanpa pengulangan nama OPD yang sama maupun kalimat penegas ulang (`"Agenda rapat ini difokuskan pada ..."`).
+  - Mengarahkan Pembahasan memakai kalimat aktif saat subjeknya jelas.
+
 ## [1.6.19] - 2026-12-30
 
 ### Diperbaiki
