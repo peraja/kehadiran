@@ -335,7 +335,7 @@ new #[Layout('layouts.app')] class extends Component {
                 <tbody wire:loading.class="opacity-50" class="divide-y divide-slate-100 text-sm bg-white transition-opacity duration-200">
                     @forelse($attendances as $attendance)
                     <tr class="hover:bg-slate-50/80 transition-colors group">
-                        <td data-label="No" class="py-4 px-4 text-center text-xs font-bold text-slate-400">
+                        <td data-label="No" class="py-4 px-4 text-center text-xs font-bold text-slate-500">
                             {{ $attendances->firstItem() + $loop->index }}
                         </td>
                         <td data-primary class="py-4 px-6 text-left">
@@ -379,7 +379,7 @@ new #[Layout('layouts.app')] class extends Component {
                             @if($attendance->signature)
                             <img src="{{ $attendance->signature }}" alt="Tanda Tangan" loading="lazy" decoding="async" class="h-9 max-w-[120px] object-contain ml-auto md:mx-auto bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
                             @else
-                            <span class="inline-flex px-2.5 py-1 bg-slate-100 text-slate-400 rounded-full text-[10px] font-bold tracking-wider">TIDAK ADA</span>
+                            <span class="inline-flex px-2.5 py-1 bg-slate-100 text-slate-600 rounded-full text-[10px] font-bold tracking-wider">TIDAK ADA</span>
                             @endif
                         </td>
                         @if(auth()->user()->hasActiveRole('admin') && !$meeting->attendance_signed_at)
@@ -409,7 +409,7 @@ new #[Layout('layouts.app')] class extends Component {
                                 <h3 class="text-base font-extrabold text-slate-900">{{ $search ? 'Peserta Tidak Ditemukan' : 'Belum Ada Data Presensi' }}</h3>
                                 @if($search)
                                 <p class="text-xs text-slate-500 mt-1">Tidak ada hasil untuk "{{ $search }}".</p>
-                                <button type="button" wire:click="$set('search', '')" class="mt-3 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                                <button type="button" wire:click="$set('search', '')" class="mt-3 min-h-10 sm:min-h-0 px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                                     Hapus Pencarian
                                 </button>
                                 @endif
@@ -439,7 +439,7 @@ new #[Layout('layouts.app')] class extends Component {
             </div>
 
             @if($errorMessage)
-            <div class="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 flex items-start justify-between gap-2.5">
+            <div role="alert" class="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700 flex items-start justify-between gap-2.5">
                 <div class="flex items-start gap-2.5 flex-1 min-w-0">
                     <svg class="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />

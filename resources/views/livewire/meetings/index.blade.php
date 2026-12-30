@@ -575,32 +575,32 @@ new #[Layout('layouts.app')] class extends Component {
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
 
         <!-- Toolbar -->
-        <div class="p-3.5 sm:p-6 border-b border-slate-100 bg-slate-50/50 space-y-3">
+        <div class="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50 space-y-3">
             <!-- Status Filter Pills -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
-                <button type="button" @click="currentFilter = ''"
+                <button type="button" @click="currentFilter = ''" :aria-pressed="currentFilter === ''"
                     :class="currentFilter === '' ? 'bg-slate-900 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900'"
-                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     Semua
                     <span :class="currentFilter === '' ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-600'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['total'] }}</span>
                 </button>
-                <button type="button" @click="currentFilter = 'scheduled'"
+                <button type="button" @click="currentFilter = 'scheduled'" :aria-pressed="currentFilter === 'scheduled'"
                     :class="currentFilter === 'scheduled' ? 'bg-slate-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-700'"
-                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <span :class="currentFilter === 'scheduled' ? 'bg-slate-300' : 'bg-slate-400'" class="w-1.5 h-1.5 rounded-full"></span>
                     Dijadwalkan
                     <span :class="currentFilter === 'scheduled' ? 'bg-slate-700 text-slate-100' : 'bg-slate-100 text-slate-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['scheduled'] }}</span>
                 </button>
-                <button type="button" @click="currentFilter = 'ongoing'"
+                <button type="button" @click="currentFilter = 'ongoing'" :aria-pressed="currentFilter === 'ongoing'"
                     :class="currentFilter === 'ongoing' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700'"
-                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <span :class="currentFilter === 'ongoing' ? 'bg-rose-200' : 'bg-rose-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Berlangsung
                     <span :class="currentFilter === 'ongoing' ? 'bg-rose-700 text-rose-100' : 'bg-rose-100 text-rose-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['ongoing'] }}</span>
                 </button>
-                <button type="button" @click="currentFilter = 'completed'"
+                <button type="button" @click="currentFilter = 'completed'" :aria-pressed="currentFilter === 'completed'"
                     :class="currentFilter === 'completed' ? 'bg-primary-600 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700'"
-                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer">
+                    class="inline-flex items-center justify-center gap-1.5 h-10 px-2 sm:px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
                     <span :class="currentFilter === 'completed' ? 'bg-primary-200' : 'bg-primary-500'" class="w-1.5 h-1.5 rounded-full"></span>
                     Selesai
                     <span :class="currentFilter === 'completed' ? 'bg-primary-700 text-primary-100' : 'bg-primary-100 text-primary-700'" class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold">{{ $counts['completed'] }}</span>
@@ -609,10 +609,10 @@ new #[Layout('layouts.app')] class extends Component {
 
             <!-- Search, Jenis Rapat & Reset -->
             @php $hasActiveFilters = $statusFilter || $typeFilter; @endphp
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-                <div class="relative {{ $hasActiveFilters ? 'sm:col-span-6 xl:col-span-7' : 'sm:col-span-7 xl:col-span-8' }} w-full">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div class="relative w-full sm:flex-1 min-w-0">
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                         </svg>
                     </div>
@@ -622,15 +622,15 @@ new #[Layout('layouts.app')] class extends Component {
                         placeholder="Cari agenda atau lokasi...">
                     @if($search)
                     <button type="button" wire:click="$set('search', '')" aria-label="Hapus pencarian" class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-lg" title="Hapus pencarian">
-                        <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 bg-slate-100 rounded-full p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
                     @endif
                 </div>
 
-                <div class="{{ $hasActiveFilters ? 'sm:col-span-4' : 'sm:col-span-5 xl:col-span-4' }} w-full">
-                    <x-select wire:model.live="typeFilter" aria-label="Filter jenis rapat" class="h-10 py-2 text-base sm:text-sm font-semibold text-slate-700 border-slate-200">
+                <div class="w-full sm:w-56 lg:w-64 shrink-0">
+                    <x-select wire:model.live="typeFilter" aria-label="Filter jenis rapat" class="h-10 py-2 text-base sm:text-sm font-semibold text-slate-700 border-slate-200 cursor-pointer truncate">
                         <option value="">Semua Jenis Rapat</option>
                         @foreach(\App\Models\Meeting::TYPES as $typeKey => $typeLabel)
                         <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
@@ -639,16 +639,14 @@ new #[Layout('layouts.app')] class extends Component {
                 </div>
 
                 @if($hasActiveFilters)
-                <div class="sm:col-span-2 xl:col-span-1 flex items-center">
-                    <button type="button" wire:click="resetFilters"
-                        class="h-10 w-full inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer shrink-0"
-                        title="Reset semua filter">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                        </svg>
-                        <span>Reset</span>
-                    </button>
-                </div>
+                <button type="button" wire:click="resetFilters"
+                    class="h-10 w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 active:scale-95 transition-all border border-rose-200/80 shadow-sm cursor-pointer whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                    title="Reset semua filter">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>Reset</span>
+                </button>
                 @endif
             </div>
         </div>
@@ -744,9 +742,10 @@ new #[Layout('layouts.app')] class extends Component {
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                     </svg>
                                 </div>
-                                <h3 class="text-base font-extrabold text-slate-900">Tidak Ada Data Rapat</h3>
-                                @if($search || $statusFilter)
-                                <button type="button" wire:click="resetFilters" class="mt-3 px-4 py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer">
+                                @php $isFiltered = $search || $statusFilter || $typeFilter; @endphp
+                                <h3 class="text-base font-extrabold text-slate-900">{{ $isFiltered ? 'Tidak Ada Rapat yang Cocok' : 'Tidak Ada Data Rapat' }}</h3>
+                                @if($isFiltered)
+                                <button type="button" wire:click="resetFilters" class="mt-3 min-h-10 sm:min-h-0 px-4 py-2 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 rounded-xl text-xs font-bold transition-all cursor-pointer">
                                     Reset Filter
                                 </button>
                                 @elseif(!auth()->user()->hasActiveRole('pimpinan'))

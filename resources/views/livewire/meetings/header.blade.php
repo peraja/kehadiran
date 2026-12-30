@@ -694,12 +694,15 @@ new class extends Component {
 
                 <div>
                     <label for="edit_meeting_type" class="block text-sm font-bold text-slate-700 mb-1">Jenis Rapat</label>
-                    <x-select wire:model="meeting_type" id="edit_meeting_type" :class="'w-full text-base sm:text-sm py-2.5 px-3 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors ' . $lockedClass" :disabled="$locked" :required="!$locked && !empty($meeting->meeting_type)">
-                        <option value="">{{ empty($meeting->meeting_type) ? 'Pilih Jenis Rapat (opsional untuk rapat lama)' : 'Pilih Jenis Rapat' }}</option>
+                    <x-select wire:model="meeting_type" id="edit_meeting_type" :aria-describedby="empty($meeting->meeting_type) ? 'edit_meeting_type_hint' : null" :class="'w-full text-base sm:text-sm py-2.5 px-3 border border-slate-300 rounded-xl text-slate-900 shadow-sm transition-colors ' . $lockedClass" :disabled="$locked" :required="!$locked && !empty($meeting->meeting_type)">
+                        <option value="">Pilih Jenis Rapat</option>
                         @foreach(\App\Models\Meeting::TYPES as $typeKey => $typeLabel)
                         <option value="{{ $typeKey }}">{{ $typeLabel }}</option>
                         @endforeach
                     </x-select>
+                    @if(empty($meeting->meeting_type))
+                    <p id="edit_meeting_type_hint" class="text-xs text-slate-500 mt-1">Opsional untuk rapat lama.</p>
+                    @endif
                     @error('meeting_type') <span class="text-xs text-rose-600 mt-1 block font-medium">{{ $message }}</span> @enderror
                 </div>
 

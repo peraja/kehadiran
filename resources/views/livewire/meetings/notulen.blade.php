@@ -104,7 +104,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->aiModel = $aiService->getModel();
 
         if (!$aiService->isConfigured()) {
-            $this->aiErrorMessage = 'Server belum memiliki API Key Gemini.';
+            $this->aiErrorMessage = 'Notulen AI belum aktif karena API Key Gemini belum diatur di server. Hubungi admin atau susun notulen manual.';
             $this->dispatch('ai-done');
             return;
         }
@@ -444,37 +444,37 @@ new #[Layout('layouts.app')] class extends Component {
                 <h2 class="text-base font-extrabold text-slate-900">
                     Notulen AI
                 </h2>
-                <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" aria-label="Tutup" class="p-2.5 sm:p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer" title="Tutup">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" aria-label="Tutup" class="p-2.5 sm:p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500" title="Tutup">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
 
             <!-- Loading State Saat AI Memproses -->
-            <div x-show="isProcessing" class="py-20 flex flex-col items-center justify-center text-center space-y-3.5 w-full">
-                <svg class="animate-spin w-10 h-10 text-primary-600 mx-auto" fill="none" viewBox="0 0 24 24">
+            <div x-show="isProcessing" role="status" aria-live="polite" class="py-20 flex flex-col items-center justify-center text-center space-y-3.5 w-full">
+                <svg class="animate-spin w-10 h-10 text-primary-600 mx-auto" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                 </svg>
                 <div class="space-y-1">
                     <p class="text-sm font-bold text-slate-800">Merapikan notulen</p>
-                    <p class="text-xs text-slate-500 font-mono">{{ $aiModel ?: app(\App\Services\GeminiAiService::class)->getModel() }}</p>
+                    <p class="text-xs text-slate-500 font-mono">Model: {{ $aiModel ?: app(\App\Services\GeminiAiService::class)->getModel() }}</p>
                 </div>
             </div>
 
             <!-- Content Area Saat Selesai Loading -->
             <div x-show="!isProcessing" class="space-y-4">
                 @if($aiErrorMessage)
-                <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm font-semibold text-rose-700 flex items-start gap-2.5">
-                    <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div role="alert" class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-sm font-semibold text-rose-700 flex items-start gap-2.5">
+                    <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                     <span class="flex-1 leading-relaxed">{{ $aiErrorMessage }}</span>
                 </div>
 
                 <div class="flex justify-end pt-3 border-t border-slate-100">
-                    <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto px-5 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer text-center">
+                    <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto min-h-10 px-5 py-2.5 bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer text-center">
                         Tutup
                     </button>
                 </div>
@@ -484,20 +484,20 @@ new #[Layout('layouts.app')] class extends Component {
                 <div class="p-4 sm:p-5 bg-slate-50 border border-slate-200 rounded-2xl max-h-[55vh] sm:max-h-[420px] overflow-y-auto text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap font-sans select-text">{{ trim($aiResult) }}</div>
 
                 <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
-                    <span class="text-xs text-slate-400 font-mono text-center sm:text-left">{{ $aiModel }}</span>
+                    <span class="text-xs text-slate-500 font-mono text-center sm:text-left">Model: {{ $aiModel }}</span>
                     <div class="flex flex-col-reverse sm:flex-row gap-2.5 w-full sm:w-auto">
-                        <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">
+                        <button type="button" x-on:click="$dispatch('close-modal', 'ai-minutes-modal')" wire:click="closeAiModal" class="w-full sm:w-auto min-h-10 px-4 py-2.5 bg-white hover:bg-slate-50 active:scale-95 text-slate-700 border border-slate-300 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer text-center">
                             Batal
                         </button>
                         <button type="button"
                                 x-on:click="$dispatch('close-modal', 'ai-minutes-modal')"
                                 wire:click="applyAiMinutes"
                                 wire:loading.attr="disabled"
-                                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                class="w-full sm:w-auto min-h-10 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 active:scale-95 text-white rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                             </svg>
-                            <span>Terapkan</span>
+                            <span>Terapkan ke Notulen</span>
                         </button>
                     </div>
                 </div>

@@ -378,8 +378,9 @@ new class extends Component {
                             <a href="{{ route('meetings.overview', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 group-hover:text-primary-600 transition-colors break-words sm:truncate block">{{ $meeting->title }}</a>
                             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1.5 font-medium">
                                 <x-meeting-type-badge :type="$meeting->meeting_type" />
-                                {{ $meeting->date->locale('id')->translatedFormat('d F Y') }}
-                                {{ $meeting->start_time->format('H:i') }} WITA
+                                <span>{{ $meeting->date->locale('id')->translatedFormat('d F Y') }}</span>
+                                <span>&bull;</span>
+                                <span>{{ $meeting->start_time->format('H:i') }} WITA</span>
                             </div>
                         </div>
                         <x-meeting-status-badge :meeting="$meeting" />
@@ -410,7 +411,7 @@ new class extends Component {
                             <a href="{{ route('meetings.notulen', $meeting->id) }}" wire:navigate class="font-extrabold text-sm text-slate-900 hover:text-primary-600 break-words sm:truncate block transition-colors">
                                 {{ $meeting->title }}
                             </a>
-                            <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500 mt-1">
+                            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-slate-500 mt-1.5">
                                 <x-meeting-type-badge :type="$meeting->meeting_type" />
                                 <span>{{ $meeting->date->locale('id')->translatedFormat('d F Y') }}</span>
                             </div>

@@ -4,6 +4,22 @@ Semua perubahan penting pada proyek ini dicatat dalam berkas ini.
 
 Format berkas ini mengacu pada [Keep a Changelog](https://keepachangelog.com/id/1.0.0/), dan proyek ini mematuhi [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.3] - 2026-12-30
+
+### Diperbaiki
+- **Adaptasi responsif dan bug empty state toolbar filter (`meetings/history.blade.php`, `meetings/index.blade.php`, `admin/audit-logs.blade.php`)**:
+  - Memecah toolbar **Riwayat Rapat** menjadi dua baris (`Search`/`OPD`/`Jenis Rapat` sejajar penuh mulai `xl:`, rentang tanggal dan tombol `Reset` di baris kedua) agar tidak terjepit di tablet landscape (`1024px`).
+  - Menghapus `appearance-none` serta ikon chevron duplikat pada filter OPD di **Riwayat Rapat** dan menyeragamkan opsi menjadi `Semua Jenis Rapat`.
+  - Mengubah baris filter **Daftar Rapat** menjadi `flex` responsif (`Search` fleksibel, `Jenis Rapat` `sm:w-56 lg:w-64`, `Reset` selebar isi) dan toolbar **Log Audit** menjadi `xl:flex-row` agar tombol `Reset` tidak terpotong di `1280px`.
+  - Memasukkan `$typeFilter` ke kondisi empty state **Daftar Rapat** dan **Riwayat Rapat** sehingga tombol `Reset Filter` tampil saat filter jenis rapat tidak menemukan data, serta membedakan judul empty state saat filter aktif.
+  - Menyeragamkan padding toolbar menjadi `p-4 sm:p-6` pada **Daftar Rapat**, **Riwayat Rapat**, **Log Audit**, dan **Master OPD**.
+- **Aksesibilitas, kontras, dan microcopy (`meetings/header.blade.php`, `meetings/notulen.blade.php`, `meetings/presensi.blade.php`, `dashboard-summary.blade.php`, `opd/index.blade.php`, `opd/settings.blade.php`)**:
+  - Memendekkan opsi kosong dropdown `Jenis Rapat` di modal edit menjadi `Pilih Jenis Rapat` dan memindahkan catatan `Opsional untuk rapat lama.` ke teks bantuan yang terhubung via `aria-describedby`.
+  - Memperjelas pesan API Key Gemini di **Notulen AI**, menambahkan awalan `Model:`, menaikkan kontras label model (`text-slate-500`), mengubah label tombol menjadi `Terapkan ke Notulen`, menaikkan tinggi tombol modal AI menjadi `min-h-10`, serta menambahkan `role="status"` pada loading dan `role="alert"` pada error.
+  - Menaikkan kontras label `Dari`/`Sampai` (**Riwayat Rapat**, **Log Audit**), nomor urut `#`, dan lencana `TIDAK ADA` (**Presensi**); menambahkan `role="alert"` pada error modal TTE, `min-h-10 sm:min-h-0` pada tombol `Hapus Pencarian`/`Reset Filter`, `:aria-pressed` pada pill status **Daftar Rapat**, `aria-hidden="true"` pada SVG dekoratif, serta `focus-visible:ring-2` pada kontrol fokus yang terlewat.
+  - Menambahkan pemisah `&bull;` antara tanggal dan jam pada widget **Rapat Mendatang** serta menyeragamkan jarak metadata pada widget **Menunggu Notulen**.
+  - Menambahkan langkah pemulihan pada pesan gagal sinkronisasi SIMPEG di **Master OPD** dan **Pengaturan OPD**.
+
 ## [1.7.2] - 2026-12-30
 
 ### Diperbaiki

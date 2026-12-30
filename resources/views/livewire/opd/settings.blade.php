@@ -121,7 +121,7 @@ new #[Layout('layouts.app')] class extends Component {
         $this->email = $this->opd->email ?? $this->email;
 
         if ($synced < 0) {
-            session()->flash('error', 'Gagal menghubungi API SIMPEG. Penandatangan tetap memakai data sebelumnya.');
+            session()->flash('error', 'Gagal menghubungi API SIMPEG. Data penandatangan tidak berubah; coba lagi nanti.');
             return;
         }
 

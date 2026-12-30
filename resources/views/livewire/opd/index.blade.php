@@ -271,7 +271,7 @@ new #[Layout('layouts.app')] class extends Component {
         if (!empty($this->syncFailedUnits)) {
             $preview = implode(', ', array_slice($this->syncFailedUnits, 0, 5));
             $more = count($this->syncFailedUnits) > 5 ? ' dan ' . (count($this->syncFailedUnits) - 5) . ' unit lain' : '';
-            session()->flash('error', 'Sinkronisasi gagal pada ' . count($this->syncFailedUnits) . ' unit: ' . $preview . $more . '.');
+            session()->flash('error', 'Sinkronisasi gagal pada ' . count($this->syncFailedUnits) . ' unit: ' . $preview . $more . '. Periksa koneksi API SIMPEG lalu coba lagi.');
             return;
         }
 
@@ -369,7 +369,7 @@ new #[Layout('layouts.app')] class extends Component {
     <!-- Main Table Container -->
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         <!-- Toolbar -->
-        <div class="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/50">
+        <div class="p-4 sm:p-6 border-b border-slate-100 bg-slate-50/50">
             <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-center">
                 <!-- Filter Pills -->
                 <div class="xl:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2 w-full" x-data="{ currentFilter: @entangle('statusFilter').live }">
